@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>预览 · 站点建设：电表度数旁拍照</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E9EDF3; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 22px 20px 24px; display: flex; gap: 18px; align-items: flex-start;
+    width: max-content;
+  }
+  .col { width: 336px; }
+  .cap { font-size: 12.5px; color: #6B7787; margin: 0 0 9px 2px; line-height: 1.6; }
+  .cap b { color: #1565C0; font-weight: 600; }
+  .phone {
+    width: 336px; background: #F3F5F9; border-radius: 22px; overflow: hidden;
+    border: 1px solid #DCE3EC; box-shadow: 0 12px 34px rgba(23, 43, 77, .14);
+  }
+  .nav { height: 42px; background: #0F4C9A; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; position: relative; }
+  .nav::before { content: "‹"; position: absolute; left: 14px; top: 5px; font-size: 21px; opacity: .9; }
+  .body { padding: 9px 11px 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 11px 12px 7px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(23,43,77,.05); }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .card-title { font-size: 13.5px; font-weight: 600; color: #1F2733; }
+  .card-extra { font-size: 10.5px; color: #8A94A6; }
+  .fi { padding: 8px 0; border-bottom: 1px solid #EFF2F7; }
+  .fi:last-child { border-bottom: 0; }
+  .fl { font-size: 12px; color: #5B6675; margin-bottom: 6px; }
+  .fl.req::after { content: "*"; color: #C62828; margin-left: 3px; }
+  .fl .opt { font-size: 9.5px; color: #8A94A6; background: #F1F4F9; border-radius: 4px; padding: 1px 5px; margin-left: 5px; }
+  .inp { height: 31px; border-radius: 8px; background: #F7F9FC; border: 1px solid #E6EAF0; display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; color: #1F2733; }
+  .inp .arrow { margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid #B3BCC9; border-bottom: 1.5px solid #B3BCC9; transform: rotate(45deg); }
+  .hint { font-size: 10px; color: #8A94A6; margin-top: 5px; line-height: 1.6; }
+
+  /* 分组行：顶部照片区只剩四类 */
+  .grp { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #F1F4F9; }
+  .grp:last-child { border-bottom: 0; }
+  .grp-l { font-size: 12px; color: #1F2733; }
+  .grp-l i { color: #C62828; font-style: normal; margin-left: 3px; }
+  .grp-d { font-size: 9.8px; color: #98A2B3; margin-top: 2px; }
+  .st { font-size: 9.5px; border-radius: 5px; padding: 1px 6px; }
+  .st.ok { background: #EAF5EA; color: #2E7D32; }
+  .st.miss { background: #FDF3E2; color: #C77700; }
+
+  /* 电表照片块：与读数同一张卡里 */
+  .meter-box { border-top: 1px solid #EFF2F7; padding-top: 9px; margin-top: 2px; }
+  .mb-hd { display: flex; align-items: center; justify-content: space-between; }
+  .mb-t { font-size: 12.5px; color: #1F2733; }
+  .mb-t i { color: #C62828; font-style: normal; margin-left: 3px; }
+  .mb-hint { font-size: 9.8px; color: #98A2B3; margin-top: 3px; }
+  .shot-grid { display: flex; gap: 8px; margin-top: 7px; }
+  .shot { width: 96px; height: 72px; border-radius: 8px; }
+  .shot.add { border: 1.4px dashed #C3CBD8; background: #FAFBFD; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .shot.add b { font-size: 19px; color: #B3BCC9; font-weight: 400; line-height: 1; }
+  .shot.add span { font-size: 9px; color: #8A94A6; }
+  .shot.img { background: linear-gradient(150deg, #AEBFD3, #8CA1BC); position: relative; overflow: hidden; }
+  .shot.img .wm { position: absolute; left: 4px; right: 4px; bottom: 4px; background: rgba(0,0,0,.45); border-radius: 3px; padding: 2px 3px; font-size: 6.5px; color: #fff; line-height: 1.35; }
+  .shot.img .num { position: absolute; left: 8px; top: 20px; font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .5px; }
+
+  .field { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #F1F4F9; }
+  .field:last-child { border-bottom: 0; }
+  .f-label { width: 74px; flex: none; font-size: 11.5px; color: #8A94A6; }
+  .f-value { flex: 1; font-size: 12.5px; color: #1F2733; }
+  .f-value.num { font-variant-numeric: tabular-nums; }
+  .remark { font-size: 12px; line-height: 1.65; color: #1F2733; }
+  .tip { display: inline-block; font-size: 9.5px; border-radius: 20px; padding: 1px 7px; margin-left: 5px; vertical-align: 1px; }
+  .tip.new { color: #1565C0; background: #E8F1FC; }
+  .tip.move { color: #B26A00; background: #FFF3E0; }
+</style>
+</head>
+<body>
+
+<!-- ① 建设页：电表度数后紧跟电表照片 -->
+<div class="col">
+  <div class="cap"><b>① 站点建设</b> · 电表照片挪到度数下面<span class="tip move">位置调整</span></div>
+  <div class="phone">
+    <div class="nav">站点建设</div>
+    <div class="body">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">现场建设资料</div>
+          <div class="card-extra">3 / 4 项齐备</div>
+        </div>
+
+        <div class="grp">
+          <div>
+            <div class="grp-l">柜位照片<i>*</i></div>
+            <div class="grp-d">柜位落地与固定</div>
+          </div>
+          <span class="st ok">已具备</span>
+        </div>
+        <div class="grp">
+          <div>
+            <div class="grp-l">供电照片<i>*</i></div>
+            <div class="grp-d">接线、空开、接地</div>
+          </div>
+          <span class="st ok">已具备</span>
+        </div>
+        <div class="grp">
+          <div>
+            <div class="grp-l">现场照片<i>*</i></div>
+            <div class="grp-d">完工整体环境</div>
+          </div>
+          <span class="st ok">已具备</span>
+        </div>
+        <div class="grp">
+          <div>
+            <div class="grp-l">设备照片</div>
+            <div class="grp-d">柜体铭牌 / 序列号（选填）</div>
+          </div>
+          <span class="st miss">缺项</span>
+        </div>
+        <div class="hint" style="padding-bottom:6px">电表照片已挪到「电表度数」下方，顶部不再重复出现</div>
+      </div>
+
+      <div class="card">
+        <div class="fi">
+          <div class="fl req">实际线材</div>
+          <div class="inp">6方<div class="arrow"></div></div>
+          <div class="hint">默认带出上报计划值；现场换了线就改这里</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">线缆长度（米）</div>
+          <div class="inp">30</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">混凝土基座（个）</div>
+          <div class="inp">3</div>
+        </div>
+        <div class="fi">
+          <div class="fl">电表度数（kWh）<span class="opt">选填</span></div>
+          <div class="inp">128.6</div>
+          <div class="hint">并网前没有读数可以留空；这是后续电费结算的起始读数</div>
+        </div>
+
+        <div class="meter-box">
+          <div class="mb-hd">
+            <div class="mb-t">电表照片<i>*</i></div>
+            <span class="st miss">缺项</span>
+          </div>
+          <div class="mb-hint">表号与当前读数一起进画面，数字要拍清</div>
+          <div class="shot-grid">
+            <div class="shot add"><b>+</b><span>拍照</span></div>
+          </div>
+        </div>
+
+        <div class="fi" style="margin-top:2px">
+          <div class="fl">电表编号</div>
+          <div class="inp" style="color:#B3BCC9">电表上的表号，选填</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ② 已提交后的只读区 -->
+<div class="col">
+  <div class="cap"><b>② 提交后</b> · 读数与照片一起被验收看到<span class="tip new">新增</span></div>
+  <div class="phone">
+    <div class="nav">站点建设</div>
+    <div class="body">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">已提交的建设结果</div>
+          <div class="card-extra">待验收</div>
+        </div>
+        <div class="field">
+          <div class="f-label">电表首读</div>
+          <div class="f-value num">128.6 kWh</div>
+        </div>
+        <div class="field">
+          <div class="f-label">电表照片</div>
+          <div class="f-value">1 张（读数与表号）</div>
+        </div>
+        <div class="field">
+          <div class="f-label">实际用料</div>
+          <div class="f-value num">6方 · 30 米 · 基座 3 个</div>
+        </div>
+        <div class="field">
+          <div class="f-label">电表编号</div>
+          <div class="f-value">M-2026-0316</div>
+        </div>
+        <div class="field">
+          <div class="f-label">柜体编号</div>
+          <div class="f-value">GB-001、GB-002、GB-003</div>
+        </div>
+        <div class="field">
+          <div class="f-label">完工备注</div>
+          <div class="f-value remark">柜体沿墙一字排开，走线走桥架，无遗留问题。</div>
+        </div>
+        <div class="shot-grid" style="padding:4px 0 8px">
+          <div class="shot img"><span class="num">128.6</span><div class="wm">拍摄时间 12-03 15:42<br>拍摄地点 拱墅区政府西侧</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding-bottom:11px">
+        <div class="card-title" style="margin-bottom:5px">PC 端同步</div>
+        <div class="hint" style="margin-top:0">
+          资料核对表新增「电表照片 N 张」，只有数字没有图时结论标<b style="color:#B26A00">「有数无图」</b>；
+          照片墙标题改为「完工照片（含电表读数）」，验收岗点开就能看到表盘数字。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

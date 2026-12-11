@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>换电站管理 · 需求文档 v0.3.1（交互演示）</title>
+<style>
+
+:root{
+  --bg1:#f2f6fc; --bg2:#e8eef8; --bg3:#fbfcff;
+  --ink:#1e2a3d; --ink2:#4a5a72; --ink3:#7788a0;
+  --line:rgba(90,115,160,.16); --line2:rgba(90,115,160,.28);
+  --card:rgba(255,255,255,.72); --card2:rgba(255,255,255,.86);
+  --accent:#335fd6; --accent2:#6a86f0; --accent-soft:rgba(74,110,224,.10);
+  --hi:#d2454b; --hi-bg:rgba(210,69,75,.10);
+  --mid:#b8791a; --mid-bg:rgba(184,121,26,.12);
+  --low:#5c6f8c; --low-bg:rgba(92,111,140,.12);
+  --ok:#1f8a5b; --ok-bg:rgba(31,138,91,.10);
+  --cand:#7a4fc0; --cand-bg:rgba(122,79,192,.10);
+  --shadow:0 6px 26px rgba(40,66,110,.09),0 1px 3px rgba(40,66,110,.06);
+  --shadow2:0 12px 40px rgba(40,66,110,.16);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; padding:0; color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:14px; line-height:1.72;
+  background:
+    radial-gradient(1100px 620px at 8% -6%, rgba(120,155,240,.20), transparent 62%),
+    radial-gradient(980px 560px at 96% 4%, rgba(150,180,245,.18), transparent 60%),
+    radial-gradient(760px 520px at 50% 108%, rgba(180,205,250,.16), transparent 62%),
+    linear-gradient(150deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed; min-height:100vh;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 20px 80px}
+.glass{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r); box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  backdrop-filter:blur(14px) saturate(1.25);
+}
+.hero{padding:26px 28px 22px;position:relative;overflow:hidden}
+.hero:before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,rgba(74,110,224,.10),rgba(120,160,245,.02) 46%,transparent 72%);
+  pointer-events:none;
+}
+.hero h1{margin:0 0 8px;font-size:25px;letter-spacing:.4px;font-weight:700}
+.hero .sub{color:var(--ink2);font-size:13.5px;margin:0 0 16px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--line2);
+  background:rgba(255,255,255,.62);color:var(--ink2);
+}
+.badge.demo{background:var(--cand-bg);color:var(--cand);border-color:rgba(122,79,192,.28)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(31,138,91,.24)}
+.badge.warn{background:var(--mid-bg);color:var(--mid);border-color:rgba(184,121,26,.26)}
+.badge.info{background:var(--accent-soft);color:var(--accent);border-color:rgba(74,110,224,.26)}
+.meta{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px 18px}
+.meta div{font-size:12.4px;color:var(--ink2)}
+.meta b{color:var(--ink);font-weight:600}
+code,.mono{
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  font-size:.92em;background:rgba(74,110,224,.08);color:#2b4fb8;
+  padding:1px 5px;border-radius:5px;
+}
+
+/* 工具条 */
+.toolbar{margin-top:14px;padding:14px 16px}
+.tline{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tline + .tline{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.tlabel{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.6px;min-width:76px;white-space:nowrap}
+.group{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.btn{
+  appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.66);
+  color:var(--ink2);font:inherit;font-size:12.6px;font-weight:600;
+  padding:6px 13px;border-radius:10px;cursor:pointer;
+  transition:all .2s ease;white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent2);color:var(--accent);background:rgba(255,255,255,.92);transform:translateY(-1px)}
+.btn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(60,100,215,.28)}
+.btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.search{
+  flex:1 1 240px;min-width:190px;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.82);color:var(--ink);
+  font:inherit;font-size:13px;transition:all .2s ease;
+}
+.search:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{font-size:12px;color:var(--ink3)}
+.hint b{color:var(--accent)}
+.demotag{font-size:11px;color:var(--cand);font-weight:700;letter-spacing:.4px}
+
+/* 面板 */
+.panels{margin-top:14px}
+.panel{display:none;padding:20px 22px}
+.panel.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.panel h2{margin:2px 0 6px;font-size:19px}
+.panel h3{margin:22px 0 10px;font-size:15.5px;color:var(--accent);border-left:3px solid var(--accent2);padding-left:10px}
+.panel p{margin:6px 0;color:var(--ink2)}
+.notice{
+  background:var(--cand-bg);border:1px solid rgba(122,79,192,.24);
+  border-radius:12px;padding:11px 14px;font-size:12.8px;color:#5b3a94;margin:12px 0;
+}
+.notice b{color:#4a2d80}
+
+/* 概览卡片 */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.gcard{padding:14px 16px;border-radius:13px;background:var(--card2);border:1px solid var(--line);transition:all .2s ease}
+.gcard:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.gcard .gid{font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.5px}
+.gcard h4{margin:5px 0 7px;font-size:14px}
+.gcard ul{margin:0;padding-left:18px;color:var(--ink2);font-size:12.6px}
+.gcard li{margin:3px 0}
+
+/* 模块卡片 */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin-top:14px}
+.mod{padding:0;overflow:hidden;transition:all .24s ease;border-radius:var(--r)}
+.mod:hover{box-shadow:var(--shadow2);transform:translateY(-2px)}
+.mod.hidden{display:none}
+.mod.flash{outline:3px solid var(--accent2);outline-offset:2px;box-shadow:var(--shadow2)}
+.mod .top{padding:14px 16px 12px;background:linear-gradient(120deg,rgba(255,255,255,.86),rgba(240,246,255,.62));border-bottom:1px solid var(--line)}
+.mod .fid{font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.6px}
+.mod h4{margin:3px 0 8px;font-size:15px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:11.3px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.7);color:var(--ink2);font-weight:600}
+.chip.p-高{background:var(--hi-bg);color:var(--hi);border-color:rgba(210,69,75,.26)}
+.chip.p-中{background:var(--mid-bg);color:var(--mid);border-color:rgba(184,121,26,.26)}
+.chip.p-低{background:var(--low-bg);color:var(--low);border-color:rgba(92,111,140,.26)}
+.chip.stage{background:var(--accent-soft);color:var(--accent);border-color:rgba(74,110,224,.22)}
+.chip.cand{background:var(--cand-bg);color:var(--cand);border-color:rgba(122,79,192,.26)}
+.chip.link{cursor:pointer;text-decoration:none;transition:all .18s ease}
+a.chip.link:hover{background:var(--accent);color:#fff;border-color:transparent;transform:translateY(-1px)}
+.mod .body{padding:13px 16px 15px}
+.sec{margin:0 0 11px}
+.sec:last-child{margin-bottom:0}
+.sec .st{font-size:11.6px;font-weight:700;color:var(--ink3);letter-spacing:.7px;margin-bottom:4px;display:flex;gap:7px;align-items:center}
+.sec .st:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent2)}
+.sec ul{margin:0;padding-left:17px;font-size:12.4px;color:var(--ink2)}
+.sec li{margin:3px 0}
+.sec.rule ul{color:#35425a}
+.anchorrow{font-size:11.5px;color:var(--ink3);padding-top:9px;border-top:1px dashed var(--line2);margin-top:4px}
+.anchorrow code{font-size:11px}
+.small{font-size:12px;color:var(--ink3)}
+
+/* 待确认 */
+.qbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}
+details.q{
+  border:1px solid var(--line);border-radius:12px;background:var(--card2);
+  margin:8px 0;padding:0 14px;transition:all .2s ease;
+}
+details.q[open]{box-shadow:var(--shadow);border-color:var(--line2)}
+details.q summary{cursor:pointer;padding:11px 2px;font-size:13.2px;font-weight:600;list-style:none;display:flex;gap:9px;align-items:flex-start}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary:before{content:"▸";color:var(--accent);font-weight:700;transition:transform .2s ease;flex:0 0 auto}
+details.q[open] summary:before{transform:rotate(90deg)}
+details.q .qn{color:var(--accent);font-weight:700;flex:0 0 auto}
+details.q .qb{padding:0 2px 12px 22px;font-size:12.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:2px;padding-top:9px}
+details.q .qb b{color:var(--ink)}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:12.4px;margin:10px 0;background:rgba(255,255,255,.55);border-radius:10px;overflow:hidden}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.tbl th{background:rgba(74,110,224,.09);color:var(--ink);font-weight:700}
+.tbl td{color:var(--ink2)}
+.tbl tr:nth-child(even) td{background:rgba(255,255,255,.36)}
+.tbl code{font-size:11px}
+.scroll{overflow-x:auto}
+
+/* 流程 */
+.flow{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;margin:12px 0}
+.fnode{
+  flex:1 1 150px;min-width:140px;padding:11px 12px;border-radius:12px;
+  background:var(--card2);border:1px solid var(--line2);font-size:12.4px;
+  transition:all .2s ease;
+}
+.fnode:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.fnode b{display:block;color:var(--accent);font-size:12.8px;margin-bottom:4px}
+.fnode small{color:var(--ink3);font-size:11.2px}
+.arrow{display:flex;align-items:center;color:var(--accent2);font-size:19px;font-weight:700;flex:0 0 auto}
+.branch{padding:11px 14px;border-radius:12px;background:var(--cand-bg);border:1px solid rgba(122,79,192,.22);font-size:12.5px;color:#5b3a94;margin:10px 0}
+.branch b{color:#43266f}
+.flownote{font-size:12.4px;color:var(--ink2);background:rgba(255,255,255,.55);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;margin-top:10px}
+.flownote li{margin:4px 0}
+
+/* 状态字典 */
+.sdict{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.sitem{padding:11px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:12.2px;transition:all .2s ease}
+.sitem:hover{box-shadow:var(--shadow)}
+.sitem.flash{outline:3px solid var(--accent2);outline-offset:1px}
+.zone{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.45)}
+.zone .zh{font-weight:700;font-size:13px;color:var(--accent);margin:0 0 8px}
+.zone.flash{outline:3px solid var(--accent2);outline-offset:2px;box-shadow:var(--shadow2)}
+.sitem .sid{font-size:11.2px;color:var(--accent);font-weight:700}
+.sitem .sv{font-size:13px;font-weight:700;margin:3px 0}
+.sitem .sd{color:var(--ink2);font-size:11.8px}
+.sitem .sk{font-size:11px;color:var(--ink3);margin-top:5px}
+
+/* 编号清单 */
+.idlist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.idlist code{font-size:11px;cursor:pointer;transition:all .18s ease}
+.idlist code:hover{background:var(--accent);color:#fff}
+
+.foot{margin-top:18px;padding:16px 20px;font-size:12.2px;color:var(--ink3)}
+.foot b{color:var(--ink2)}
+
+@media (max-width:760px){
+  .wrap{padding:14px 12px 60px}
+  .hero{padding:20px 18px}
+  .hero h1{font-size:20px}
+  .panel{padding:15px 14px}
+  .mods{grid-template-columns:1fr}
+  .mod .body{padding:12px 13px}
+  .tlabel{min-width:100%}
+  .meta{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero glass" id="PRD-G00">
+<h1>换电站管理 · 需求文档 <span style="font-size:15px;color:var(--ink3);font-weight:500">v0.3.1 / 交互演示</span></h1>
+<p class="sub">可评审 Markdown 主稿的补充物 · 平台（PC 端）＋ 小程序（移动端）双端覆盖 · 简体中文 · 浅色主题 · 单文件离线可打开</p>
+<div class="badges">
+<span class="badge warn">状态：v0.3 业务口径已确认 · 待独立复核</span>
+<span class="badge info">材料身份：用户转述，未经佐证</span>
+<span class="badge ok">交付边界：不开发 · 不发布</span>
+<span class="badge demo">演示：本页筛选 / Tab / 搜索 / 折叠均为模拟交互，不改变任何业务规则</span>
+</div>
+<div class="meta">
+<div><b>唯一规格源</b> <code>spec.md</code> v0.3（54 REQ / 117 SCN 编号骨架不变；顶部《v0.3 权威覆盖声明》＋附录 24 条确认口径）</div>
+<div><b>权威口径</b> <code>需求挖掘/口径基线-v0.3.md</code>（用户 2026-11-26 裁定，24 条全部【本轮确认】）</div>
+<div><b>材料</b> SRC-001（原始需求）/ SRC-002（24 条答复）/ SRC-003（Q-01～Q-10 裁定）</div>
+<div><b>采用方案 / 决定</b> 产品方案 v0.3 · decisions v0.3（DEC-016～024 / C-02～C-05）· handoff v0.3</div>
+<div><b>稳定编号</b> 共 165 个（PRD 47 / PAGE 35 / STATE 42 / ACTION 41，骨架不变）</div>
+<div><b>失效声明</b> v0.1 旧复核结论 / 7 runs / AC-001～080 全部失效，须按 v0.3 重做独立复核</div>
+</div>
+</section>
+<section class="toolbar glass" aria-label="演示交互工具条">
+<div class="tline" id="ACTION-G01">
+<span class="tlabel">视图切换</span>
+<div class="group" id="tabGroup">
+<button type="button" class="btn on" data-tab="overview">概览</button>
+<button type="button" class="btn" data-tab="pc">平台 PC</button>
+<button type="button" class="btn" data-tab="mp">小程序</button>
+<button type="button" class="btn" data-tab="rules">共享规则</button>
+<button type="button" class="btn" data-tab="flow">流程与状态</button>
+<button type="button" class="btn" data-tab="pending">口径确认 24</button>
+<button type="button" class="btn" data-tab="ids">编号对照</button>
+</div>
+<span class="demotag">［演示］</span>
+</div>
+<div class="tline" id="ACTION-G02">
+<span class="tlabel">优先级筛选</span>
+<div class="group" id="prioGroup">
+<button type="button" class="btn on" data-prio="all">全部</button>
+<button type="button" class="btn" data-prio="高">高</button>
+<button type="button" class="btn" data-prio="中">中</button>
+<button type="button" class="btn" data-prio="低">低</button>
+</div>
+<span class="hint">统一口径：<b>高 / 中 / 低</b>；本轮模块表无「低」（低＝暂不包含）</span>
+<span class="demotag">［演示］</span>
+</div>
+<div class="tline" id="ACTION-G03">
+<span class="tlabel">建设阶段筛选</span>
+<div class="group" id="stageGroup">
+<button type="button" class="btn on" data-stage="全部">全部</button>
+<button type="button" class="btn" data-stage="初选">初选</button>
+<button type="button" class="btn" data-stage="规划">规划</button>
+<button type="button" class="btn" data-stage="建设">建设</button>
+<button type="button" class="btn" data-stage="验收">验收</button>
+<button type="button" class="btn" data-stage="启用">启用</button>
+<button type="button" class="btn" data-stage="运营">运营</button>
+<button type="button" class="btn" data-stage="全程">全程</button>
+</div>
+<span class="hint">5 个建设阶段 + 启用后运营 / 全程</span>
+<span class="demotag">［演示］</span>
+</div>
+<div class="tline" id="ACTION-G05">
+<span class="tlabel">关键词搜索</span>
+<input class="search" id="searchBox" type="text" autocomplete="off" spellcheck="false" placeholder="输入功能名 / 编号 / REQ / SCN / 关键词，如 F-013、REQ-023、空置成本、STATE-B05 …">
+<button type="button" class="btn" id="ACTION-G06">按编号定位</button>
+<button type="button" class="btn" id="clearBtn">清空</button>
+<span class="hint" id="resultHint">当前显示 <b>35</b> / 35 个模块</span>
+<span class="demotag">［演示］保留输入，不重载</span>
+</div>
+</section>
+<div class="panels">
+<section class="panel glass on" data-panel="overview">
+<h2>文档概览与阅读指引</h2>
+<div class="notice"><b>【v0.3 权威覆盖声明（2026-11-26）】</b> 用户对第 9 章 24 条待确认口径已<b>全部确认并裁定完毕</b>（SRC-002《24 条答复》＋ SRC-003《Q-01～Q-10 裁定》）。本页 <b>§4 共享规则、§9 口径确认、概览与版本信息已按 v0.3 实质更新</b>；<b>§6 / §7 模块卡正文中的「待确认」「候选／待确认，非已确认」「若采用此方案，则必须…」为 v0.1/v0.2 历史原文</b>（保持 165 个稳定编号骨架，便于 trace-map 与 AC 溯源），凡与 §4 / §9 冲突一律以 <b>v0.3</b> 为准。权威归并与修订指令单见《口径基线-v0.3.md》。<br><b>失效声明：</b>旧 <code>复核记录-T05.md</code>、<code>verification/results.json</code> 7 runs、<code>验收用例-AC.md</code> AC-001～080 均锁定 v0.1 基线，随 v0.3 修订全部失效，须重走独立复核、重采 sha、重写 AC；本轮不沿用旧 passed 证据、不宣称覆盖闭环 / 系统验收 / 效果达标。</div>
+<p>本页为<b>单文件内联 HTML 交互演示（补充物）</b>，所有 CSS / JS 完全内联、零外部依赖，双击即可离线打开。业务规则以 <code>换电站管理-需求文档.md</code> 主稿第 4 章与 <code>spec.md</code> 为唯一口径，本页筛选、切换、搜索与折叠<b>仅改变可见性，不改变任何业务规则</b>。</p>
+<div class="notice"><b>演示声明：</b>本页不含任何真实业务数据；凡演示交互与示例占位均标注「演示」。本轮<b>不制作可操作原型、不做双向消息联动</b>（浏览器环境不可用），不宣称已保存原文件或已自动同步规格；未配置服务时可阅读 / 下载副本。</div>
+<h3>全局章节锚点（PRD-G）</h3>
+<div class="grid2">
+<div class="gcard" id="PRD-G01"><div class="gid">PRD-G01</div><h4>第 1 章 背景与目标</h4><ul>
+<li>业务链条【用户已确认】</li>
+<li>要解决的问题【入口推断 / H-01】</li>
+<li>「我方负责验收」为【入口推断】</li>
+<li>不编造目标值</li>
+</ul></div>
+<div class="gcard" id="PRD-G02"><div class="gid">PRD-G02</div><h4>第 2 章 范围与暂不包含</h4><ul>
+<li>四级台账 / 5 阶段状态机 / 建设资料链</li>
+<li>双端采用 DEC-015 + C-01</li>
+<li>系统导入 + 人工标注双来源首版并存【本轮确认 9.11】</li>
+<li>优先级高 / 中 / 低</li>
+</ul></div>
+<div class="gcard" id="PRD-G03"><div class="gid">PRD-G03</div><h4>第 3 章 角色与权限矩阵</h4><ul>
+<li>角色 × 数据范围 × 操作 × 状态</li>
+<li>越权拒绝且不暴露详情</li>
+<li>字段完整值单独授权与脱敏</li>
+<li>单级授权、驳回返回上一状态【本轮确认 9.20】</li>
+</ul></div>
+<div class="gcard" id="PRD-G06"><div class="gid">PRD-G06</div><h4>第 6 章 平台（PC）导读</h4><ul>
+<li>24 个模块 F-001～F-024</li>
+<li>五要素：页面元素 / 交互说明 / 状态 / 异常与边界 / 权限</li>
+<li>PC 编辑监管 + 小程序只读视图【本轮确认 9.22】</li>
+<li>F-017「高」、F-020 仅可视化</li>
+</ul></div>
+<div class="gcard" id="PRD-G07"><div class="gid">PRD-G07</div><h4>第 7 章 小程序导读</h4><ul>
+<li>11 个模块 F-101～F-111</li>
+<li>现场作业，非 PC 缩版</li>
+<li>状态由 PC 回写；小程序增只读视图 / 协同回单（NF-03）</li>
+<li>小程序向租户开放 + 数据隔离【本轮确认 9.12】</li>
+</ul></div>
+<div class="gcard" id="PRD-G10"><div class="gid">PRD-G10</div><h4>第 10 章 成功指标口径</h4><ul>
+<li>柜位出租率 / 空置成本 / 单位柜位毛收益</li>
+<li>站点交付周期 / 账单准确率 / 结算及时率</li>
+<li>巡检完成率 / 工单及时闭环率</li>
+<li>只定义口径，目标值全部「待确认」</li>
+</ul></div>
+<div class="gcard" id="PRD-G11"><div class="gid">PRD-G11</div><h4>第 11 章 版本与变更记录</h4><ul>
+<li>v0.1 首版设计交付 / v0.2 身份标注修订</li>
+<li><b>v0.3（2026-11-26）：24 条全部【本轮确认】、14 条候选规则转正</b></li>
+<li>3 项新增功能 NF-01～03；9.5 / 9.24 分离，ISSUE-T05A-01 结案</li>
+<li>旧复核 / 7 runs / AC-001～080 登记失效，按 v0.3 重做</li>
+<li>版本口径以《口径基线-v0.3.md》与 handoff.md v0.3 为准</li>
+</ul></div>
+</div>
+<h3>三条硬约束（一处口径）</h3>
+<div class="grid2">
+<div class="gcard"><div class="gid">REQ-023 / REQ-024</div><h4>① 空置刚性成本</h4><ul><li>应付场租按 <code>N × R_in</code>，与出租情况无关</li><li>分别记录启用柜位数与已租柜位数</li><li>空置成本 <code>(启用−已租) × R_in</code> 单列，核算由 F-013（高）承担</li></ul></div>
+<div class="gcard"><div class="gid">REQ-030 / REQ-031 · DEC-014</div><h4>② 两段账期错配</h4><ul><li>账单按各自周期独立生成、支持周期对冲与差异列出</li><li><b>不合并成一张账</b>；场租账与电费账也不合并</li><li>两段不对齐；垫资 / 预提核算口径、资金时间差<b>我方承担</b>【本轮确认 9.4】</li></ul></div>
+<div class="gcard"><div class="gid">REQ-033 / REQ-034 · DEC-004</div><h4>③ 电费按实际用量</h4><ul><li>合作方→我方段：<code>Q = 止读数 − 起读数</code>，不按柜位摊</li><li>电费账与场租账分开；缺读数标注「待补抄表」</li><li><b>两段均按实际用量</b>；空柜位不产生基本电费【本轮确认 9.7】</li></ul></div>
+</div>
+<div class="notice"><b>【v0.3 转正声明】</b> REQ-041～REQ-054 共 14 条候选规则已<b>全部转正为【本轮确认】已确认规则</b>（见 §4.5 转正清单）；不再以「若采用此方案」表述，不得再作为「非已确认」处理。DEC-004 对「我方→租户段」的待确认限制已由 9.7 <b>解除</b>；P-02「我方负责验收」已由 9.15 结案为<b>我方平台人工验收</b>；P-03 首版双来源（Q-04）。§6 / §7 残留历史措辞以 §4 / §9 为准。</div>
+</section>
+<section class="panel glass" data-panel="pc" id="panelPc">
+<h2 id="pcTitle">第一部分：平台（PC 端）· 24 个模块</h2>
+<p id="pcIntro">按 F-001～F-024 组织，逐模块五要素；业务规则引用主稿 §4 唯一口径，本页不重复定义。点击卡片内 <code>STATE-*</code> 可跳转到状态字典，字典内可反向跳回模块。</p>
+<div class="mods" id="modGrid">
+<article class="mod glass" id="PRD-001" data-end="pc" data-prio="高" data-stages="全程" data-search="f-001 区县 / 合作方管理 prd-001 page-001 action-001 prd-001 req-001 req-043 scn-001 scn-002 scn-003 scn-106 state-u01 state-u02 state-u04 state-u05 state-u06 state-u09 state-u08 四级台账树：区县 → 合作方 → 站点 → 柜位，任一级可反查上下级 合作方档案：合作单元（区县）、合同主体、联系人、合作范围、状态、创建时间 站点编码唯一性作用域提示（区县 + 合作方）、柜位编码唯一性作用域提示（所属站点） 基础字典入口（区县、状态、账期、单位、计量口径） 新建 / 编辑区县与合作方，缺任一必填要素（名称或编码、所属上级、合作范围 / 场地信息、状态、创建时间）不得建档（req-001） 新建站点必须先选择已存在的合作方与区县，否则拒绝并提示先建立上级记录（scn-002） 按「区县 + 合作方」校验站点编码重复（scn-003） 点击站点下钻查看其柜位列表与状态（state-c01/c02/c03） 同一区县与同一合作方范围内重复站点编码必须拒绝，不生成第二条记录（scn-003） 重复提交建档请求（刷新 / 重试 / 另一终端）至多生成一条业务记录（scn-003） 「一个区县是否唯一合作方」为【候选／待确认，非已确认】req-043（9.14）：若采用唯一合作方此方案，则必须拒绝同区县第二个合作方建档；若采用多合作方并存此方案，则必须按合作方分别区分站点编码、结算主体与数据范围。当前不得默认任一方 多角色审批层级 / 最终权限为【候选／待确认，非已确认】req-049（9.20） 我方运营 / 管理员：建档与编辑；我方其他岗位按职责只读或受限 合作方：仅可访问本合作方及所辖区县范围内数据（req-038） 越权直接访问必须拒绝且不返回任何详情字段（scn-097）；隐藏入口不等于权限成立（scn-098） 字段完整值（单价 / 金额 / 加价幅度）单独授权，未授权脱敏且导出同样脱敏（req-039）">
+<div class="top">
+<div class="fid">F-001 · 平台 PC</div>
+<h4>区县 / 合作方管理</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">全程</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-001"><div class="sec"><div class="st">页面元素</div><ul><li>四级台账树：区县 → 合作方 → 站点 → 柜位，任一级可反查上下级</li><li>合作方档案：合作单元（区县）、合同主体、联系人、合作范围、状态、创建时间</li><li>站点编码唯一性作用域提示（区县 + 合作方）、柜位编码唯一性作用域提示（所属站点）</li><li>基础字典入口（区县、状态、账期、单位、计量口径）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-001</div><ul><li>新建 / 编辑区县与合作方，缺任一必填要素（名称或编码、所属上级、合作范围 / 场地信息、状态、创建时间）不得建档（REQ-001）</li><li>新建站点必须先选择已存在的合作方与区县，否则拒绝并提示先建立上级记录（SCN-002）</li><li>按「区县 + 合作方」校验站点编码重复（SCN-003）</li><li>点击站点下钻查看其柜位列表与状态（STATE-C01/C02/C03）</li></ul></div>
+<div id="ACTION-001"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U08 界面／越权·拒绝</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U08" title="界面 / 越权·拒绝">STATE-U08</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>同一区县与同一合作方范围内重复站点编码必须拒绝，不生成第二条记录（SCN-003）</li><li>重复提交建档请求（刷新 / 重试 / 另一终端）至多生成一条业务记录（SCN-003）</li><li>「一个区县是否唯一合作方」为【候选／待确认，非已确认】REQ-043（9.14）：若采用唯一合作方此方案，则必须拒绝同区县第二个合作方建档；若采用多合作方并存此方案，则必须按合作方分别区分站点编码、结算主体与数据范围。当前不得默认任一方</li><li>多角色审批层级 / 最终权限为【候选／待确认，非已确认】REQ-049（9.20）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方运营 / 管理员：建档与编辑；我方其他岗位按职责只读或受限</li><li>合作方：仅可访问本合作方及所辖区县范围内数据（REQ-038）</li><li>越权直接访问必须拒绝且不返回任何详情字段（SCN-097）；隐藏入口不等于权限成立（SCN-098）</li><li>字段完整值（单价 / 金额 / 加价幅度）单独授权，未授权脱敏且导出同样脱敏（REQ-039）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">以区县为合作单元【用户已确认】；我方内部岗位细分为【入口推断】（P-02 / 9.21～9.23）。</div>
+<div class="anchorrow"><code>PRD-001</code> · <code>PAGE-001</code> · <code>ACTION-001</code> · REQ: REQ-001, REQ-043 · SCN: SCN-001, SCN-002, SCN-003, SCN-106</div>
+</div></article>
+<article class="mod glass" id="PRD-002" data-end="pc" data-prio="高" data-stages="初选" data-search="f-002 初选点位接收与台账 prd-002 page-002 action-002 prd-002 req-010 req-011 scn-027 scn-028 scn-029 scn-030 scn-031 scn-032 state-b01 state-a01 state-a02 state-u01 state-u02 state-u07 初选点位接收列表：坐标、现场 / 周边 / 供电三类照片、上报人、上报时间、资料齐备标识 点位详情：照片预览、取点位置、所属合作方与区县、资料链入口 缺项标注区：具体缺失的照片类别 / 坐标 「接收」操作按钮（引用同一记录，不新建第二份台账） 接收小程序上报的初选记录，直接引用同一记录，不得重复录入第二份台账（req-010 / scn-027） 逐类标注坐标与三类照片是否齐备；缺任一类别不得标为「资料齐备」（state-a02） 资料齐备后点位可进入规划（req-005 / scn-013） 缺照片或缺坐标必须标注具体缺失项，不得由缺照片推断建设结论或柜位数（scn-028） 缺项记录能否进入规划取决于【候选／待确认，非已确认】req-050（9.24）：若采用「齐备方可提交」此方案，则缺任一类别必须阻断提交；若采用「允许缺项先提交」此方案，则必须显式标注缺失并允许补齐，补齐前不得标为资料齐备。当前不得默认允许或阻断 同一初选记录重复提交至多生成一条（scn-029） 初选上报执行主体是否包含我方现场人员为【候选／待确认，非已确认】req-052（9.21） 我方规划 / 评审岗位：接收、查看、推进规划 合作方：只读本合作方范围内自己上报的点位（req-014） pc 端不得代替现场拍照作为现场采集记录（req-013 / scn-038）">
+<div class="top">
+<div class="fid">F-002 · 平台 PC</div>
+<h4>初选点位接收与台账</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">初选</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-002"><div class="sec"><div class="st">页面元素</div><ul><li>初选点位接收列表：坐标、现场 / 周边 / 供电三类照片、上报人、上报时间、资料齐备标识</li><li>点位详情：照片预览、取点位置、所属合作方与区县、资料链入口</li><li>缺项标注区：具体缺失的照片类别 / 坐标</li><li>「接收」操作按钮（引用同一记录，不新建第二份台账）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-002</div><ul><li>接收小程序上报的初选记录，直接引用同一记录，不得重复录入第二份台账（REQ-010 / SCN-027）</li><li>逐类标注坐标与三类照片是否齐备；缺任一类别不得标为「资料齐备」（STATE-A02）</li><li>资料齐备后点位可进入规划（REQ-005 / SCN-013）</li></ul></div>
+<div id="ACTION-002"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B01 建设阶段／初选</li><li>STATE-A01 建设资料／齐备</li><li>STATE-A02 建设资料／缺项（标注缺失）</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U07 界面／只读（PC 回写视图）</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B01" title="建设阶段 / 初选">STATE-B01</a>
+<a class="chip link" data-goto="STATE-A01" title="建设资料 / 齐备">STATE-A01</a>
+<a class="chip link" data-goto="STATE-A02" title="建设资料 / 缺项（标注缺失）">STATE-A02</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>缺照片或缺坐标必须标注具体缺失项，不得由缺照片推断建设结论或柜位数（SCN-028）</li><li>缺项记录能否进入规划取决于【候选／待确认，非已确认】REQ-050（9.24）：若采用「齐备方可提交」此方案，则缺任一类别必须阻断提交；若采用「允许缺项先提交」此方案，则必须显式标注缺失并允许补齐，补齐前不得标为资料齐备。当前不得默认允许或阻断</li><li>同一初选记录重复提交至多生成一条（SCN-029）</li><li>初选上报执行主体是否包含我方现场人员为【候选／待确认，非已确认】REQ-052（9.21）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方规划 / 评审岗位：接收、查看、推进规划</li><li>合作方：只读本合作方范围内自己上报的点位（REQ-014）</li><li>PC 端不得代替现场拍照作为现场采集记录（REQ-013 / SCN-038）</li></ul></div>
+<div class="anchorrow"><code>PRD-002</code> · <code>PAGE-002</code> · <code>ACTION-002</code> · REQ: REQ-010, REQ-011 · SCN: SCN-027, SCN-028, SCN-029, SCN-030, SCN-031, SCN-032</div>
+</div></article>
+<article class="mod glass" id="PRD-003" data-end="pc" data-prio="高" data-stages="规划" data-search="f-003 点位规划工作台：地图总览 + 初选点位图层 prd-003 page-003 action-003 prd-003 req-006 req-051 scn-016 scn-017 scn-018 scn-114 state-b01 state-b02 state-p01 state-p02 state-p03 state-p04 state-u01 state-u02 地图总览：初选点位图层、点位状态色标（state-b01～b05） 竞品点位 / 商业环境人工标注图层与录入面板（首版纳入） 点位评估卡：现场 / 周边 / 供电照片、坐标、评估依据 评估结论入口（跳转 f-005） 在 pc 端整体展示初选点位并结合地图、竞品点位、商业环境评估（dec-008 / req-006） 人工标注 / 录入竞品点位与商业环境，记录标注人、时间与来源说明（p-03，首版高） 按建设阶段 / 规划结论筛选点位（state-p01～p04） 竞品 / 商业环境数据来源为【候选／待确认，非已确认】req-051（9.11）：若采用人工标注此方案，则必须记录标注人、时间与来源说明；若采用接入外部数据源此方案，则必须记录数据来源、取数时间与更新周期。首版以人工标注纳入评估因素为已定稿采用范围（高，p-03），不得整体降级为二期 来源未确认时，规划结论不得声称已基于该图层评估（scn-114） 不得把「建设 / 替补 / 无效」压平为三个并列结论值（req-005 / req-006） 我方评审 / 规划岗位：查看全局点位与标注；评估操作留日志 合作方：不得查看其他合作方或区县点位（req-038 / scn-097） 小程序不提供 pc 评估能力的等价入口（req-013）">
+<div class="top">
+<div class="fid">F-003 · 平台 PC</div>
+<h4>点位规划工作台：地图总览 + 初选点位图层</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">规划</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-003"><div class="sec"><div class="st">页面元素</div><ul><li>地图总览：初选点位图层、点位状态色标（STATE-B01～B05）</li><li>竞品点位 / 商业环境人工标注图层与录入面板（首版纳入）</li><li>点位评估卡：现场 / 周边 / 供电照片、坐标、评估依据</li><li>评估结论入口（跳转 F-005）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-003</div><ul><li>在 PC 端整体展示初选点位并结合地图、竞品点位、商业环境评估（DEC-008 / REQ-006）</li><li>人工标注 / 录入竞品点位与商业环境，记录标注人、时间与来源说明（P-03，首版高）</li><li>按建设阶段 / 规划结论筛选点位（STATE-P01～P04）</li></ul></div>
+<div id="ACTION-003"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B01 建设阶段／初选</li><li>STATE-B02 建设阶段／规划</li><li>STATE-P01 规划结论（两级）／建设</li><li>STATE-P02 规划结论（两级）／不建设</li><li>STATE-P03 归档值（非阶段）／替补</li><li>STATE-P04 归档值（非阶段）／无效</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B01" title="建设阶段 / 初选">STATE-B01</a>
+<a class="chip link" data-goto="STATE-B02" title="建设阶段 / 规划">STATE-B02</a>
+<a class="chip link" data-goto="STATE-P01" title="规划结论（两级） / 建设">STATE-P01</a>
+<a class="chip link" data-goto="STATE-P02" title="规划结论（两级） / 不建设">STATE-P02</a>
+<a class="chip link" data-goto="STATE-P03" title="归档值（非阶段） / 替补">STATE-P03</a>
+<a class="chip link" data-goto="STATE-P04" title="归档值（非阶段） / 无效">STATE-P04</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>竞品 / 商业环境数据来源为【候选／待确认，非已确认】REQ-051（9.11）：若采用人工标注此方案，则必须记录标注人、时间与来源说明；若采用接入外部数据源此方案，则必须记录数据来源、取数时间与更新周期。首版以人工标注纳入评估因素为已定稿采用范围（高，P-03），不得整体降级为二期</li><li>来源未确认时，规划结论不得声称已基于该图层评估（SCN-114）</li><li>不得把「建设 / 替补 / 无效」压平为三个并列结论值（REQ-005 / REQ-006）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方评审 / 规划岗位：查看全局点位与标注；评估操作留日志</li><li>合作方：不得查看其他合作方或区县点位（REQ-038 / SCN-097）</li><li>小程序不提供 PC 评估能力的等价入口（REQ-013）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">F-004 的「中」仅指外部数据源接入；竞品 / 商业环境人工标注 / 录入首版纳入本模块与 F-005（优先级：高）。</div>
+<div class="anchorrow"><code>PRD-003</code> · <code>PAGE-003</code> · <code>ACTION-003</code> · REQ: REQ-006, REQ-051 · SCN: SCN-016, SCN-017, SCN-018, SCN-114</div>
+</div></article>
+<article class="mod glass" id="PRD-004" data-end="pc" data-prio="中" data-stages="规划" data-search="f-004 竞品点位 / 商业环境标注与图层 prd-004 page-004 action-004 prd-004 req-006 req-051 scn-016 scn-017 scn-018 scn-114 state-u01 state-u02 state-u09 state-u05 标注列表与图层开关：竞品点位、商业环境两类评估因素 标注表单：类型、位置、说明、数据来源说明、标注人、标注时间 外部数据源接入状态位（本轮不启用，标注为二期） 以人工标注 / 录入方式把两类评估因素纳入 f-003 规划工作台（首版，优先级：高） 按来源说明与取数时间过滤标注；评估结论引用标注为依据（scn-016） 优先级「中」仅指外部数据源接入，不指评估因素本身；首版人工标注能力属 f-003 / f-005（高，p-03），不得整体映射为「中」 数据来源 / 是否购买对接为【候选／待确认，非已确认】req-051（9.11）；不得默认任何来源或采购结论 不得因「暂不包含竞品外部数据源采购」而把评估因素读成二期 我方规划岗位：标注与编辑；我方其他岗位只读 合作方：不可见或仅只读本范围（待确认 9.23 的协同口径）">
+<div class="top">
+<div class="fid">F-004 · 平台 PC</div>
+<h4>竞品点位 / 商业环境标注与图层</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">规划</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-004"><div class="sec"><div class="st">页面元素</div><ul><li>标注列表与图层开关：竞品点位、商业环境两类评估因素</li><li>标注表单：类型、位置、说明、数据来源说明、标注人、标注时间</li><li>外部数据源接入状态位（本轮不启用，标注为二期）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-004</div><ul><li>以人工标注 / 录入方式把两类评估因素纳入 F-003 规划工作台（首版，优先级：高）</li><li>按来源说明与取数时间过滤标注；评估结论引用标注为依据（SCN-016）</li></ul></div>
+<div id="ACTION-004"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>优先级「中」仅指外部数据源接入，不指评估因素本身；首版人工标注能力属 F-003 / F-005（高，P-03），不得整体映射为「中」</li><li>数据来源 / 是否购买对接为【候选／待确认，非已确认】REQ-051（9.11）；不得默认任何来源或采购结论</li><li>不得因「暂不包含竞品外部数据源采购」而把评估因素读成二期</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方规划岗位：标注与编辑；我方其他岗位只读</li><li>合作方：不可见或仅只读本范围（待确认 9.23 的协同口径）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">该模块是 F-003 的评估因素子能力；「中」= 外部数据源接入（二期），人工标注首版为「高」。</div>
+<div class="anchorrow"><code>PRD-004</code> · <code>PAGE-004</code> · <code>ACTION-004</code> · REQ: REQ-006, REQ-051 · SCN: SCN-016, SCN-017, SCN-018, SCN-114</div>
+</div></article>
+<article class="mod glass" id="PRD-005" data-end="pc" data-prio="高" data-stages="规划" data-search="f-005 点位评估与结论（两级） prd-005 page-005 action-005 prd-005 req-005 req-006 req-042 req-049 req-051 scn-013 scn-014 scn-015 scn-016 scn-017 scn-018 scn-105 scn-112 scn-114 state-b02 state-p01 state-p02 state-p03 state-p04 state-u04 state-u05 state-u06 state-u10 两级结论控件：一级「建设 / 不建设」，二级（不建设时）「替补 / 无效」 评估依据清单：地图、竞品点位、商业环境人工标注、现场照片、缺项提示 不建设原因输入框、判定人、判定时间 「替补 / 无效」点位列表与再激活入口占位（候选） 先按两级取「建设」或「不建设」，判为不建设再归档为「替补」或「无效」（req-006 / dec-007） 记录两级结论、判定人、判定时间与评估依据；不建设必须记录原因（scn-017） 结论为建设且已上传绑定方案后，为合作方生成建设任务并允许进入建设（scn-016） 不得进入建设阶段、不得进入租赁环节、不得对替补 / 无效点位发起合同签订或启用（scn-017） 缺判定人或评估依据必须提示补齐且不得据此推进阶段（scn-018） 两名评审并发给出不同结论时至多一次生效，冲突获胜顺序待确认、不自行裁定（scn-018） 替补 / 无效是否可再激活为【候选／待确认，非已确认】req-042（9.13）：若采用可再激活此方案，则必须定义触发人、权限、是否重走规划及原结论保留方式；若采用不可再激活此方案，则必须禁止直接改判为建设。方案未确认时必须禁止直接改判 规划结论多级审批为【候选／待确认，非已确认】req-049（9.20） 我方评审 / 规划岗位：判定结论并留日志；验收岗位不得改规划结论 合作方：只读回写后的结论（req-015 / state-u07） 结算岗位改规划结论必须被拒绝（req-038 / scn-096）">
+<div class="top">
+<div class="fid">F-005 · 平台 PC</div>
+<h4>点位评估与结论（两级）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">规划</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-005"><div class="sec"><div class="st">页面元素</div><ul><li>两级结论控件：一级「建设 / 不建设」，二级（不建设时）「替补 / 无效」</li><li>评估依据清单：地图、竞品点位、商业环境人工标注、现场照片、缺项提示</li><li>不建设原因输入框、判定人、判定时间</li><li>「替补 / 无效」点位列表与再激活入口占位（候选）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-005</div><ul><li>先按两级取「建设」或「不建设」，判为不建设再归档为「替补」或「无效」（REQ-006 / DEC-007）</li><li>记录两级结论、判定人、判定时间与评估依据；不建设必须记录原因（SCN-017）</li><li>结论为建设且已上传绑定方案后，为合作方生成建设任务并允许进入建设（SCN-016）</li></ul></div>
+<div id="ACTION-005"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B02 建设阶段／规划</li><li>STATE-P01 规划结论（两级）／建设</li><li>STATE-P02 规划结论（两级）／不建设</li><li>STATE-P03 归档值（非阶段）／替补</li><li>STATE-P04 归档值（非阶段）／无效</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B02" title="建设阶段 / 规划">STATE-B02</a>
+<a class="chip link" data-goto="STATE-P01" title="规划结论（两级） / 建设">STATE-P01</a>
+<a class="chip link" data-goto="STATE-P02" title="规划结论（两级） / 不建设">STATE-P02</a>
+<a class="chip link" data-goto="STATE-P03" title="归档值（非阶段） / 替补">STATE-P03</a>
+<a class="chip link" data-goto="STATE-P04" title="归档值（非阶段） / 无效">STATE-P04</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>不得进入建设阶段、不得进入租赁环节、不得对替补 / 无效点位发起合同签订或启用（SCN-017）</li><li>缺判定人或评估依据必须提示补齐且不得据此推进阶段（SCN-018）</li><li>两名评审并发给出不同结论时至多一次生效，冲突获胜顺序待确认、不自行裁定（SCN-018）</li><li>替补 / 无效是否可再激活为【候选／待确认，非已确认】REQ-042（9.13）：若采用可再激活此方案，则必须定义触发人、权限、是否重走规划及原结论保留方式；若采用不可再激活此方案，则必须禁止直接改判为建设。方案未确认时必须禁止直接改判</li><li>规划结论多级审批为【候选／待确认，非已确认】REQ-049（9.20）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方评审 / 规划岗位：判定结论并留日志；验收岗位不得改规划结论</li><li>合作方：只读回写后的结论（REQ-015 / STATE-U07）</li><li>结算岗位改规划结论必须被拒绝（REQ-038 / SCN-096）</li></ul></div>
+<div class="anchorrow"><code>PRD-005</code> · <code>PAGE-005</code> · <code>ACTION-005</code> · REQ: REQ-005, REQ-006, REQ-042, REQ-049, REQ-051 · SCN: SCN-013, SCN-014, SCN-015, SCN-016, SCN-017, SCN-018, SCN-105, SCN-112, SCN-114</div>
+</div></article>
+<article class="mod glass" id="PRD-006" data-end="pc" data-prio="高" data-stages="规划|建设" data-search="f-006 建设方案编制与上传 prd-006 page-006 action-006 prd-006 req-007 req-011 scn-019 scn-020 scn-030 scn-031 scn-032 state-u04 state-u05 state-u06 state-b03 state-u09 方案表单：绑定点位、柜位数、供电条件、施工要求、图纸附件 方案版本与下达时间；与站点落柜数 n 的一致性提示 方案要素清单说明（设计补充，待确认） 编制并上传绑定到具体点位建设方案，上传后合作方在小程序可查看（req-007 / scn-019） 方案下达后生成建设任务，点位可进入建设阶段（scn-016） 方案未绑定任何点位必须拒绝保存（scn-020） 无方案却尝试下达施工或推进到建设必须拒绝并保持规划状态（scn-020） 方案柜位数与站点落柜数 n 不一致必须提示差异，不得静默按其中一个数值施工（scn-020） 方案要素清单为【设计补充 / 待确认】，材料 §3.2 只写「给出具体建设方案」 我方规划岗位：编制 / 上传 / 下达；我方其他岗位只读 合作方：仅能看到且仅能看到其被批准建设点位的方案与图纸（scn-019）">
+<div class="top">
+<div class="fid">F-006 · 平台 PC</div>
+<h4>建设方案编制与上传</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">规划</span>
+<span class="chip stage">建设</span>
+</div></div>
+<div class="body">
+<div id="PAGE-006"><div class="sec"><div class="st">页面元素</div><ul><li>方案表单：绑定点位、柜位数、供电条件、施工要求、图纸附件</li><li>方案版本与下达时间；与站点落柜数 N 的一致性提示</li><li>方案要素清单说明（设计补充，待确认）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-006</div><ul><li>编制并上传绑定到具体点位建设方案，上传后合作方在小程序可查看（REQ-007 / SCN-019）</li><li>方案下达后生成建设任务，点位可进入建设阶段（SCN-016）</li></ul></div>
+<div id="ACTION-006"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-B03 建设阶段／建设</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-B03" title="建设阶段 / 建设">STATE-B03</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>方案未绑定任何点位必须拒绝保存（SCN-020）</li><li>无方案却尝试下达施工或推进到建设必须拒绝并保持规划状态（SCN-020）</li><li>方案柜位数与站点落柜数 N 不一致必须提示差异，不得静默按其中一个数值施工（SCN-020）</li><li>方案要素清单为【设计补充 / 待确认】，材料 §3.2 只写「给出具体建设方案」</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方规划岗位：编制 / 上传 / 下达；我方其他岗位只读</li><li>合作方：仅能看到且仅能看到其被批准建设点位的方案与图纸（SCN-019）</li></ul></div>
+<div class="anchorrow"><code>PRD-006</code> · <code>PAGE-006</code> · <code>ACTION-006</code> · REQ: REQ-007, REQ-011 · SCN: SCN-019, SCN-020, SCN-030, SCN-031, SCN-032</div>
+</div></article>
+<article class="mod glass" id="PRD-007" data-end="pc" data-prio="高" data-stages="建设|验收" data-search="f-007 建设进度跟踪 prd-007 page-007 action-007 prd-007 req-007 scn-019 scn-020 state-b03 state-b04 state-a01 state-a02 state-u07 state-u10 进度看板：方案下达 → 施工 → 结果上传，按点位展示当前阶段 完工照片与建设结果查看；资料链缺环节提示 与小程序 f-104 / f-105 联动的状态回写标记 方案下达、施工结果上传、验收结论回写时联动更新站点进度（req-011 / scn-032） 查看某点位资料链顺序：坐标 + 三类照片 → 建设方案 → 完工照片 → 验收记录（scn-030） 缺完工照片不得进入验收（scn-031） 完工照片 / 验收记录错挂到其他站点必须拒绝，且不得改变目标站点状态（scn-031） 任一环节资料缺失必须显示缺哪个环节，不得显示为链路完整（scn-030） 小程序不得在侧判定验收结论（scn-032） 我方规划 / 验收 / 运维岗位：查看与推进；合作方只读本范围任务 状态由 pc 回写，小程序侧只读（req-015） f-008 验收管理（验收项 / 合格 / 返工复验） prd-008 page-008 action-008 prd-008 req-008 req-011 req-047 scn-021 scn-022 scn-023 scn-030 scn-031 scn-032 scn-110 state-b04 state-d01 state-d02 state-a01 state-a02 state-u05 state-u06 state-u07 验收记录表单：验收人、时间、验收项结果、附件、合格 / 不合格结论 历次验收记录时间线（不合格与复验记录均保留） 整改复拍上传入口（关联小程序 f-106） 给出「合格」或「不合格」结论，合格可进入启用（req-008 / scn-021） 不合格保持或回到建设阶段返工，要求重新上传整改后的完工照片并发起复验（scn-022） 关联完工照片与建设方案；小程序侧现场配合资料挂到同一验收记录（scn-023） 验收记录缺验收人、时间、验收项结果或完工照片必须拒绝判定合格（scn-023） 不合格点位被尝试直接启用必须拒绝（scn-022）；复验生成新记录、原记录不得被覆盖 验收标准 / 复验次数 / 超期处理为【候选／待确认，非已确认】req-047（9.15）：若采用限定复验次数此方案，则必须定义次数上限、判定人与超期处理；若采用不限次数直至合格此方案，则必须保留每次复验记录且不自动改判。当前不得写死次数或天数 验收结论通知失败时业务状态保持合格、不得回滚（req-016 / scn-044） 「我方负责验收」为【入口推断】（src-001 §3.4 验收无主语，p-02），不得写成用户已确认 我方验收岗位：判定；合作方 / 小程序：仅现场拍照、确认、整改复拍，结论仍由 pc 判定（scn-023） 验收岗位修改计费参数必须被拒绝（scn-096） 建设与验收工作台 fb-001 模块归并 一个模块 两个分区 两个动作">
+<div class="top">
+<div class="fid">F-007 + F-008 · 平台 PC · 同一模块（FB-001 归并）</div>
+<h4>建设与验收工作台</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">建设 → 验收</span>
+<span class="chip">1 模块 · 2 分区 · 2 动作</span>
+</div></div>
+<div class="body">
+<div class="notice"><b>【FB-001 模块归并（2026-11-26 用户裁定 · 逻辑归并）】</b> 原 <b>F-007 建设进度跟踪</b> 与 <b>F-008 验收管理</b> 合并为<b>一个模块「建设与验收工作台」</b>，同页分「A 进度与资料链」「B 验收判定」两区展示，不再分两次跳转。<b>165 个稳定编号骨架不变</b>：<code>F-007</code>/<code>F-008</code>、<code>PRD-007</code>/<code>PRD-008</code>、<code>PAGE-007</code>/<code>PAGE-008</code>、<code>ACTION-007</code>/<code>ACTION-008</code> 全部保留为本模块内的两个分区与两个并列动作；REQ / SCN / AC / trace-map / 业务口径零变化；<b>F-009 启用管理仍为独立模块</b>。权限按分区隔离不降级：A 区多岗可查看推进，B 区仅我方验收岗可提交判定结论。详见《需求挖掘/设计反馈登记.md》。</div>
+
+<div class="zone" id="PAGE-007">
+<div class="zh">分区 A · 进度与资料链（F-007 / ACTION-007）</div>
+<div class="sec"><div class="st">页面元素</div><ul><li>进度看板：方案下达 → 施工 → 结果上传，按点位展示当前阶段</li><li>完工照片与建设结果查看；资料链缺环节提示</li><li>与小程序 F-104 / F-105 联动的状态回写标记</li></ul></div>
+<div class="sec"><div class="st">交互说明 → ACTION-007</div><ul><li>方案下达、施工结果上传、验收结论回写时联动更新站点进度（REQ-011 / SCN-032）</li><li>查看某点位资料链顺序：坐标 + 三类照片 → 建设方案 → 完工照片 → 验收记录（SCN-030）</li></ul></div>
+</div>
+<div id="ACTION-007"><div class="sec"><div class="st">状态（稳定 ID）· 分区 A</div><ul><li>STATE-B03 建设阶段／建设</li><li>STATE-B04 建设阶段／验收（两区共用衔接状态）</li><li>STATE-A01 建设资料／齐备</li><li>STATE-A02 建设资料／缺项（标注缺失）</li><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B03" title="建设阶段 / 建设">STATE-B03</a>
+<a class="chip link" data-goto="STATE-B04" title="建设阶段 / 验收">STATE-B04</a>
+<a class="chip link" data-goto="STATE-A01" title="建设资料 / 齐备">STATE-A01</a>
+<a class="chip link" data-goto="STATE-A02" title="建设资料 / 缺项（标注缺失）">STATE-A02</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+
+<div class="zone" id="PRD-008">
+<div class="zh">分区 B · 验收判定（F-008 / PAGE-008 / ACTION-008）</div>
+<div id="PAGE-008"><div class="sec"><div class="st">页面元素</div><ul><li>验收记录表单：验收人、时间、验收项结果、附件、合格 / 不合格结论</li><li>历次验收记录时间线（不合格与复验记录均保留）</li><li>整改复拍上传入口（关联小程序 F-106）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-008</div><ul><li>给出「合格」或「不合格」结论，合格可进入启用（REQ-008 / SCN-021）</li><li>不合格保持或回到建设阶段返工，要求重新上传整改后的完工照片并发起复验（SCN-022）</li><li>关联完工照片与建设方案；小程序侧现场配合资料挂到同一验收记录（SCN-023）</li></ul></div>
+<div id="ACTION-008"><div class="sec"><div class="st">状态（稳定 ID）· 分区 B</div><ul><li>STATE-B04 建设阶段／验收</li><li>STATE-D01 验收结论／合格</li><li>STATE-D02 验收结论／不合格（返工 / 复验）</li><li>STATE-A01 建设资料／齐备</li><li>STATE-A02 建设资料／缺项（标注缺失）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U07 界面／只读（PC 回写视图）</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B04" title="建设阶段 / 验收">STATE-B04</a>
+<a class="chip link" data-goto="STATE-D01" title="验收结论 / 合格">STATE-D01</a>
+<a class="chip link" data-goto="STATE-D02" title="验收结论 / 不合格（返工 / 复验）">STATE-D02</a>
+<a class="chip link" data-goto="STATE-A01" title="建设资料 / 齐备">STATE-A01</a>
+<a class="chip link" data-goto="STATE-A02" title="建设资料 / 缺项（标注缺失）">STATE-A02</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界（两区合并去重）</div><ul><li>施工完成未上传完工照片却提交验收必须拒绝并保持建设阶段（SCN-031）</li><li>完工照片错挂到其他站点必须拒绝且不得改变目标站点状态（SCN-031）</li><li>任一环节资料缺失必须显示缺哪个环节，不得显示为链路完整（SCN-030）</li><li>验收记录缺验收人 / 时间 / 验收项结果 / 完工照片必须拒绝判定合格（SCN-023）；不合格点位被尝试直接启用必须拒绝（SCN-022）；复验生成新记录、原记录不得覆盖</li><li><b>【本轮确认 9.15 / Q-09③，REQ-047 转正】</b> 我方平台人工依据反馈照片验收；不合格上传原因＋图片 → 建设方整改 → 重新提交；<b>复验次数上限与超期处理不限制</b>（P-02 结案，不再是候选／待确认）</li><li>验收结论通知失败时业务状态保持合格、不得回滚（REQ-016 / SCN-044）</li><li>不得在小程序侧判定验收结论（SCN-032）；与分区 A 进度联动</li></ul></div>
+<div class="sec"><div class="st">权限（分区隔离，不因合并放宽）</div><ul><li><b>验收主体＝我方平台人工</b>【本轮确认 9.15 / Q-09③，P-02 结案】；不再写作【入口推断】</li><li>分区 A：我方规划 / 验收 / 运维岗查看与推进；合作方只读本范围任务；状态由 PC 回写、小程序只读（REQ-015）</li><li>分区 B：<b>仅我方验收岗可提交判定结论</b>；合作方 / 小程序仅现场拍照、确认、整改复拍，结论仍由 PC 判定（SCN-023）</li><li>验收岗位修改计费参数必须被拒绝（SCN-096）</li></ul></div>
+</div>
+
+<div class="anchorrow"><code>PRD-007</code> / <code>PRD-008</code> · <code>PAGE-007</code> / <code>PAGE-008</code> · <code>ACTION-007</code> / <code>ACTION-008</code> · REQ: REQ-007, REQ-008, REQ-011, REQ-047 · SCN: SCN-019, SCN-020, SCN-021, SCN-022, SCN-023, SCN-030, SCN-031, SCN-032, SCN-110</div>
+</div></article>
+<article class="mod glass" id="PRD-009" data-end="pc" data-prio="高" data-stages="启用" data-search="f-009 启用管理 prd-009 page-009 action-009 prd-009 req-003 req-005 req-009 req-019 req-044 req-049 scn-007 scn-008 scn-009 scn-013 scn-014 scn-015 scn-024 scn-025 scn-026 scn-050 scn-051 scn-107 scn-112 state-b05 state-c01 state-c02 state-r01 state-n02 state-u06 state-u05 待启用点位列表（验收合格）；启用范围（站点 / 柜位）勾选 启用结果：操作人、时间、启用柜位数；结果待核实提示区 启用与柜位状态联动提示（state-c01 → state-c02） 我方在 pc 端发起启用，记录操作人、时间与启用范围（req-009 / scn-024） 启用生效后该站点柜位转为可租赁，可开始租赁服务（scn-024） 请求结果未知时显示「结果待核实」，按查询到的当前业务状态判断下一步（scn-026） 重复启用（刷新 / 重试 / 另一终端）至多生成一个启用结果（scn-025） 两人并发启用，后提交者必须看到当前已启用状态，不得生成第二份启用记录（scn-025） 启用请求超时不得把已生效启用改为失败；查询为已启用时重试不得重复生成记录（scn-026） 启用是否强制已签租户合同 / 已生成租金账单、未启用但已建成期间场租是否仍应付合作方，为【候选／待确认，非已确认】req-044（9.16）：若采用强制合同此方案，则缺有效合同必须拒绝启用；若采用建成未启用仍应付此方案，则该期间应付场租必须单列且不得与启用后混算。未确认前不得生成该期间确定应付金额 我方运维 / 验收岗位按职责启用；启用留操作日志（req-012） 合作方 / 小程序不得发起启用（req-013 / scn-038） 多级审批层级为【候选／待确认，非已确认】req-049（9.20）">
+<div class="top">
+<div class="fid">F-009 · 平台 PC</div>
+<h4>启用管理</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">启用</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-009"><div class="sec"><div class="st">页面元素</div><ul><li>待启用点位列表（验收合格）；启用范围（站点 / 柜位）勾选</li><li>启用结果：操作人、时间、启用柜位数；结果待核实提示区</li><li>启用与柜位状态联动提示（STATE-C01 → STATE-C02）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-009</div><ul><li>我方在 PC 端发起启用，记录操作人、时间与启用范围（REQ-009 / SCN-024）</li><li>启用生效后该站点柜位转为可租赁，可开始租赁服务（SCN-024）</li><li>请求结果未知时显示「结果待核实」，按查询到的当前业务状态判断下一步（SCN-026）</li></ul></div>
+<div id="ACTION-009"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B05 建设阶段／启用</li><li>STATE-C01 柜位状态／未启用</li><li>STATE-C02 柜位状态／可租赁</li><li>STATE-R01 结果／结果待核实</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B05" title="建设阶段 / 启用">STATE-B05</a>
+<a class="chip link" data-goto="STATE-C01" title="柜位状态 / 未启用">STATE-C01</a>
+<a class="chip link" data-goto="STATE-C02" title="柜位状态 / 可租赁">STATE-C02</a>
+<a class="chip link" data-goto="STATE-R01" title="结果 / 结果待核实">STATE-R01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>重复启用（刷新 / 重试 / 另一终端）至多生成一个启用结果（SCN-025）</li><li>两人并发启用，后提交者必须看到当前已启用状态，不得生成第二份启用记录（SCN-025）</li><li>启用请求超时不得把已生效启用改为失败；查询为已启用时重试不得重复生成记录（SCN-026）</li><li>启用是否强制已签租户合同 / 已生成租金账单、未启用但已建成期间场租是否仍应付合作方，为【候选／待确认，非已确认】REQ-044（9.16）：若采用强制合同此方案，则缺有效合同必须拒绝启用；若采用建成未启用仍应付此方案，则该期间应付场租必须单列且不得与启用后混算。未确认前不得生成该期间确定应付金额</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方运维 / 验收岗位按职责启用；启用留操作日志（REQ-012）</li><li>合作方 / 小程序不得发起启用（REQ-013 / SCN-038）</li><li>多级审批层级为【候选／待确认，非已确认】REQ-049（9.20）</li></ul></div>
+<div class="anchorrow"><code>PRD-009</code> · <code>PAGE-009</code> · <code>ACTION-009</code> · REQ: REQ-003, REQ-005, REQ-009, REQ-019, REQ-044, REQ-049 · SCN: SCN-007, SCN-008, SCN-009, SCN-013, SCN-014, SCN-015, SCN-024, SCN-025, SCN-026, SCN-050, SCN-051, SCN-107, SCN-112</div>
+</div></article>
+<article class="mod glass" id="PRD-010" data-end="pc" data-prio="高" data-stages="全程" data-search="f-010 站点与柜位台账 prd-010 page-010 action-010 prd-010 req-001 req-002 req-003 req-045 scn-001 scn-002 scn-003 scn-004 scn-005 scn-006 scn-007 scn-008 scn-009 scn-108 state-c01 state-c02 state-c03 state-b01 state-b02 state-b03 state-b04 state-b05 state-u01 state-u02 state-u05 站点台账：区县、合作方、落柜数 n、当前建设阶段、启用时间 柜位台账：站内唯一编码、所属站点、状态（未启用 / 可租赁 / 已租）、所属合同 启用柜位数与已租柜位数两个独立字段（并列展示，不合并） 新建站点默认按 n=4 生成 4 条柜位记录，n 记入站点台账（req-002 / scn-004） 启用前有权限人员可把 n 配置为其他正整数，同步生成或回收柜位记录（scn-005） 分别查询启用柜位数与已租柜位数，二者独立可查（req-024 / scn-061） 柜位编码在所属站点内唯一，重复 / 超出当前 n 的编码必须拒绝（scn-006） 调整后 n 与既有柜位记录条数不一致必须提示差异，且不得把 n 用于结算直到条数一致（scn-005） 「默认 4 柜位是否固定、能否设 2/6/8、调整后 n × r_in 重算与追溯」为【候选／待确认，非已确认】req-045（9.17）：若采用启用后允许调整此方案，则必须定义重算范围、生效时点、历史账单是否追溯及留痕；若采用启用后固定 n 此方案，则必须拒绝启用后 n 变更。当前不得自行决定是否追溯 我方运营 / 管理员：建档与 n 配置；其他岗位按范围只读 合作方：仅本合作方及所辖区县范围（req-038）">
+<div class="top">
+<div class="fid">F-010 · 平台 PC</div>
+<h4>站点与柜位台账</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">全程</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-010"><div class="sec"><div class="st">页面元素</div><ul><li>站点台账：区县、合作方、落柜数 N、当前建设阶段、启用时间</li><li>柜位台账：站内唯一编码、所属站点、状态（未启用 / 可租赁 / 已租）、所属合同</li><li>启用柜位数与已租柜位数两个独立字段（并列展示，不合并）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-010</div><ul><li>新建站点默认按 N=4 生成 4 条柜位记录，N 记入站点台账（REQ-002 / SCN-004）</li><li>启用前有权限人员可把 N 配置为其他正整数，同步生成或回收柜位记录（SCN-005）</li><li>分别查询启用柜位数与已租柜位数，二者独立可查（REQ-024 / SCN-061）</li></ul></div>
+<div id="ACTION-010"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-C01 柜位状态／未启用</li><li>STATE-C02 柜位状态／可租赁</li><li>STATE-C03 柜位状态／已租</li><li>STATE-B01 建设阶段／初选</li><li>STATE-B02 建设阶段／规划</li><li>STATE-B03 建设阶段／建设</li><li>STATE-B04 建设阶段／验收</li><li>STATE-B05 建设阶段／启用</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-C01" title="柜位状态 / 未启用">STATE-C01</a>
+<a class="chip link" data-goto="STATE-C02" title="柜位状态 / 可租赁">STATE-C02</a>
+<a class="chip link" data-goto="STATE-C03" title="柜位状态 / 已租">STATE-C03</a>
+<a class="chip link" data-goto="STATE-B01" title="建设阶段 / 初选">STATE-B01</a>
+<a class="chip link" data-goto="STATE-B02" title="建设阶段 / 规划">STATE-B02</a>
+<a class="chip link" data-goto="STATE-B03" title="建设阶段 / 建设">STATE-B03</a>
+<a class="chip link" data-goto="STATE-B04" title="建设阶段 / 验收">STATE-B04</a>
+<a class="chip link" data-goto="STATE-B05" title="建设阶段 / 启用">STATE-B05</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>柜位编码在所属站点内唯一，重复 / 超出当前 N 的编码必须拒绝（SCN-006）</li><li>调整后 N 与既有柜位记录条数不一致必须提示差异，且不得把 N 用于结算直到条数一致（SCN-005）</li><li>「默认 4 柜位是否固定、能否设 2/6/8、调整后 N × R_in 重算与追溯」为【候选／待确认，非已确认】REQ-045（9.17）：若采用启用后允许调整此方案，则必须定义重算范围、生效时点、历史账单是否追溯及留痕；若采用启用后固定 N 此方案，则必须拒绝启用后 N 变更。当前不得自行决定是否追溯</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方运营 / 管理员：建档与 N 配置；其他岗位按范围只读</li><li>合作方：仅本合作方及所辖区县范围（REQ-038）</li></ul></div>
+<div class="anchorrow"><code>PRD-010</code> · <code>PAGE-010</code> · <code>ACTION-010</code> · REQ: REQ-001, REQ-002, REQ-003, REQ-045 · SCN: SCN-001, SCN-002, SCN-003, SCN-004, SCN-005, SCN-006, SCN-007, SCN-008, SCN-009, SCN-108</div>
+</div></article>
+<article class="mod glass" id="PRD-011" data-end="pc" data-prio="高" data-stages="启用|运营" data-search="f-011 柜位租赁合同管理 prd-011 page-011 action-011 prd-011 req-017 req-018 req-019 req-027 scn-045 scn-046 scn-047 scn-048 scn-049 scn-050 scn-051 scn-068 scn-069 state-c02 state-c03 state-u04 state-u05 state-u06 state-u09 state-k02 合同表单：租户、所租柜位、租期起止、账期（季 / 半年 二选一）、场租单价、电费单价、维保费标准、合同状态 租金账期与电费结算周期两个独立字段（互不覆盖） 合同与柜位状态互斥校验提示；到期提醒入口 要素齐备且柜位为可租赁时合同生效，柜位状态转为已租（req-017 / scn-045） 分别登记租金账期（季 / 半年）与电费结算周期（月结），修改其一不得覆盖另一（req-018 / scn-048） 合同到期或终止时柜位回退为可租赁并生成到期提醒与日志（scn-051） 缺租户 / 柜位 / 租期 / 账期 / 单价任一项必须拒绝生效（scn-046）；单价未确认只显示参数占位与「待确认」 账期同时写入「季」与「半年」必须拒绝；最终取值未确认时显示「待确认」占位，不得自行选定（scn-048） 未启用柜位发起合同签订必须拒绝；同一柜位同一租期已有有效合同时新合同必须拒绝（scn-047 / scn-050） 「季 / 半年」二选一最终取值、是否押金 / 保证金 / 滞纳金为待确认 9.5；「可配置账期」为【设计决定】而非用户已确认（dec-009） 我方结算 / 运营岗位：签订与变更；其他岗位只读 租户是否有账号 / 是否开放小程序查询为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-011 · 平台 PC</div>
+<h4>柜位租赁合同管理</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">启用</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-011"><div class="sec"><div class="st">页面元素</div><ul><li>合同表单：租户、所租柜位、租期起止、账期（季 / 半年 二选一）、场租单价、电费单价、维保费标准、合同状态</li><li>租金账期与电费结算周期两个独立字段（互不覆盖）</li><li>合同与柜位状态互斥校验提示；到期提醒入口</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-011</div><ul><li>要素齐备且柜位为可租赁时合同生效，柜位状态转为已租（REQ-017 / SCN-045）</li><li>分别登记租金账期（季 / 半年）与电费结算周期（月结），修改其一不得覆盖另一（REQ-018 / SCN-048）</li><li>合同到期或终止时柜位回退为可租赁并生成到期提醒与日志（SCN-051）</li></ul></div>
+<div id="ACTION-011"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-C02 柜位状态／可租赁</li><li>STATE-C03 柜位状态／已租</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-K02 账单／待确认（参数占位）</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-C02" title="柜位状态 / 可租赁">STATE-C02</a>
+<a class="chip link" data-goto="STATE-C03" title="柜位状态 / 已租">STATE-C03</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-K02" title="账单 / 待确认（参数占位）">STATE-K02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>缺租户 / 柜位 / 租期 / 账期 / 单价任一项必须拒绝生效（SCN-046）；单价未确认只显示参数占位与「待确认」</li><li>账期同时写入「季」与「半年」必须拒绝；最终取值未确认时显示「待确认」占位，不得自行选定（SCN-048）</li><li>未启用柜位发起合同签订必须拒绝；同一柜位同一租期已有有效合同时新合同必须拒绝（SCN-047 / SCN-050）</li><li>「季 / 半年」二选一最终取值、是否押金 / 保证金 / 滞纳金为待确认 9.5；「可配置账期」为【设计决定】而非用户已确认（DEC-009）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算 / 运营岗位：签订与变更；其他岗位只读</li><li>租户是否有账号 / 是否开放小程序查询为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-011</code> · <code>PAGE-011</code> · <code>ACTION-011</code> · REQ: REQ-017, REQ-018, REQ-019, REQ-027 · SCN: SCN-045, SCN-046, SCN-047, SCN-048, SCN-049, SCN-050, SCN-051, SCN-068, SCN-069</div>
+</div></article>
+<article class="mod glass" id="PRD-012" data-end="pc" data-prio="高" data-stages="运营" data-search="f-012 计费规则配置 prd-012 page-012 action-012 prd-012 req-004 req-021 req-053 scn-010 scn-011 scn-012 scn-053 scn-054 scn-055 scn-116 state-u09 state-k02 state-u04 state-u05 state-u06 state-u01 参数配置表：n、r_in、δr、e_base、δe_in、δe_out、m、α 及各结算周期 每项参数：参数名、取值或「待确认」占位、计价单位、来源、生效周期 参数版本历史（变更前后取值、操作人、时间、生效周期） 以可配置参数登记进价 / 售价 / 加价 / 维保分成口径，不写死取值（req-021 / scn-053） 参数变更后留版本与生效周期；生成历史周期账单必须采用该周期生效版本（scn-055） δe_in 单位或含税口径未确认时不得据此生成确定电费金额，只输出公式与占位（scn-054） 有人把 0.05 直接写死为唯一计价口径或补造单位必须拒绝该配置并提示口径待确认（scn-054） r_in / δr / δe_out / m / α 取值待确认时账单只输出公式与占位（scn-054） 应付误用 r_out 或应收误用 r_in 必须拒绝出账并提示口径错误（scn-056） 计费 / 结算 / 派单监管确定放在 pc 端为【候选／待确认，非已确认】req-053（9.22）：若采用 pc 端此方案，则必须在 pc 提供能力且小程序不得提供等价编辑入口；若采用协同此方案，则必须按方案定义端侧边界与权限 我方结算岗位：配置与变更；验收岗位修改计费参数必须被拒绝（scn-096） 敏感字段完整值单独授权，未授权脱敏且导出同样脱敏（req-039）">
+<div class="top">
+<div class="fid">F-012 · 平台 PC</div>
+<h4>计费规则配置</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-012"><div class="sec"><div class="st">页面元素</div><ul><li>参数配置表：N、R_in、ΔR、E_base、ΔE_in、ΔE_out、M、α 及各结算周期</li><li>每项参数：参数名、取值或「待确认」占位、计价单位、来源、生效周期</li><li>参数版本历史（变更前后取值、操作人、时间、生效周期）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-012</div><ul><li>以可配置参数登记进价 / 售价 / 加价 / 维保分成口径，不写死取值（REQ-021 / SCN-053）</li><li>参数变更后留版本与生效周期；生成历史周期账单必须采用该周期生效版本（SCN-055）</li></ul></div>
+<div id="ACTION-012"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-K02 账单／待确认（参数占位）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U01 界面／列表·默认</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-K02" title="账单 / 待确认（参数占位）">STATE-K02</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>ΔE_in 单位或含税口径未确认时不得据此生成确定电费金额，只输出公式与占位（SCN-054）</li><li>有人把 0.05 直接写死为唯一计价口径或补造单位必须拒绝该配置并提示口径待确认（SCN-054）</li><li>R_in / ΔR / ΔE_out / M / α 取值待确认时账单只输出公式与占位（SCN-054）</li><li>应付误用 R_out 或应收误用 R_in 必须拒绝出账并提示口径错误（SCN-056）</li><li>计费 / 结算 / 派单监管确定放在 PC 端为【候选／待确认，非已确认】REQ-053（9.22）：若采用 PC 端此方案，则必须在 PC 提供能力且小程序不得提供等价编辑入口；若采用协同此方案，则必须按方案定义端侧边界与权限</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算岗位：配置与变更；验收岗位修改计费参数必须被拒绝（SCN-096）</li><li>敏感字段完整值单独授权，未授权脱敏且导出同样脱敏（REQ-039）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">全部参数一律参数化；ΔE_in 数值 0.05 已确认、单位与含税口径待确认（9.1），不设默认单位。</div>
+<div class="anchorrow"><code>PRD-012</code> · <code>PAGE-012</code> · <code>ACTION-012</code> · REQ: REQ-004, REQ-021, REQ-053 · SCN: SCN-010, SCN-011, SCN-012, SCN-053, SCN-054, SCN-055, SCN-116</div>
+</div></article>
+<article class="mod glass" id="PRD-013" data-end="pc" data-prio="高" data-stages="运营" data-search="f-013 应付结算（我方 → 合作方；含空置成本核算） prd-013 page-013 action-013 prd-013 req-022 req-023 req-024 req-025 req-026 req-053 scn-056 scn-057 scn-058 scn-059 scn-060 scn-061 scn-062 scn-063 scn-064 scn-065 scn-066 scn-067 scn-116 state-k01 state-k02 state-k03 state-k04 state-k05 state-k06 state-u09 应付账单明细：场租 n × r_in、电费 q × e_in、维保 m × 计费基数 × (1 − α) 启用柜位数 / 已租柜位数两个独立数值与空置成本单列行 待补抄表标记、参数占位标记、版本与生效周期 按合作方约定周期独立生成应付场租账单，与已租柜位数、出租率、合同数量无关（req-023） 按 (启用柜位数 − 已租柜位数) × r_in 单独核算并列示空置成本（req-024） 按 q × e_in 计应付电费，不按柜位摊；按 m × 计费基数 × (1 − α) 计应付维保费并单独列示（req-025 / req-026） 站点全部空置（已租柜位数为 0）仍必须生成 n × r_in 应付场租，金额不得为 0（scn-058） 空置、部分出租、满租三种情形应付场租必须相等（scn-059） 把已租柜位数当作应付场租计费基数必须拒绝账单并提示违反空置刚性成本口径（scn-060） 缺有效抄表读数必须标注「待补抄表」，不得生成确定电费应付金额（scn-065） 维保计费基数取启用柜位还是已租柜位未确认（9.8），必须标注待确认、不自行选定（scn-066） 应收维保费与应付维保费被直接净额抵消必须拒绝（scn-067）；应付场租与应收租金差额必须作为空置成本单独列示（scn-060） 我方结算岗位：生成与复核；其他岗位按范围只读或脱敏（req-039） 合作方平台只读对账为【候选／待确认，非已确认】req-054（9.23）">
+<div class="top">
+<div class="fid">F-013 · 平台 PC</div>
+<h4>应付结算（我方 → 合作方；含空置成本核算）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-013"><div class="sec"><div class="st">页面元素</div><ul><li>应付账单明细：场租 N × R_in、电费 Q × E_in、维保 M × 计费基数 × (1 − α)</li><li>启用柜位数 / 已租柜位数两个独立数值与空置成本单列行</li><li>待补抄表标记、参数占位标记、版本与生效周期</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-013</div><ul><li>按合作方约定周期独立生成应付场租账单，与已租柜位数、出租率、合同数量无关（REQ-023）</li><li>按 (启用柜位数 − 已租柜位数) × R_in 单独核算并列示空置成本（REQ-024）</li><li>按 Q × E_in 计应付电费，不按柜位摊；按 M × 计费基数 × (1 − α) 计应付维保费并单独列示（REQ-025 / REQ-026）</li></ul></div>
+<div id="ACTION-013"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K01 账单／未生成</li><li>STATE-K02 账单／待确认（参数占位）</li><li>STATE-K03 账单／待补抄表</li><li>STATE-K04 账单／已生成（各自周期独立）</li><li>STATE-K05 账单／已更正（新增版本）</li><li>STATE-K06 对账／差异清单已列出</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K01" title="账单 / 未生成">STATE-K01</a>
+<a class="chip link" data-goto="STATE-K02" title="账单 / 待确认（参数占位）">STATE-K02</a>
+<a class="chip link" data-goto="STATE-K03" title="账单 / 待补抄表">STATE-K03</a>
+<a class="chip link" data-goto="STATE-K04" title="账单 / 已生成（各自周期独立）">STATE-K04</a>
+<a class="chip link" data-goto="STATE-K05" title="账单 / 已更正（新增版本）">STATE-K05</a>
+<a class="chip link" data-goto="STATE-K06" title="对账 / 差异清单已列出">STATE-K06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>站点全部空置（已租柜位数为 0）仍必须生成 N × R_in 应付场租，金额不得为 0（SCN-058）</li><li>空置、部分出租、满租三种情形应付场租必须相等（SCN-059）</li><li>把已租柜位数当作应付场租计费基数必须拒绝账单并提示违反空置刚性成本口径（SCN-060）</li><li>缺有效抄表读数必须标注「待补抄表」，不得生成确定电费应付金额（SCN-065）</li><li>维保计费基数取启用柜位还是已租柜位未确认（9.8），必须标注待确认、不自行选定（SCN-066）</li><li>应收维保费与应付维保费被直接净额抵消必须拒绝（SCN-067）；应付场租与应收租金差额必须作为空置成本单独列示（SCN-060）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算岗位：生成与复核；其他岗位按范围只读或脱敏（REQ-039）</li><li>合作方平台只读对账为【候选／待确认，非已确认】REQ-054（9.23）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">硬约束①空置刚性成本（REQ-023 / REQ-024）由本模块承担；F-020 报表仅做可视化，不承担核算。空置风险由我方承担【用户已确认事实的直接推论】；「垫资」为【入口推断】。</div>
+<div class="anchorrow"><code>PRD-013</code> · <code>PAGE-013</code> · <code>ACTION-013</code> · REQ: REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-053 · SCN: SCN-056, SCN-057, SCN-058, SCN-059, SCN-060, SCN-061, SCN-062, SCN-063, SCN-064, SCN-065, SCN-066, SCN-067, SCN-116</div>
+</div></article>
+<article class="mod glass" id="PRD-014" data-end="pc" data-prio="高" data-stages="运营" data-search="f-014 应收结算（租户 → 我方） prd-014 page-014 action-014 prd-014 req-018 req-022 req-027 req-028 req-029 req-046 req-053 scn-048 scn-049 scn-056 scn-057 scn-068 scn-069 scn-070 scn-071 scn-072 scn-073 scn-109 scn-116 state-k01 state-k02 state-k03 state-k04 state-k05 state-u09 应收账单明细：租金（已租柜位数 × r_out，按季 / 半年）、电费（按月）、维保费 租金账与电费账分离标识；各自周期起止 参数占位 / 待确认标记 按已租柜位数 × r_out 按合同账期生成应收租金（req-027 / scn-068） 每月生成应收电费账单且与场租账分开（req-028 / scn-070） 按 m × 计费基数 生成应收维保费并单独列示（req-029） 未出租柜位不得生成应收租金、不得出现在应收租金账单中（scn-069） 同月既有应收租金又有应收电费必须生成两张分别对应各自周期的账单（scn-071） 把电费并入租金账必须拒绝（scn-071） dec-004 边界：材料只直接支持「合作方 → 我方」段电费按实际用量；「我方 → 租户」段是否同口径为【待确认 9.7】，不得写成已确认。在该口径未确认前只输出 q_租户 × e_out 公式与占位，不得生成确定金额（req-028 / req-046） e_out 口径 / 计费基数未确认时只输出公式与占位（scn-070 / scn-072） 我方结算岗位：生成与复核；其他岗位按范围只读或脱敏 租户查询账单为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-014 · 平台 PC</div>
+<h4>应收结算（租户 → 我方）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-014"><div class="sec"><div class="st">页面元素</div><ul><li>应收账单明细：租金（已租柜位数 × R_out，按季 / 半年）、电费（按月）、维保费</li><li>租金账与电费账分离标识；各自周期起止</li><li>参数占位 / 待确认标记</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-014</div><ul><li>按已租柜位数 × R_out 按合同账期生成应收租金（REQ-027 / SCN-068）</li><li>每月生成应收电费账单且与场租账分开（REQ-028 / SCN-070）</li><li>按 M × 计费基数 生成应收维保费并单独列示（REQ-029）</li></ul></div>
+<div id="ACTION-014"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K01 账单／未生成</li><li>STATE-K02 账单／待确认（参数占位）</li><li>STATE-K03 账单／待补抄表</li><li>STATE-K04 账单／已生成（各自周期独立）</li><li>STATE-K05 账单／已更正（新增版本）</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K01" title="账单 / 未生成">STATE-K01</a>
+<a class="chip link" data-goto="STATE-K02" title="账单 / 待确认（参数占位）">STATE-K02</a>
+<a class="chip link" data-goto="STATE-K03" title="账单 / 待补抄表">STATE-K03</a>
+<a class="chip link" data-goto="STATE-K04" title="账单 / 已生成（各自周期独立）">STATE-K04</a>
+<a class="chip link" data-goto="STATE-K05" title="账单 / 已更正（新增版本）">STATE-K05</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>未出租柜位不得生成应收租金、不得出现在应收租金账单中（SCN-069）</li><li>同月既有应收租金又有应收电费必须生成两张分别对应各自周期的账单（SCN-071）</li><li>把电费并入租金账必须拒绝（SCN-071）</li><li>DEC-004 边界：材料只直接支持「合作方 → 我方」段电费按实际用量；「我方 → 租户」段是否同口径为【待确认 9.7】，不得写成已确认。在该口径未确认前只输出 Q_租户 × E_out 公式与占位，不得生成确定金额（REQ-028 / REQ-046）</li><li>E_out 口径 / 计费基数未确认时只输出公式与占位（SCN-070 / SCN-072）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算岗位：生成与复核；其他岗位按范围只读或脱敏</li><li>租户查询账单为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-014</code> · <code>PAGE-014</code> · <code>ACTION-014</code> · REQ: REQ-018, REQ-022, REQ-027, REQ-028, REQ-029, REQ-046, REQ-053 · SCN: SCN-048, SCN-049, SCN-056, SCN-057, SCN-068, SCN-069, SCN-070, SCN-071, SCN-072, SCN-073, SCN-109, SCN-116</div>
+</div></article>
+<article class="mod glass" id="PRD-015" data-end="pc" data-prio="高" data-stages="运营" data-search="f-015 账单与对账（周期对冲 / 差异清单 / 导出） prd-015 page-015 action-015 prd-015 req-030 req-031 req-032 req-053 req-054 scn-074 scn-075 scn-076 scn-077 scn-078 scn-079 scn-080 scn-116 scn-117 state-k04 state-k05 state-k06 state-n01 state-n02 state-u01 state-u02 应付与应收账单列表（可按各自周期独立筛选） 按周期对冲视图与差异清单：空置成本、电费差额、跨期归属、周期起止 导出对账单 / 结算单按钮；账单更正版本入口 应付与应收按各自约定周期独立生成，禁止合并成一张账（req-030 / dec-014） 对账时列出应付与应收各自金额、周期与差额，差额不得被抹平（req-031 / scn-077） 导出对账单 / 结算单，标明周期与口径版本（req-032 / scn-079） 合作方场租收款周期与租户季 / 半年付租周期不同仍必须分别生成账单（scn-074） 场租、电费、维保金额必须按各自口径与周期分别生成账单或账单行（scn-075） 把应收与应付合并成一张账或用一方金额直接冲抵另一方必须拒绝出账（scn-076） 合同租期或结算周期跨越两个账期必须按归属期间拆分，不得并入相邻账期（scn-078） 导出发票或税务凭证必须提示不在本轮范围内（scn-079）；账单更正必须新增版本、原账单保留（scn-080） dec-014：合作方收租 / 收电费周期未写明，保持【待确认】；「垫资」为【入口推断】，不作已确认规则 通知发送失败不得据此把已生效账单改为失败（req-016 / scn-044） 我方结算岗位：出账、对账、导出、更正；复核留日志 合作方只读对账为【候选／待确认，非已确认】req-054（9.23）：若采用此方案，则必须提供只读视图、仅展示授权范围数据并禁止改写；若采用不提供此方案，则必须不开放该入口">
+<div class="top">
+<div class="fid">F-015 · 平台 PC</div>
+<h4>账单与对账（周期对冲 / 差异清单 / 导出）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-015"><div class="sec"><div class="st">页面元素</div><ul><li>应付与应收账单列表（可按各自周期独立筛选）</li><li>按周期对冲视图与差异清单：空置成本、电费差额、跨期归属、周期起止</li><li>导出对账单 / 结算单按钮；账单更正版本入口</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-015</div><ul><li>应付与应收按各自约定周期独立生成，禁止合并成一张账（REQ-030 / DEC-014）</li><li>对账时列出应付与应收各自金额、周期与差额，差额不得被抹平（REQ-031 / SCN-077）</li><li>导出对账单 / 结算单，标明周期与口径版本（REQ-032 / SCN-079）</li></ul></div>
+<div id="ACTION-015"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K04 账单／已生成（各自周期独立）</li><li>STATE-K05 账单／已更正（新增版本）</li><li>STATE-K06 对账／差异清单已列出</li><li>STATE-N01 通知／已发送</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K04" title="账单 / 已生成（各自周期独立）">STATE-K04</a>
+<a class="chip link" data-goto="STATE-K05" title="账单 / 已更正（新增版本）">STATE-K05</a>
+<a class="chip link" data-goto="STATE-K06" title="对账 / 差异清单已列出">STATE-K06</a>
+<a class="chip link" data-goto="STATE-N01" title="通知 / 已发送">STATE-N01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>合作方场租收款周期与租户季 / 半年付租周期不同仍必须分别生成账单（SCN-074）</li><li>场租、电费、维保金额必须按各自口径与周期分别生成账单或账单行（SCN-075）</li><li>把应收与应付合并成一张账或用一方金额直接冲抵另一方必须拒绝出账（SCN-076）</li><li>合同租期或结算周期跨越两个账期必须按归属期间拆分，不得并入相邻账期（SCN-078）</li><li>导出发票或税务凭证必须提示不在本轮范围内（SCN-079）；账单更正必须新增版本、原账单保留（SCN-080）</li><li>DEC-014：合作方收租 / 收电费周期未写明，保持【待确认】；「垫资」为【入口推断】，不作已确认规则</li><li>通知发送失败不得据此把已生效账单改为失败（REQ-016 / SCN-044）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算岗位：出账、对账、导出、更正；复核留日志</li><li>合作方只读对账为【候选／待确认，非已确认】REQ-054（9.23）：若采用此方案，则必须提供只读视图、仅展示授权范围数据并禁止改写；若采用不提供此方案，则必须不开放该入口</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">硬约束②两段账期错配（REQ-030 / REQ-031，依据 DEC-014）由本模块落地；账单按各自周期独立生成、支持周期对冲与差异列出、不合并成一张账。</div>
+<div class="anchorrow"><code>PRD-015</code> · <code>PAGE-015</code> · <code>ACTION-015</code> · REQ: REQ-030, REQ-031, REQ-032, REQ-053, REQ-054 · SCN: SCN-074, SCN-075, SCN-076, SCN-077, SCN-078, SCN-079, SCN-080, SCN-116, SCN-117</div>
+</div></article>
+<article class="mod glass" id="PRD-016" data-end="pc" data-prio="高" data-stages="运营" data-search="f-016 抄表读数录入与用量核算 prd-016 page-016 action-016 prd-016 req-028 req-033 req-034 req-046 scn-070 scn-071 scn-081 scn-082 scn-083 scn-084 scn-085 scn-086 scn-109 state-k03 state-u04 state-u05 state-u06 state-u09 state-k05 抄表记录表单：起读数、止读数、计量周期、抄表对象、抄表主体、录入时间 本期用量计算（止读数 − 起读数）与用量核算结果 「待确认」标记区（计量方式、分摊规则、口径状态） 录入起止读数，本期用量 = 止读数 − 起读数，作为该段应付电费唯一计费基数（req-033 / scn-081） 生成电费账单单独成账，不得并入场租账或按柜位摊入场租（scn-082） 补录读数后重新生成账单，留更正版本与日志（scn-080） 止读数小于起读数、缺计量周期或抄表对象必须拒绝且不得计入任何账单（scn-084） 同一计量对象同一周期重复录入至多生效一条（scn-085） 抄表主体、计量周期、分表 / 总表方式或线损分摊规则未确认必须标注「待确认」，不得据此生成确定电费金额（scn-086） dec-004 边界：本规则适用于合作方 → 我方段（硬约束③）；我方 → 租户段是否同口径为【待确认 9.7】 电费计量方式、空柜位基本电费、总表差额归集为【候选／待确认，非已确认】req-046（9.6 / 9.7）：若采用一站点一总表此方案，则必须定义总表差额、线损与公摊分摊口径；若采用分柜位表此方案，则必须按分表读数分别核算；若采用空柜位仍产生基本电费此方案，则必须把该基本电费单列且不得摊入其他柜位。当前不得默认任何计量或分摊方式 某柜位空置且无分表用量不得向该柜位分摊电费（scn-083） 我方结算 / 运维岗位：录入与核算；抄表主体待确认 9.6 字段完整值单独授权，未授权脱敏（req-039）">
+<div class="top">
+<div class="fid">F-016 · 平台 PC</div>
+<h4>抄表读数录入与用量核算</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-016"><div class="sec"><div class="st">页面元素</div><ul><li>抄表记录表单：起读数、止读数、计量周期、抄表对象、抄表主体、录入时间</li><li>本期用量计算（止读数 − 起读数）与用量核算结果</li><li>「待确认」标记区（计量方式、分摊规则、口径状态）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-016</div><ul><li>录入起止读数，本期用量 = 止读数 − 起读数，作为该段应付电费唯一计费基数（REQ-033 / SCN-081）</li><li>生成电费账单单独成账，不得并入场租账或按柜位摊入场租（SCN-082）</li><li>补录读数后重新生成账单，留更正版本与日志（SCN-080）</li></ul></div>
+<div id="ACTION-016"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K03 账单／待补抄表</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-K05 账单／已更正（新增版本）</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K03" title="账单 / 待补抄表">STATE-K03</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-K05" title="账单 / 已更正（新增版本）">STATE-K05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>止读数小于起读数、缺计量周期或抄表对象必须拒绝且不得计入任何账单（SCN-084）</li><li>同一计量对象同一周期重复录入至多生效一条（SCN-085）</li><li>抄表主体、计量周期、分表 / 总表方式或线损分摊规则未确认必须标注「待确认」，不得据此生成确定电费金额（SCN-086）</li><li>DEC-004 边界：本规则适用于合作方 → 我方段（硬约束③）；我方 → 租户段是否同口径为【待确认 9.7】</li><li>电费计量方式、空柜位基本电费、总表差额归集为【候选／待确认，非已确认】REQ-046（9.6 / 9.7）：若采用一站点一总表此方案，则必须定义总表差额、线损与公摊分摊口径；若采用分柜位表此方案，则必须按分表读数分别核算；若采用空柜位仍产生基本电费此方案，则必须把该基本电费单列且不得摊入其他柜位。当前不得默认任何计量或分摊方式</li><li>某柜位空置且无分表用量不得向该柜位分摊电费（SCN-083）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算 / 运维岗位：录入与核算；抄表主体待确认 9.6</li><li>字段完整值单独授权，未授权脱敏（REQ-039）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">硬约束③电费按实际用量（合作方 → 我方段，REQ-033 / REQ-034）由本模块落地。</div>
+<div class="anchorrow"><code>PRD-016</code> · <code>PAGE-016</code> · <code>ACTION-016</code> · REQ: REQ-028, REQ-033, REQ-034, REQ-046 · SCN: SCN-070, SCN-071, SCN-081, SCN-082, SCN-083, SCN-084, SCN-085, SCN-086, SCN-109</div>
+</div></article>
+<article class="mod glass" id="PRD-017" data-end="pc" data-prio="高" data-stages="运营" data-search="f-017 月巡检计划与执行记录 prd-017 page-017 action-017 prd-017 req-035 req-048 scn-087 scn-088 scn-089 scn-111 state-i01 state-i02 state-i03 state-u09 state-u01 state-u02 当月巡检计划列表（按启用站点）；计划状态与覆盖情况 检查项清单占位、频次 / 合格标准 / sla 占位（待确认） 执行记录：站点、检查项、拍照、异常上报、执行人、时间；巡检完成率口径 每月为启用站点生成当月巡检计划，作为 f-108 打卡依据（req-035 / scn-087） 汇总打卡执行记录，按「完成巡检数 ÷ 计划数」口径统计（req-040） 巡检记录缺站点 / 执行人 / 时间不得计入当月巡检完成数（scn-088） 巡检记录挂到别的站点必须拒绝且不计入该站点完成率（scn-088） 检查项清单、频次、合格标准、sla、备件与责任划分为【候选／待确认，非已确认】req-048（9.9）：若采用固定清单与响应 sla 此方案，则必须按清单逐项判定合格并按 sla 计算及时闭环率；方案未确认时必须显示「待确认」占位，不得输出 sla 达标结论（scn-089） 巡检到期提醒阈值未确认必须标注待确认、不得写死天数（req-020 / scn-089） 我方运维岗位：计划与监管；合作方维保员：小程序打卡（f-108） 巡检计划「最小计划能力」首版纳入（优先级：高），与 f-108 打卡对称">
+<div class="top">
+<div class="fid">F-017 · 平台 PC</div>
+<h4>月巡检计划与执行记录</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-017"><div class="sec"><div class="st">页面元素</div><ul><li>当月巡检计划列表（按启用站点）；计划状态与覆盖情况</li><li>检查项清单占位、频次 / 合格标准 / SLA 占位（待确认）</li><li>执行记录：站点、检查项、拍照、异常上报、执行人、时间；巡检完成率口径</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-017</div><ul><li>每月为启用站点生成当月巡检计划，作为 F-108 打卡依据（REQ-035 / SCN-087）</li><li>汇总打卡执行记录，按「完成巡检数 ÷ 计划数」口径统计（REQ-040）</li></ul></div>
+<div id="ACTION-017"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-I01 巡检／计划已生成（当月）</li><li>STATE-I02 巡检／已打卡</li><li>STATE-I03 巡检／记录缺项（不计入完成）</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-I01" title="巡检 / 计划已生成（当月）">STATE-I01</a>
+<a class="chip link" data-goto="STATE-I02" title="巡检 / 已打卡">STATE-I02</a>
+<a class="chip link" data-goto="STATE-I03" title="巡检 / 记录缺项（不计入完成）">STATE-I03</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>巡检记录缺站点 / 执行人 / 时间不得计入当月巡检完成数（SCN-088）</li><li>巡检记录挂到别的站点必须拒绝且不计入该站点完成率（SCN-088）</li><li>检查项清单、频次、合格标准、SLA、备件与责任划分为【候选／待确认，非已确认】REQ-048（9.9）：若采用固定清单与响应 SLA 此方案，则必须按清单逐项判定合格并按 SLA 计算及时闭环率；方案未确认时必须显示「待确认」占位，不得输出 SLA 达标结论（SCN-089）</li><li>巡检到期提醒阈值未确认必须标注待确认、不得写死天数（REQ-020 / SCN-089）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方运维岗位：计划与监管；合作方维保员：小程序打卡（F-108）</li><li>巡检计划「最小计划能力」首版纳入（优先级：高），与 F-108 打卡对称</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">优先级按 R-09 由「中」调整为「高」（P-01），与 F-108 打卡对称，避免「有打卡、无计划依据」；其余业务规则与范围未改动。</div>
+<div class="anchorrow"><code>PRD-017</code> · <code>PAGE-017</code> · <code>ACTION-017</code> · REQ: REQ-035, REQ-048 · SCN: SCN-087, SCN-088, SCN-089, SCN-111</div>
+</div></article>
+<article class="mod glass" id="PRD-018" data-end="pc" data-prio="高" data-stages="运营" data-search="f-018 故障工单（派单 / 处理 / 回单 / 闭环 / sla） prd-018 page-018 action-018 prd-018 req-036 req-048 req-053 scn-090 scn-091 scn-092 scn-093 scn-111 scn-116 state-w01 state-w02 state-w03 state-w04 state-n01 state-n02 state-u09 工单看板：待派单 → 处理中 → 待回单 → 已闭环 派单表单：发起方、承接方、对象站点 / 柜位、派单时间 回单凭证占位、sla 占位（待确认）、工单状态与通知状态分列 按派单制流转，具体维保工作由第三方落实（req-036 / dec-010） 监管工单流转与闭环，回单缺凭证时保持处理中（scn-091） 工单状态独立于通知状态（req-016） 回单缺处理结果或凭证必须拒绝闭环并保持处理中（scn-091） 同一工单重复派单 / 重复回单至多生效一次，两人并发处理后提交者必须看到当前最新状态（scn-092） 派单发起方范围未确认（9.10），未确认时不得默认任一方可直接发起（scn-093） 派单发起方、租户可否直报修、回单凭证、sla、责任划分为【候选／待确认，非已确认】req-048（9.10）；不得写死时限、凭证种类或责任方 派单监管端侧归属为【候选／待确认，非已确认】req-053（9.22） 我方运维岗位：派单与监管；合作方维保员：接单 / 处理 / 回单（f-109） 租户直报修为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-018 · 平台 PC</div>
+<h4>故障工单（派单 / 处理 / 回单 / 闭环 / SLA）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-018"><div class="sec"><div class="st">页面元素</div><ul><li>工单看板：待派单 → 处理中 → 待回单 → 已闭环</li><li>派单表单：发起方、承接方、对象站点 / 柜位、派单时间</li><li>回单凭证占位、SLA 占位（待确认）、工单状态与通知状态分列</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-018</div><ul><li>按派单制流转，具体维保工作由第三方落实（REQ-036 / DEC-010）</li><li>监管工单流转与闭环，回单缺凭证时保持处理中（SCN-091）</li><li>工单状态独立于通知状态（REQ-016）</li></ul></div>
+<div id="ACTION-018"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-W01 工单／待派单</li><li>STATE-W02 工单／处理中</li><li>STATE-W03 工单／待回单（缺凭证）</li><li>STATE-W04 工单／已闭环</li><li>STATE-N01 通知／已发送</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-W01" title="工单 / 待派单">STATE-W01</a>
+<a class="chip link" data-goto="STATE-W02" title="工单 / 处理中">STATE-W02</a>
+<a class="chip link" data-goto="STATE-W03" title="工单 / 待回单（缺凭证）">STATE-W03</a>
+<a class="chip link" data-goto="STATE-W04" title="工单 / 已闭环">STATE-W04</a>
+<a class="chip link" data-goto="STATE-N01" title="通知 / 已发送">STATE-N01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>回单缺处理结果或凭证必须拒绝闭环并保持处理中（SCN-091）</li><li>同一工单重复派单 / 重复回单至多生效一次，两人并发处理后提交者必须看到当前最新状态（SCN-092）</li><li>派单发起方范围未确认（9.10），未确认时不得默认任一方可直接发起（SCN-093）</li><li>派单发起方、租户可否直报修、回单凭证、SLA、责任划分为【候选／待确认，非已确认】REQ-048（9.10）；不得写死时限、凭证种类或责任方</li><li>派单监管端侧归属为【候选／待确认，非已确认】REQ-053（9.22）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方运维岗位：派单与监管；合作方维保员：接单 / 处理 / 回单（F-109）</li><li>租户直报修为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-018</code> · <code>PAGE-018</code> · <code>ACTION-018</code> · REQ: REQ-036, REQ-048, REQ-053 · SCN: SCN-090, SCN-091, SCN-092, SCN-093, SCN-111, SCN-116</div>
+</div></article>
+<article class="mod glass" id="PRD-019" data-end="pc" data-prio="高" data-stages="运营" data-search="f-019 维保费用结算（三段列示） prd-019 page-019 action-019 prd-019 req-026 req-029 req-037 scn-066 scn-067 scn-072 scn-073 scn-094 scn-095 state-k02 state-k04 state-k06 state-u09 state-u05 维保结算单三段：租户应付、我方留存 α 部分、应付第三方余款 勾稽核对区（三段金额逐项对应）；m / α / 计费基数 / 周期占位 与应收 / 应付维保费分行列示的关联视图 按「租户付费 → 我方留存 α → 付第三方」三段分别记录与列示（req-037 / scn-094） 核对三段金额可勾稽；不能勾稽必须提示差异，不得静默抹平（scn-095） 维保费结算周期与场租 / 电费不同时按各自周期独立生成（req-030 / scn-095） α 或 m 未确认只输出公式与占位，不得输出确定金额（scn-094） m、α、结算周期与计费基数（启用 / 已租柜位）为待确认 9.8 应收维保费与应付维保费被直接净额抵消必须拒绝（scn-067） 我方结算岗位：结算与复核；其他岗位只读或脱敏 合作方只读对账为【候选／待确认，非已确认】req-054（9.23）">
+<div class="top">
+<div class="fid">F-019 · 平台 PC</div>
+<h4>维保费用结算（三段列示）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-019"><div class="sec"><div class="st">页面元素</div><ul><li>维保结算单三段：租户应付、我方留存 α 部分、应付第三方余款</li><li>勾稽核对区（三段金额逐项对应）；M / α / 计费基数 / 周期占位</li><li>与应收 / 应付维保费分行列示的关联视图</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-019</div><ul><li>按「租户付费 → 我方留存 α → 付第三方」三段分别记录与列示（REQ-037 / SCN-094）</li><li>核对三段金额可勾稽；不能勾稽必须提示差异，不得静默抹平（SCN-095）</li><li>维保费结算周期与场租 / 电费不同时按各自周期独立生成（REQ-030 / SCN-095）</li></ul></div>
+<div id="ACTION-019"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K02 账单／待确认（参数占位）</li><li>STATE-K04 账单／已生成（各自周期独立）</li><li>STATE-K06 对账／差异清单已列出</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K02" title="账单 / 待确认（参数占位）">STATE-K02</a>
+<a class="chip link" data-goto="STATE-K04" title="账单 / 已生成（各自周期独立）">STATE-K04</a>
+<a class="chip link" data-goto="STATE-K06" title="对账 / 差异清单已列出">STATE-K06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>α 或 M 未确认只输出公式与占位，不得输出确定金额（SCN-094）</li><li>M、α、结算周期与计费基数（启用 / 已租柜位）为待确认 9.8</li><li>应收维保费与应付维保费被直接净额抵消必须拒绝（SCN-067）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方结算岗位：结算与复核；其他岗位只读或脱敏</li><li>合作方只读对账为【候选／待确认，非已确认】REQ-054（9.23）</li></ul></div>
+<div class="anchorrow"><code>PRD-019</code> · <code>PAGE-019</code> · <code>ACTION-019</code> · REQ: REQ-026, REQ-029, REQ-037 · SCN: SCN-066, SCN-067, SCN-072, SCN-073, SCN-094, SCN-095</div>
+</div></article>
+<article class="mod glass" id="PRD-020" data-end="pc" data-prio="中" data-stages="运营" data-search="f-020 出租率 / 空置成本 / 收益报表 prd-020 page-020 action-020 prd-020 req-024 req-040 scn-061 scn-062 scn-063 scn-101 scn-102 scn-103 state-u01 state-u02 state-u09 state-u10 可视化图表区：柜位出租率、空置成本、单位柜位毛收益、站点交付周期、账单准确率、结算及时率、巡检完成率 / 工单及时闭环率 口径说明与口径版本标识；目标值占位（「待确认」） 按产品方案第 8 章口径展示指标，不生成目标值 / 占比提升幅度 / 收益预测（req-040 / scn-103） 报表空置成本口径与应付账单不一致必须提示差异（scn-102） 柜位出租率分母必须为启用柜位数，不得使用站点数或全部柜位数（scn-101） 启用柜位数为 0 必须显示「不可计算」，不得输出 0% 或 100%（scn-101） r_in 取值待确认时报表只输出公式与占位，不输出确定金额（scn-102） 缺少历史基线数据时不得生成任何占比、目标值或收益预测（scn-103） 本模块仅为报表可视化；空置成本「核算」由 f-013（高）承担，不因本模块「中」降低硬约束优先级 我方管理 / 运维岗位：查看；敏感金额字段未授权脱敏且导出同样脱敏（req-039） 合作方只读对账为【候选／待确认，非已确认】req-054（9.23）">
+<div class="top">
+<div class="fid">F-020 · 平台 PC</div>
+<h4>出租率 / 空置成本 / 收益报表</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-020"><div class="sec"><div class="st">页面元素</div><ul><li>可视化图表区：柜位出租率、空置成本、单位柜位毛收益、站点交付周期、账单准确率、结算及时率、巡检完成率 / 工单及时闭环率</li><li>口径说明与口径版本标识；目标值占位（「待确认」）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-020</div><ul><li>按产品方案第 8 章口径展示指标，不生成目标值 / 占比提升幅度 / 收益预测（REQ-040 / SCN-103）</li><li>报表空置成本口径与应付账单不一致必须提示差异（SCN-102）</li></ul></div>
+<div id="ACTION-020"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>柜位出租率分母必须为启用柜位数，不得使用站点数或全部柜位数（SCN-101）</li><li>启用柜位数为 0 必须显示「不可计算」，不得输出 0% 或 100%（SCN-101）</li><li>R_in 取值待确认时报表只输出公式与占位，不输出确定金额（SCN-102）</li><li>缺少历史基线数据时不得生成任何占比、目标值或收益预测（SCN-103）</li><li>本模块仅为报表可视化；空置成本「核算」由 F-013（高）承担，不因本模块「中」降低硬约束优先级</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方管理 / 运维岗位：查看；敏感金额字段未授权脱敏且导出同样脱敏（REQ-039）</li><li>合作方只读对账为【候选／待确认，非已确认】REQ-054（9.23）</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">F-020「中」= 报表可视化；空置成本核算由 F-013（高）承担。</div>
+<div class="anchorrow"><code>PRD-020</code> · <code>PAGE-020</code> · <code>ACTION-020</code> · REQ: REQ-024, REQ-040 · SCN: SCN-061, SCN-062, SCN-063, SCN-101, SCN-102, SCN-103</div>
+</div></article>
+<article class="mod glass" id="PRD-021" data-end="pc" data-prio="高" data-stages="全程" data-search="f-021 用户、角色与权限 prd-021 page-021 action-021 prd-021 req-038 req-039 req-049 req-054 scn-096 scn-097 scn-098 scn-099 scn-100 scn-112 scn-117 state-u08 state-u07 state-u09 state-u01 state-u05 用户列表与角色分配（我方评审 / 规划 / 验收 / 结算 / 运维管理员；合作方；租户占位） 「角色 × 对象数据范围 × 操作 × 状态」四要素授权配置 字段完整值授权 / 脱敏配置；审批层级占位（待确认） 按四要素校验授权，越权直接访问必须拒绝且不暴露详情（req-038） 对结算单价 / 金额 / 加价幅度等敏感字段单独授权，未授权脱敏且导出同样脱敏（req-039） 账号多角色时按已确认的有效角色条件判定，不得自行取权限并集（scn-096） 界面隐藏某操作按钮仍必须在直接访问时执行权限校验（scn-098） 字段完整值权限不得反推获得整个对象访问权（scn-099） 脱敏不得隐藏「口径缺失」事实，展示单价 / 加价参数必须标注计价单位与「待确认」（scn-100） 各角色审批层级与最终权限为【候选／待确认，非已确认】req-049（9.20）：若采用多级审批此方案，则未走完层级不得使规划结论或启用生效；若采用单级审批此方案，则必须由单一授权角色判定 租户是否给账号 / 是否开放小程序为【候选／待确认，非已确认】req-041（9.12） 平台管理员：配置；其他角色按已确认角色条件判定，条件未确认不得自行取并集 合作方：仅本合作方及所辖区县范围（scn-097）">
+<div class="top">
+<div class="fid">F-021 · 平台 PC</div>
+<h4>用户、角色与权限</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">全程</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-021"><div class="sec"><div class="st">页面元素</div><ul><li>用户列表与角色分配（我方评审 / 规划 / 验收 / 结算 / 运维管理员；合作方；租户占位）</li><li>「角色 × 对象数据范围 × 操作 × 状态」四要素授权配置</li><li>字段完整值授权 / 脱敏配置；审批层级占位（待确认）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-021</div><ul><li>按四要素校验授权，越权直接访问必须拒绝且不暴露详情（REQ-038）</li><li>对结算单价 / 金额 / 加价幅度等敏感字段单独授权，未授权脱敏且导出同样脱敏（REQ-039）</li><li>账号多角色时按已确认的有效角色条件判定，不得自行取权限并集（SCN-096）</li></ul></div>
+<div id="ACTION-021"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U08 界面／越权·拒绝</li><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U08" title="界面 / 越权·拒绝">STATE-U08</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>界面隐藏某操作按钮仍必须在直接访问时执行权限校验（SCN-098）</li><li>字段完整值权限不得反推获得整个对象访问权（SCN-099）</li><li>脱敏不得隐藏「口径缺失」事实，展示单价 / 加价参数必须标注计价单位与「待确认」（SCN-100）</li><li>各角色审批层级与最终权限为【候选／待确认，非已确认】REQ-049（9.20）：若采用多级审批此方案，则未走完层级不得使规划结论或启用生效；若采用单级审批此方案，则必须由单一授权角色判定</li><li>租户是否给账号 / 是否开放小程序为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>平台管理员：配置；其他角色按已确认角色条件判定，条件未确认不得自行取并集</li><li>合作方：仅本合作方及所辖区县范围（SCN-097）</li></ul></div>
+<div class="anchorrow"><code>PRD-021</code> · <code>PAGE-021</code> · <code>ACTION-021</code> · REQ: REQ-038, REQ-039, REQ-049, REQ-054 · SCN: SCN-096, SCN-097, SCN-098, SCN-099, SCN-100, SCN-112, SCN-117</div>
+</div></article>
+<article class="mod glass" id="PRD-022" data-end="pc" data-prio="中" data-stages="运营" data-search="f-022 到期提醒（合同 / 账单逾期 / 巡检到期） prd-022 page-022 action-022 prd-022 req-016 req-020 req-035 scn-043 scn-044 scn-052 scn-087 scn-088 scn-089 state-n01 state-n02 state-u09 state-u01 state-u02 提醒列表：合同到期、账单逾期、巡检到期；关联对象与到期日 提醒阈值配置占位（待确认） 通知发送状态与业务状态分列 合同到期、账单逾期与巡检到期生成提醒并关联具体对象与到期日（req-020 / scn-052） 规划下达、验收结论、派单与账单生成触发对应角色消息通知（req-016 / scn-043） 提醒阈值未写明取值必须参数化并标注「待确认」，不得写死天数（scn-052） 提醒本身不得改变合同状态、账单金额与巡检计划（scn-052） 通知发送状态不得代替审批 / 验收 / 启用 / 工单业务状态；通知失败时已生效业务状态必须保持（scn-044） 通知重试策略未确认标为待确认，不自行定义重试次数（scn-044） 我方各岗位按授权范围查看；合作方按可见范围接收通知 租户通知范围为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-022 · 平台 PC</div>
+<h4>到期提醒（合同 / 账单逾期 / 巡检到期）</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-022"><div class="sec"><div class="st">页面元素</div><ul><li>提醒列表：合同到期、账单逾期、巡检到期；关联对象与到期日</li><li>提醒阈值配置占位（待确认）</li><li>通知发送状态与业务状态分列</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-022</div><ul><li>合同到期、账单逾期与巡检到期生成提醒并关联具体对象与到期日（REQ-020 / SCN-052）</li><li>规划下达、验收结论、派单与账单生成触发对应角色消息通知（REQ-016 / SCN-043）</li></ul></div>
+<div id="ACTION-022"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-N01 通知／已发送</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-N01" title="通知 / 已发送">STATE-N01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>提醒阈值未写明取值必须参数化并标注「待确认」，不得写死天数（SCN-052）</li><li>提醒本身不得改变合同状态、账单金额与巡检计划（SCN-052）</li><li>通知发送状态不得代替审批 / 验收 / 启用 / 工单业务状态；通知失败时已生效业务状态必须保持（SCN-044）</li><li>通知重试策略未确认标为待确认，不自行定义重试次数（SCN-044）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方各岗位按授权范围查看；合作方按可见范围接收通知</li><li>租户通知范围为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-022</code> · <code>PAGE-022</code> · <code>ACTION-022</code> · REQ: REQ-016, REQ-020, REQ-035 · SCN: SCN-043, SCN-044, SCN-052, SCN-087, SCN-088, SCN-089</div>
+</div></article>
+<article class="mod glass" id="PRD-023" data-end="pc" data-prio="中" data-stages="全程" data-search="f-023 附件归档与操作日志 prd-023 page-023 action-023 prd-023 req-011 req-012 req-032 scn-030 scn-031 scn-032 scn-033 scn-034 scn-035 scn-079 scn-080 state-k05 state-u01 state-u02 state-u05 归档库：照片、建设方案、验收单、账单、结算单（按站点 / 柜位 / 时间 / 操作人检索） 操作日志：操作人、时间、对象、动作、前后值 历史版本列表（账单更正、参数变更、验收记录） 上传附件即生成归档记录，可按站点 / 柜位 / 时间 / 操作人检索（scn-033） 关键操作（状态变更、规划结论、验收结论、启用、参数变更、账单生成与更正）留日志（scn-034） 删除或覆盖已有日志或历史附件版本必须拒绝或另存新版本，历史保持可读（scn-035） 账单更正必须新增更正版本与日志，原账单保留（scn-080） 查询某柜位账单必须能反查其站点、合作方与验收记录（scn-033） 我方管理员 / 审计：全量检索；其他角色按数据范围只读 合作方：仅授权范围内归档（req-038）">
+<div class="top">
+<div class="fid">F-023 · 平台 PC</div>
+<h4>附件归档与操作日志</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">全程</span>
+</div></div>
+<div class="body">
+<div id="PAGE-023"><div class="sec"><div class="st">页面元素</div><ul><li>归档库：照片、建设方案、验收单、账单、结算单（按站点 / 柜位 / 时间 / 操作人检索）</li><li>操作日志：操作人、时间、对象、动作、前后值</li><li>历史版本列表（账单更正、参数变更、验收记录）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-023</div><ul><li>上传附件即生成归档记录，可按站点 / 柜位 / 时间 / 操作人检索（SCN-033）</li><li>关键操作（状态变更、规划结论、验收结论、启用、参数变更、账单生成与更正）留日志（SCN-034）</li></ul></div>
+<div id="ACTION-023"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-K05 账单／已更正（新增版本）</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U05 界面／表单·校验失败</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-K05" title="账单 / 已更正（新增版本）">STATE-K05</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>删除或覆盖已有日志或历史附件版本必须拒绝或另存新版本，历史保持可读（SCN-035）</li><li>账单更正必须新增更正版本与日志，原账单保留（SCN-080）</li><li>查询某柜位账单必须能反查其站点、合作方与验收记录（SCN-033）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方管理员 / 审计：全量检索；其他角色按数据范围只读</li><li>合作方：仅授权范围内归档（REQ-038）</li></ul></div>
+<div class="anchorrow"><code>PRD-023</code> · <code>PAGE-023</code> · <code>ACTION-023</code> · REQ: REQ-011, REQ-012, REQ-032 · SCN: SCN-030, SCN-031, SCN-032, SCN-033, SCN-034, SCN-035, SCN-079, SCN-080</div>
+</div></article>
+<article class="mod glass" id="PRD-024" data-end="pc" data-prio="高" data-stages="全程" data-search="f-024 基础字典（区县 / 状态 / 账期 / 单位 / 计量口径） prd-024 page-024 action-024 prd-024 req-002 req-004 req-021 scn-004 scn-005 scn-006 scn-010 scn-011 scn-012 scn-053 scn-054 scn-055 state-u09 state-u01 state-u05 state-u06 字典项：区县、状态、账期、计价单位、计量口径、计量周期 金额精度口径配置（小数位与舍入规则，待确认） 唯一性作用域登记：站点编码（区县 + 合作方）、柜位编码（所属站点）、合同 / 账单编号（全局） 新增账期 / 计价单位 / 计量口径取值必须来自字典配置，不得在业务记录中临时写入未登记取值（scn-010） 记录或展示任何金额必须同时标注计价单位与精度口径（scn-011） 某参数在产品方案第 9 章标为待确认必须显示参数名与「待确认」占位，不得显示确定数值（scn-010） 同一账单分项与合计使用不同精度口径必须拒绝出账并提示口径不一致（scn-011） 小数位与舍入规则在取值未确认前不得写死；参数确认后变更精度口径必须留版本与生效周期，历史账单保留原口径（scn-011） 不同作用域内出现相同编码必须允许并存但不得互相覆盖（scn-012） 我方管理员 / 结算岗位：维护；其他岗位只读 字典变更留操作日志（req-012）">
+<div class="top">
+<div class="fid">F-024 · 平台 PC</div>
+<h4>基础字典（区县 / 状态 / 账期 / 单位 / 计量口径）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">全程</span>
+</div></div>
+<div class="body">
+<div id="PAGE-024"><div class="sec"><div class="st">页面元素</div><ul><li>字典项：区县、状态、账期、计价单位、计量口径、计量周期</li><li>金额精度口径配置（小数位与舍入规则，待确认）</li><li>唯一性作用域登记：站点编码（区县 + 合作方）、柜位编码（所属站点）、合同 / 账单编号（全局）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-024</div><ul><li>新增账期 / 计价单位 / 计量口径取值必须来自字典配置，不得在业务记录中临时写入未登记取值（SCN-010）</li><li>记录或展示任何金额必须同时标注计价单位与精度口径（SCN-011）</li></ul></div>
+<div id="ACTION-024"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>某参数在产品方案第 9 章标为待确认必须显示参数名与「待确认」占位，不得显示确定数值（SCN-010）</li><li>同一账单分项与合计使用不同精度口径必须拒绝出账并提示口径不一致（SCN-011）</li><li>小数位与舍入规则在取值未确认前不得写死；参数确认后变更精度口径必须留版本与生效周期，历史账单保留原口径（SCN-011）</li><li>不同作用域内出现相同编码必须允许并存但不得互相覆盖（SCN-012）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>我方管理员 / 结算岗位：维护；其他岗位只读</li><li>字典变更留操作日志（REQ-012）</li></ul></div>
+<div class="anchorrow"><code>PRD-024</code> · <code>PAGE-024</code> · <code>ACTION-024</code> · REQ: REQ-002, REQ-004, REQ-021 · SCN: SCN-004, SCN-005, SCN-006, SCN-010, SCN-011, SCN-012, SCN-053, SCN-054, SCN-055</div>
+</div></article>
+<article class="mod glass" id="PRD-101" data-end="mp" data-prio="高" data-stages="全程" data-search="f-101 登录与身份 prd-101 page-101 action-101 prd-101 req-013 req-014 req-038 req-041 req-052 scn-036 scn-037 scn-038 scn-039 scn-040 scn-096 scn-097 scn-098 scn-104 scn-115 state-u08 state-u01 state-u04 state-u05 state-u09 登录页与身份标识：合作方现场人员 / 我方现场人员 可见点位范围提示（本合作方及所辖区县） 租户身份占位（待确认 9.12，不预先纳入首版） 登录区分合作方现场人员与我方现场人员，身份决定可见点位 / 站点 / 柜位范围（req-014） 我方现场人员可见范围按岗位授权确定，不因登录端为小程序而自动获得全局权限（scn-039） 未登录或以无效身份访问业务数据必须拒绝（scn-040） 合作方人员直接访问其他合作方点位地址或编号必须拒绝且不得返回任何详情（scn-040） 初选上报执行主体是否包含我方现场人员为【候选／待确认，非已确认】req-052（9.21）；材料 §3.1 上报句无主语 租户身份与小程序开放为【候选／待确认，非已确认】req-041（9.12）：若采用开放此方案，则必须新增租户角色与数据隔离规则；若采用不开放此方案，则必须不向租户提供小程序入口 授权按「角色 × 数据范围 × 操作 × 状态」四要素校验（req-038） 小程序侧调用 pc 专属能力必须拒绝且不暴露结果详情（scn-038 / scn-098）">
+<div class="top">
+<div class="fid">F-101 · 小程序</div>
+<h4>登录与身份</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">全程</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-101"><div class="sec"><div class="st">页面元素</div><ul><li>登录页与身份标识：合作方现场人员 / 我方现场人员</li><li>可见点位范围提示（本合作方及所辖区县）</li><li>租户身份占位（待确认 9.12，不预先纳入首版）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-101</div><ul><li>登录区分合作方现场人员与我方现场人员，身份决定可见点位 / 站点 / 柜位范围（REQ-014）</li><li>我方现场人员可见范围按岗位授权确定，不因登录端为小程序而自动获得全局权限（SCN-039）</li></ul></div>
+<div id="ACTION-101"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U08 界面／越权·拒绝</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U08" title="界面 / 越权·拒绝">STATE-U08</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>未登录或以无效身份访问业务数据必须拒绝（SCN-040）</li><li>合作方人员直接访问其他合作方点位地址或编号必须拒绝且不得返回任何详情（SCN-040）</li><li>初选上报执行主体是否包含我方现场人员为【候选／待确认，非已确认】REQ-052（9.21）；材料 §3.1 上报句无主语</li><li>租户身份与小程序开放为【候选／待确认，非已确认】REQ-041（9.12）：若采用开放此方案，则必须新增租户角色与数据隔离规则；若采用不开放此方案，则必须不向租户提供小程序入口</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>授权按「角色 × 数据范围 × 操作 × 状态」四要素校验（REQ-038）</li><li>小程序侧调用 PC 专属能力必须拒绝且不暴露结果详情（SCN-038 / SCN-098）</li></ul></div>
+<div class="anchorrow"><code>PRD-101</code> · <code>PAGE-101</code> · <code>ACTION-101</code> · REQ: REQ-013, REQ-014, REQ-038, REQ-041, REQ-052 · SCN: SCN-036, SCN-037, SCN-038, SCN-039, SCN-040, SCN-096, SCN-097, SCN-098, SCN-104, SCN-115</div>
+</div></article>
+<article class="mod glass" id="PRD-102" data-end="mp" data-prio="高" data-stages="初选" data-search="f-102 点位初选上报：定位坐标 + 三类照片 prd-102 page-102 action-102 prd-102 req-010 req-014 req-050 req-052 scn-027 scn-028 scn-029 scn-039 scn-040 scn-113 scn-115 state-b01 state-a01 state-a02 state-u04 state-u05 state-u06 现场取点（定位坐标）控件；现场 / 周边 / 供电三类照片拍摄上传 每类资料类别与齐备标识；上报人、上报时间 缺项提示与补齐入口 现场取点并上传坐标与三类照片，生成初选记录，状态为初选（req-010 / scn-027） 每类资料标注类别与是否齐备，缺任一类别显式标注缺失（state-a02） 坐标必须取点于现场；缺坐标或任一照片类别不得标为「资料齐备」（scn-028） 三类照片齐备规则为【候选／待确认，非已确认】req-050（9.24）：若采用齐备方可提交此方案，则缺任一类别必须阻断提交；若采用允许缺项先提交此方案，则必须显式标注缺失并允许补齐。当前不得默认允许或阻断 同一初选记录重复提交（刷新 / 重试 / 多终端）至多生成一条（scn-029） 上报执行主体【入口推断 / 待确认 9.21】；上报记录归属到身份对应的合作方与区县范围（scn-029） 合作方现场人员：上报（用户已确认的现场作业）；我方现场人员参与为入口推断 / 候选 req-052 不得在小程序侧生成规划结论或判定验收（req-013）">
+<div class="top">
+<div class="fid">F-102 · 小程序</div>
+<h4>点位初选上报：定位坐标 + 三类照片</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">初选</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-102"><div class="sec"><div class="st">页面元素</div><ul><li>现场取点（定位坐标）控件；现场 / 周边 / 供电三类照片拍摄上传</li><li>每类资料类别与齐备标识；上报人、上报时间</li><li>缺项提示与补齐入口</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-102</div><ul><li>现场取点并上传坐标与三类照片，生成初选记录，状态为初选（REQ-010 / SCN-027）</li><li>每类资料标注类别与是否齐备，缺任一类别显式标注缺失（STATE-A02）</li></ul></div>
+<div id="ACTION-102"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B01 建设阶段／初选</li><li>STATE-A01 建设资料／齐备</li><li>STATE-A02 建设资料／缺项（标注缺失）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B01" title="建设阶段 / 初选">STATE-B01</a>
+<a class="chip link" data-goto="STATE-A01" title="建设资料 / 齐备">STATE-A01</a>
+<a class="chip link" data-goto="STATE-A02" title="建设资料 / 缺项（标注缺失）">STATE-A02</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>坐标必须取点于现场；缺坐标或任一照片类别不得标为「资料齐备」（SCN-028）</li><li>三类照片齐备规则为【候选／待确认，非已确认】REQ-050（9.24）：若采用齐备方可提交此方案，则缺任一类别必须阻断提交；若采用允许缺项先提交此方案，则必须显式标注缺失并允许补齐。当前不得默认允许或阻断</li><li>同一初选记录重复提交（刷新 / 重试 / 多终端）至多生成一条（SCN-029）</li><li>上报执行主体【入口推断 / 待确认 9.21】；上报记录归属到身份对应的合作方与区县范围（SCN-029）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方现场人员：上报（用户已确认的现场作业）；我方现场人员参与为入口推断 / 候选 REQ-052</li><li>不得在小程序侧生成规划结论或判定验收（REQ-013）</li></ul></div>
+<div class="anchorrow"><code>PRD-102</code> · <code>PAGE-102</code> · <code>ACTION-102</code> · REQ: REQ-010, REQ-014, REQ-050, REQ-052 · SCN: SCN-027, SCN-028, SCN-029, SCN-039, SCN-040, SCN-113, SCN-115</div>
+</div></article>
+<article class="mod glass" id="PRD-103" data-end="mp" data-prio="高" data-stages="初选|规划" data-search="f-103 我的初选点位列表与状态（只读） prd-103 page-103 action-103 prd-103 req-015 scn-041 scn-042 state-u07 state-u10 state-b01 state-b02 state-p01 state-p03 state-p04 state-u01 state-u02 点位列表：待规划 / 规划建设 / 替补 / 无效；最后更新时间 状态值 ↔ 建设阶段 / 规划结论术语映射说明 点位详情（只读）：坐标、三类照片、pc 回写结论 展示「我的初选点位」及其状态，状态由 pc 回写、小程序只读（req-015 / scn-041） 状态同步延迟时显示已知的最后状态与更新时间，不自行生成新状态（scn-042） 小程序侧修改点位状态、规划结论或柜位状态必须拒绝并保持 pc 端的值（scn-042） 「替补 / 无效」是「不建设」结论下的归档值，不是建设阶段状态，也不与「建设」并列；展示状态值不得混用阶段名与结论名（规格附录映射表） 小程序状态值须与 §3 五阶段名做术语映射：待规划=初选、规划建设=规划→建设、替补/无效=规划（终止）、建设中/待验收=建设/验收、已启用=启用 合作方现场人员 / 我方现场人员：只读本身份范围点位（req-014 / req-015） 越权访问其他合作方点位必须拒绝（scn-040）">
+<div class="top">
+<div class="fid">F-103 · 小程序</div>
+<h4>我的初选点位列表与状态（只读）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">初选</span>
+<span class="chip stage">规划</span>
+</div></div>
+<div class="body">
+<div id="PAGE-103"><div class="sec"><div class="st">页面元素</div><ul><li>点位列表：待规划 / 规划建设 / 替补 / 无效；最后更新时间</li><li>状态值 ↔ 建设阶段 / 规划结论术语映射说明</li><li>点位详情（只读）：坐标、三类照片、PC 回写结论</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-103</div><ul><li>展示「我的初选点位」及其状态，状态由 PC 回写、小程序只读（REQ-015 / SCN-041）</li><li>状态同步延迟时显示已知的最后状态与更新时间，不自行生成新状态（SCN-042）</li></ul></div>
+<div id="ACTION-103"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U10 界面／状态同步延迟</li><li>STATE-B01 建设阶段／初选</li><li>STATE-B02 建设阶段／规划</li><li>STATE-P01 规划结论（两级）／建设</li><li>STATE-P03 归档值（非阶段）／替补</li><li>STATE-P04 归档值（非阶段）／无效</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+<a class="chip link" data-goto="STATE-B01" title="建设阶段 / 初选">STATE-B01</a>
+<a class="chip link" data-goto="STATE-B02" title="建设阶段 / 规划">STATE-B02</a>
+<a class="chip link" data-goto="STATE-P01" title="规划结论（两级） / 建设">STATE-P01</a>
+<a class="chip link" data-goto="STATE-P03" title="归档值（非阶段） / 替补">STATE-P03</a>
+<a class="chip link" data-goto="STATE-P04" title="归档值（非阶段） / 无效">STATE-P04</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>小程序侧修改点位状态、规划结论或柜位状态必须拒绝并保持 PC 端的值（SCN-042）</li><li>「替补 / 无效」是「不建设」结论下的归档值，不是建设阶段状态，也不与「建设」并列；展示状态值不得混用阶段名与结论名（规格附录映射表）</li><li>小程序状态值须与 §3 五阶段名做术语映射：待规划=初选、规划建设=规划→建设、替补/无效=规划（终止）、建设中/待验收=建设/验收、已启用=启用</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方现场人员 / 我方现场人员：只读本身份范围点位（REQ-014 / REQ-015）</li><li>越权访问其他合作方点位必须拒绝（SCN-040）</li></ul></div>
+<div class="anchorrow"><code>PRD-103</code> · <code>PAGE-103</code> · <code>ACTION-103</code> · REQ: REQ-015 · SCN: SCN-041, SCN-042</div>
+</div></article>
+<article class="mod glass" id="PRD-104" data-end="mp" data-prio="高" data-stages="规划|建设" data-search="f-104 规划建设任务查看（批准点位 + 方案 / 图纸） prd-104 page-104 action-104 prd-104 req-007 req-015 scn-019 scn-020 scn-041 scn-042 state-b02 state-b03 state-p01 state-u07 state-u01 state-u02 state-u10 被批准建设的点位列表与建设任务卡 建设方案与图纸附件查看（柜位数、供电条件、施工要求） 方案版本与下达时间 查看初选点位中哪些是规划建设的，并结合建设方案施工（dec-008 / req-007） 仅能看到且仅能看到该点位的建设方案与图纸附件（scn-019） 未上传或未绑定方案的点位不得下达施工、不得进入建设阶段（scn-020） 方案柜位数与 n 不一致必须提示差异，不得静默按其中一个数值施工（scn-020） 小程序不提供 pc 评估 / 判定等价入口（req-013 / scn-038） 合作方施工员：查看任务与方案（只读） 我方现场人员按岗位授权查看（req-014）">
+<div class="top">
+<div class="fid">F-104 · 小程序</div>
+<h4>规划建设任务查看（批准点位 + 方案 / 图纸）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">规划</span>
+<span class="chip stage">建设</span>
+</div></div>
+<div class="body">
+<div id="PAGE-104"><div class="sec"><div class="st">页面元素</div><ul><li>被批准建设的点位列表与建设任务卡</li><li>建设方案与图纸附件查看（柜位数、供电条件、施工要求）</li><li>方案版本与下达时间</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-104</div><ul><li>查看初选点位中哪些是规划建设的，并结合建设方案施工（DEC-008 / REQ-007）</li><li>仅能看到且仅能看到该点位的建设方案与图纸附件（SCN-019）</li></ul></div>
+<div id="ACTION-104"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B02 建设阶段／规划</li><li>STATE-B03 建设阶段／建设</li><li>STATE-P01 规划结论（两级）／建设</li><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B02" title="建设阶段 / 规划">STATE-B02</a>
+<a class="chip link" data-goto="STATE-B03" title="建设阶段 / 建设">STATE-B03</a>
+<a class="chip link" data-goto="STATE-P01" title="规划结论（两级） / 建设">STATE-P01</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>未上传或未绑定方案的点位不得下达施工、不得进入建设阶段（SCN-020）</li><li>方案柜位数与 N 不一致必须提示差异，不得静默按其中一个数值施工（SCN-020）</li><li>小程序不提供 PC 评估 / 判定等价入口（REQ-013 / SCN-038）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方施工员：查看任务与方案（只读）</li><li>我方现场人员按岗位授权查看（REQ-014）</li></ul></div>
+<div class="anchorrow"><code>PRD-104</code> · <code>PAGE-104</code> · <code>ACTION-104</code> · REQ: REQ-007, REQ-015 · SCN: SCN-019, SCN-020, SCN-041, SCN-042</div>
+</div></article>
+<article class="mod glass" id="PRD-105" data-end="mp" data-prio="高" data-stages="建设|验收" data-search="f-105 建设结果拍照上传（完工照片 / 柜位 / 供电） prd-105 page-105 action-105 prd-105 req-011 scn-030 scn-031 scn-032 state-b03 state-b04 state-a01 state-a02 state-u04 state-u05 state-u06 state-u07 完工照片上传（柜位、供电、现场）；关联建设任务与站点 上传状态与齐备标识；进度联动回写标记 施工完成后将建设结果拍照上传，挂到对应建设任务与站点（req-011 / scn-032） 上传后站点建设进度联动更新（scn-032） 施工完成未上传完工照片却提交验收必须拒绝并保持建设阶段（scn-031） 完工照片错挂到其他站点必须拒绝且不得改变目标站点状态（scn-031） 不得在小程序侧判定验收结论（scn-032）；与 f-007 进度联动 合作方施工员：上传本合作方任务结果 我方现场人员按授权查看（req-014）">
+<div class="top">
+<div class="fid">F-105 · 小程序</div>
+<h4>建设结果拍照上传（完工照片 / 柜位 / 供电）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">建设</span>
+<span class="chip stage">验收</span>
+</div></div>
+<div class="body">
+<div id="PAGE-105"><div class="sec"><div class="st">页面元素</div><ul><li>完工照片上传（柜位、供电、现场）；关联建设任务与站点</li><li>上传状态与齐备标识；进度联动回写标记</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-105</div><ul><li>施工完成后将建设结果拍照上传，挂到对应建设任务与站点（REQ-011 / SCN-032）</li><li>上传后站点建设进度联动更新（SCN-032）</li></ul></div>
+<div id="ACTION-105"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B03 建设阶段／建设</li><li>STATE-B04 建设阶段／验收</li><li>STATE-A01 建设资料／齐备</li><li>STATE-A02 建设资料／缺项（标注缺失）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U07 界面／只读（PC 回写视图）</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B03" title="建设阶段 / 建设">STATE-B03</a>
+<a class="chip link" data-goto="STATE-B04" title="建设阶段 / 验收">STATE-B04</a>
+<a class="chip link" data-goto="STATE-A01" title="建设资料 / 齐备">STATE-A01</a>
+<a class="chip link" data-goto="STATE-A02" title="建设资料 / 缺项（标注缺失）">STATE-A02</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>施工完成未上传完工照片却提交验收必须拒绝并保持建设阶段（SCN-031）</li><li>完工照片错挂到其他站点必须拒绝且不得改变目标站点状态（SCN-031）</li><li>不得在小程序侧判定验收结论（SCN-032）；与 F-007 进度联动</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方施工员：上传本合作方任务结果</li><li>我方现场人员按授权查看（REQ-014）</li></ul></div>
+<div class="anchorrow"><code>PRD-105</code> · <code>PAGE-105</code> · <code>ACTION-105</code> · REQ: REQ-011 · SCN: SCN-030, SCN-031, SCN-032</div>
+</div></article>
+<article class="mod glass" id="PRD-106" data-end="mp" data-prio="中" data-stages="验收" data-search="f-106 验收现场配合（拍照 / 确认 / 整改复拍） prd-106 page-106 action-106 prd-106 req-008 req-011 scn-021 scn-022 scn-023 scn-030 scn-031 scn-032 state-b04 state-d01 state-d02 state-u07 state-u04 state-u06 state-u10 验收现场拍照 / 确认 / 整改复拍入口 与同一站点验收记录的关联标识 验收结论只读展示（pc 回写） 提交验收现场拍照、确认或整改复拍，关联到同一站点的验收记录（req-008 / scn-023） 验收结论仍由 pc 端判定，小程序只做现场配合（req-013） 验收记录缺项时 pc 端必须拒绝判定合格（scn-023） 小程序侧尝试调用验收判定必须拒绝且不暴露结果详情（scn-038） 复验次数 / 超期处理为【候选／待确认，非已确认】req-047（9.15） 合作方现场人员：现场配合提交；我方现场人员按授权查看 验收结论判定权在 pc 我方验收岗位（「我方负责验收」为【入口推断】，p-02）">
+<div class="top">
+<div class="fid">F-106 · 小程序</div>
+<h4>验收现场配合（拍照 / 确认 / 整改复拍）</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">验收</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-106"><div class="sec"><div class="st">页面元素</div><ul><li>验收现场拍照 / 确认 / 整改复拍入口</li><li>与同一站点验收记录的关联标识</li><li>验收结论只读展示（PC 回写）</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-106</div><ul><li>提交验收现场拍照、确认或整改复拍，关联到同一站点的验收记录（REQ-008 / SCN-023）</li><li>验收结论仍由 PC 端判定，小程序只做现场配合（REQ-013）</li></ul></div>
+<div id="ACTION-106"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-B04 建设阶段／验收</li><li>STATE-D01 验收结论／合格</li><li>STATE-D02 验收结论／不合格（返工 / 复验）</li><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-B04" title="建设阶段 / 验收">STATE-B04</a>
+<a class="chip link" data-goto="STATE-D01" title="验收结论 / 合格">STATE-D01</a>
+<a class="chip link" data-goto="STATE-D02" title="验收结论 / 不合格（返工 / 复验）">STATE-D02</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>验收记录缺项时 PC 端必须拒绝判定合格（SCN-023）</li><li>小程序侧尝试调用验收判定必须拒绝且不暴露结果详情（SCN-038）</li><li>复验次数 / 超期处理为【候选／待确认，非已确认】REQ-047（9.15）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方现场人员：现场配合提交；我方现场人员按授权查看</li><li>验收结论判定权在 PC 我方验收岗位（「我方负责验收」为【入口推断】，P-02）</li></ul></div>
+<div class="anchorrow"><code>PRD-106</code> · <code>PAGE-106</code> · <code>ACTION-106</code> · REQ: REQ-008, REQ-011 · SCN: SCN-021, SCN-022, SCN-023, SCN-030, SCN-031, SCN-032</div>
+</div></article>
+<article class="mod glass" id="PRD-107" data-end="mp" data-prio="中" data-stages="全程" data-search="f-107 站点 / 柜位状态查询（只读） prd-107 page-107 action-107 prd-107 req-015 scn-041 scn-042 state-u07 state-u10 state-c01 state-c02 state-c03 state-u01 state-u02 state-u08 站点 / 柜位状态查询：建设阶段、规划结论、柜位状态 最后更新时间与同步延迟提示 按合作方 / 区县范围过滤 查询站点与柜位状态；启用后展示柜位最新可租赁或已租状态（req-015 / scn-041） 状态同步延迟显示最后已知状态与更新时间（scn-042） 只读：不得在小程序侧改写业务状态（scn-042） 越权访问其他合作方或区县数据必须拒绝且不返回详情（scn-097 / scn-040） 合作方现场人员：本合作方及所辖区县范围只读 我方现场人员：按岗位授权范围只读">
+<div class="top">
+<div class="fid">F-107 · 小程序</div>
+<h4>站点 / 柜位状态查询（只读）</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">全程</span>
+</div></div>
+<div class="body">
+<div id="PAGE-107"><div class="sec"><div class="st">页面元素</div><ul><li>站点 / 柜位状态查询：建设阶段、规划结论、柜位状态</li><li>最后更新时间与同步延迟提示</li><li>按合作方 / 区县范围过滤</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-107</div><ul><li>查询站点与柜位状态；启用后展示柜位最新可租赁或已租状态（REQ-015 / SCN-041）</li><li>状态同步延迟显示最后已知状态与更新时间（SCN-042）</li></ul></div>
+<div id="ACTION-107"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-U10 界面／状态同步延迟</li><li>STATE-C01 柜位状态／未启用</li><li>STATE-C02 柜位状态／可租赁</li><li>STATE-C03 柜位状态／已租</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U08 界面／越权·拒绝</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+<a class="chip link" data-goto="STATE-C01" title="柜位状态 / 未启用">STATE-C01</a>
+<a class="chip link" data-goto="STATE-C02" title="柜位状态 / 可租赁">STATE-C02</a>
+<a class="chip link" data-goto="STATE-C03" title="柜位状态 / 已租">STATE-C03</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U08" title="界面 / 越权·拒绝">STATE-U08</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>只读：不得在小程序侧改写业务状态（SCN-042）</li><li>越权访问其他合作方或区县数据必须拒绝且不返回详情（SCN-097 / SCN-040）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方现场人员：本合作方及所辖区县范围只读</li><li>我方现场人员：按岗位授权范围只读</li></ul></div>
+<div class="anchorrow"><code>PRD-107</code> · <code>PAGE-107</code> · <code>ACTION-107</code> · REQ: REQ-015 · SCN: SCN-041, SCN-042</div>
+</div></article>
+<article class="mod glass" id="PRD-108" data-end="mp" data-prio="高" data-stages="运营" data-search="f-108 月巡检打卡（检查项 / 拍照 / 异常上报） prd-108 page-108 action-108 prd-108 req-035 req-048 scn-087 scn-088 scn-089 scn-111 state-i01 state-i02 state-i03 state-u04 state-u05 state-u06 state-u09 当月巡检任务（来自 f-017 计划）；检查项清单占位（待确认） 打卡表单：站点、检查项、拍照、异常上报、执行人、时间 打卡结果与不计入完成提示 每月按 f-017 计划打卡并上传检查项与照片，生成执行记录并关联计划与站点（req-035 / scn-087） 异常上报触发后续工单线索（req-036） 巡检记录缺站点 / 执行人 / 时间不得计入当月巡检完成数（scn-088） 巡检记录挂到别的站点必须拒绝且不计入该站点完成率（scn-088） 检查项清单 / 频次 / 合格标准 / sla 为【候选／待确认，非已确认】req-048（9.9），未确认时必须显示「待确认」占位（scn-089） 与 f-017（高，最小计划能力）对称，避免「有打卡、无计划依据」 合作方维保员：打卡本合作方站点；我方运维：监管查看 不得改写巡检计划（pc 端计划为准）">
+<div class="top">
+<div class="fid">F-108 · 小程序</div>
+<h4>月巡检打卡（检查项 / 拍照 / 异常上报）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-108"><div class="sec"><div class="st">页面元素</div><ul><li>当月巡检任务（来自 F-017 计划）；检查项清单占位（待确认）</li><li>打卡表单：站点、检查项、拍照、异常上报、执行人、时间</li><li>打卡结果与不计入完成提示</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-108</div><ul><li>每月按 F-017 计划打卡并上传检查项与照片，生成执行记录并关联计划与站点（REQ-035 / SCN-087）</li><li>异常上报触发后续工单线索（REQ-036）</li></ul></div>
+<div id="ACTION-108"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-I01 巡检／计划已生成（当月）</li><li>STATE-I02 巡检／已打卡</li><li>STATE-I03 巡检／记录缺项（不计入完成）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li><li>STATE-U09 界面／参数·待确认占位</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-I01" title="巡检 / 计划已生成（当月）">STATE-I01</a>
+<a class="chip link" data-goto="STATE-I02" title="巡检 / 已打卡">STATE-I02</a>
+<a class="chip link" data-goto="STATE-I03" title="巡检 / 记录缺项（不计入完成）">STATE-I03</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>巡检记录缺站点 / 执行人 / 时间不得计入当月巡检完成数（SCN-088）</li><li>巡检记录挂到别的站点必须拒绝且不计入该站点完成率（SCN-088）</li><li>检查项清单 / 频次 / 合格标准 / SLA 为【候选／待确认，非已确认】REQ-048（9.9），未确认时必须显示「待确认」占位（SCN-089）</li><li>与 F-017（高，最小计划能力）对称，避免「有打卡、无计划依据」</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方维保员：打卡本合作方站点；我方运维：监管查看</li><li>不得改写巡检计划（PC 端计划为准）</li></ul></div>
+<div class="anchorrow"><code>PRD-108</code> · <code>PAGE-108</code> · <code>ACTION-108</code> · REQ: REQ-035, REQ-048 · SCN: SCN-087, SCN-088, SCN-089, SCN-111</div>
+</div></article>
+<article class="mod glass" id="PRD-109" data-end="mp" data-prio="高" data-stages="运营" data-search="f-109 故障工单接收、处理、回单（派单制） prd-109 page-109 action-109 prd-109 req-036 req-048 scn-090 scn-091 scn-092 scn-093 scn-111 state-w01 state-w02 state-w03 state-w04 state-n01 state-n02 state-u04 state-u05 state-u06 工单列表（待接单 / 处理中 / 待回单 / 已闭环） 接单 / 处理记录 / 回单表单：处理结果、执行人、时间、凭证占位 工单状态与通知状态分列 接单、处理并回单，系统按流转顺序更新状态直至闭环（req-036 / scn-090） 回单缺处理结果或凭证时保持处理中（scn-091） 回单缺凭证必须拒绝闭环（scn-091） 重复派单 / 重复回单至多生效一次，两人并发处理后提交者必须看到当前最新状态（scn-092） 派单发起方、回单凭证种类、sla 为【候选／待确认，非已确认】req-048（9.10） 通知状态不得代替工单业务状态（req-016） 合作方维保员：接单 / 处理 / 回单（第三方落实） 租户直报修为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-109 · 小程序</div>
+<h4>故障工单接收、处理、回单（派单制）</h4>
+<div class="chips">
+<span class="chip p-高">高</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-109"><div class="sec"><div class="st">页面元素</div><ul><li>工单列表（待接单 / 处理中 / 待回单 / 已闭环）</li><li>接单 / 处理记录 / 回单表单：处理结果、执行人、时间、凭证占位</li><li>工单状态与通知状态分列</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-109</div><ul><li>接单、处理并回单，系统按流转顺序更新状态直至闭环（REQ-036 / SCN-090）</li><li>回单缺处理结果或凭证时保持处理中（SCN-091）</li></ul></div>
+<div id="ACTION-109"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-W01 工单／待派单</li><li>STATE-W02 工单／处理中</li><li>STATE-W03 工单／待回单（缺凭证）</li><li>STATE-W04 工单／已闭环</li><li>STATE-N01 通知／已发送</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U04 界面／表单·填写中（输入保留）</li><li>STATE-U05 界面／表单·校验失败</li><li>STATE-U06 界面／提交·成功</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-W01" title="工单 / 待派单">STATE-W01</a>
+<a class="chip link" data-goto="STATE-W02" title="工单 / 处理中">STATE-W02</a>
+<a class="chip link" data-goto="STATE-W03" title="工单 / 待回单（缺凭证）">STATE-W03</a>
+<a class="chip link" data-goto="STATE-W04" title="工单 / 已闭环">STATE-W04</a>
+<a class="chip link" data-goto="STATE-N01" title="通知 / 已发送">STATE-N01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U04" title="界面 / 表单·填写中（输入保留）">STATE-U04</a>
+<a class="chip link" data-goto="STATE-U05" title="界面 / 表单·校验失败">STATE-U05</a>
+<a class="chip link" data-goto="STATE-U06" title="界面 / 提交·成功">STATE-U06</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>回单缺凭证必须拒绝闭环（SCN-091）</li><li>重复派单 / 重复回单至多生效一次，两人并发处理后提交者必须看到当前最新状态（SCN-092）</li><li>派单发起方、回单凭证种类、SLA 为【候选／待确认，非已确认】REQ-048（9.10）</li><li>通知状态不得代替工单业务状态（REQ-016）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>合作方维保员：接单 / 处理 / 回单（第三方落实）</li><li>租户直报修为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-109</code> · <code>PAGE-109</code> · <code>ACTION-109</code> · REQ: REQ-036, REQ-048 · SCN: SCN-090, SCN-091, SCN-092, SCN-093, SCN-111</div>
+</div></article>
+<article class="mod glass" id="PRD-110" data-end="mp" data-prio="中" data-stages="全程" data-search="f-110 消息通知（规划下达 / 验收结论 / 派单 / 账单） prd-110 page-110 action-110 prd-110 req-016 req-020 req-036 scn-043 scn-044 scn-052 scn-090 scn-091 scn-092 scn-093 state-n01 state-n02 state-u01 state-u02 state-u09 state-u10 通知列表：类型、关联对象、时间、发送状态 「已发送 / 发送失败」与业务结论分列 到期提醒（合同 / 账单 / 巡检）入口 规划结论下达、验收结论产生、工单派出或账单生成时接收对应角色通知（req-016 / scn-043） 区分通知发送状态与业务结论本身（scn-043） 通知发送失败时已生效的验收 / 启用 / 工单 / 账单业务状态必须保持，不得回滚（scn-044） 通知重试策略未确认标为待确认，不自行定义重试次数（scn-044） 通知状态显示「失败」不得据此把已生效启用或账单改为失败（scn-044） 按角色接收本身份范围内通知；越权通知不得展示详情 租户通知范围为【候选／待确认，非已确认】req-041（9.12）">
+<div class="top">
+<div class="fid">F-110 · 小程序</div>
+<h4>消息通知（规划下达 / 验收结论 / 派单 / 账单）</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">全程</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-110"><div class="sec"><div class="st">页面元素</div><ul><li>通知列表：类型、关联对象、时间、发送状态</li><li>「已发送 / 发送失败」与业务结论分列</li><li>到期提醒（合同 / 账单 / 巡检）入口</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-110</div><ul><li>规划结论下达、验收结论产生、工单派出或账单生成时接收对应角色通知（REQ-016 / SCN-043）</li><li>区分通知发送状态与业务结论本身（SCN-043）</li></ul></div>
+<div id="ACTION-110"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-N01 通知／已发送</li><li>STATE-N02 通知／发送失败（业务状态保持）</li><li>STATE-U01 界面／列表·默认</li><li>STATE-U02 界面／列表·空数据</li><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U10 界面／状态同步延迟</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-N01" title="通知 / 已发送">STATE-N01</a>
+<a class="chip link" data-goto="STATE-N02" title="通知 / 发送失败（业务状态保持）">STATE-N02</a>
+<a class="chip link" data-goto="STATE-U01" title="界面 / 列表·默认">STATE-U01</a>
+<a class="chip link" data-goto="STATE-U02" title="界面 / 列表·空数据">STATE-U02</a>
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U10" title="界面 / 状态同步延迟">STATE-U10</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>通知发送失败时已生效的验收 / 启用 / 工单 / 账单业务状态必须保持，不得回滚（SCN-044）</li><li>通知重试策略未确认标为待确认，不自行定义重试次数（SCN-044）</li><li>通知状态显示「失败」不得据此把已生效启用或账单改为失败（SCN-044）</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>按角色接收本身份范围内通知；越权通知不得展示详情</li><li>租户通知范围为【候选／待确认，非已确认】REQ-041（9.12）</li></ul></div>
+<div class="anchorrow"><code>PRD-110</code> · <code>PAGE-110</code> · <code>ACTION-110</code> · REQ: REQ-016, REQ-020, REQ-036 · SCN: SCN-043, SCN-044, SCN-052, SCN-090, SCN-091, SCN-092, SCN-093</div>
+</div></article>
+<article class="mod glass" id="PRD-111" data-end="mp" data-prio="中" data-stages="运营" data-search="f-111 租户侧：我的柜位 / 账单查询 / 报修（候选） prd-111 page-111 action-111 prd-111 req-013 req-015 req-041 scn-036 scn-037 scn-038 scn-041 scn-042 scn-104 state-u09 state-u08 state-u07 state-c03 【候选／待确认，非已确认】我的柜位、账单查询、报修入口占位 租户数据隔离说明占位 范围确认前不开放入口的提示 【候选／待确认，非已确认】若采用「小程序向换电柜企业开放」此方案，则租户登录后必须只展示该租户本人所租柜位、账单与报修入口（req-041 / scn-104 候选预期） 若采用「不开放」此方案，则必须不向租户提供小程序入口（候选预期） 范围待确认 9.12；确认后再纳入首版，不预先把租户列为已纳入 与 f-101 身份口径一致：租户身份不得预先列为已确认 方案未确认时本模块不得作为验收通过依据（scn-104） 若开放，必须新增租户角色与数据隔离规则，不得展示其他租户数据 【候选／待确认，非已确认】租户角色与数据隔离规则待 9.12 确认后定义；当前不开放 字段完整值权限按 req-039 单独判断">
+<div class="top">
+<div class="fid">F-111 · 小程序</div>
+<h4>租户侧：我的柜位 / 账单查询 / 报修（候选）</h4>
+<div class="chips">
+<span class="chip p-中">中</span>
+<span class="chip stage">运营</span>
+<span class="chip cand">含候选规则</span>
+</div></div>
+<div class="body">
+<div id="PAGE-111"><div class="sec"><div class="st">页面元素</div><ul><li>【候选／待确认，非已确认】我的柜位、账单查询、报修入口占位</li><li>租户数据隔离说明占位</li><li>范围确认前不开放入口的提示</li></ul></div></div>
+<div class="sec"><div class="st">交互说明 → ACTION-111</div><ul><li>【候选／待确认，非已确认】若采用「小程序向换电柜企业开放」此方案，则租户登录后必须只展示该租户本人所租柜位、账单与报修入口（REQ-041 / SCN-104 候选预期）</li><li>若采用「不开放」此方案，则必须不向租户提供小程序入口（候选预期）</li></ul></div>
+<div id="ACTION-111"><div class="sec"><div class="st">状态（稳定 ID）</div><ul><li>STATE-U09 界面／参数·待确认占位</li><li>STATE-U08 界面／越权·拒绝</li><li>STATE-U07 界面／只读（PC 回写视图）</li><li>STATE-C03 柜位状态／已租</li></ul></div></div>
+<div class="chips" style="margin:0 0 10px">
+<a class="chip link" data-goto="STATE-U09" title="界面 / 参数·待确认占位">STATE-U09</a>
+<a class="chip link" data-goto="STATE-U08" title="界面 / 越权·拒绝">STATE-U08</a>
+<a class="chip link" data-goto="STATE-U07" title="界面 / 只读（PC 回写视图）">STATE-U07</a>
+<a class="chip link" data-goto="STATE-C03" title="柜位状态 / 已租">STATE-C03</a>
+</div>
+<div class="sec rule"><div class="st">异常与边界</div><ul><li>范围待确认 9.12；确认后再纳入首版，不预先把租户列为已纳入</li><li>与 F-101 身份口径一致：租户身份不得预先列为已确认</li><li>方案未确认时本模块不得作为验收通过依据（SCN-104）</li><li>若开放，必须新增租户角色与数据隔离规则，不得展示其他租户数据</li></ul></div>
+<div class="sec"><div class="st">权限</div><ul><li>【候选／待确认，非已确认】租户角色与数据隔离规则待 9.12 确认后定义；当前不开放</li><li>字段完整值权限按 REQ-039 单独判断</li></ul></div>
+<div class="notice" style="margin:8px 0 0;padding:8px 11px">本模块整体为【候选／待确认，非已确认】；对应候选规则 REQ-041，不得写成已确认功能。</div>
+<div class="anchorrow"><code>PRD-111</code> · <code>PAGE-111</code> · <code>ACTION-111</code> · REQ: REQ-013, REQ-015, REQ-041 · SCN: SCN-036, SCN-037, SCN-038, SCN-041, SCN-042, SCN-104</div>
+</div></article>
+</div>
+<p class="small" id="emptyHint" style="display:none">当前筛选条件下无匹配模块。可清空筛选或切换视图。</p>
+</section>
+<section class="panel glass" data-panel="rules" id="PRD-G04">
+<h2>第 4 章 共享业务规则（全文唯一权威口径）</h2>
+<div class="notice"><b>唯一口径：</b>第 6 / 7 章只引用本章编号（§4.x）与 REQ / SCN，不重复定义参数、公式或硬约束。凡两处不一致，以本章为准并回报入口登记修订。</div>
+<h3>§4.1 参数表（v0.3 权威口径；除用户明确给出的取值外一律参数化）</h3>
+<div class="scroll"><table class="tbl"><thead><tr><th>参数</th><th>含义 / 计价单位</th><th>取值或推导</th><th>身份与口径说明</th></tr></thead><tbody>
+<tr><td><code>N</code></td><td>站点落柜数（柜位）</td><td><b>默认 2</b>（Q-01 覆盖 SRC-001「默认 4」），按点位条件可多可少、逐站点可配</td><td>【本轮确认 9.17】；调整后 <code>N × R_in</code> 重算与追溯仍待确认（REQ-045 转正）</td></tr>
+<tr><td><code>R_in</code> / <code>R_out</code></td><td>合作方→我方 / 我方→租户 场租单价（元/柜位/周期）</td><td>参数占位；<code>R_out = R_in + ΔR</code>【推导】</td><td>【本轮确认 9.3】<b>统一含税</b>；合作方收取周期月 / 季 / 年可动态配置；具体数值参数占位</td></tr>
+<tr><td><code>ΔR</code> / <code>ΔE_out</code></td><td>我方转租场租 / 转售电加价（元/柜位/周期、元/度）</td><td>参数占位，<b>按租户级可配多套规则、有默认值</b></td><td>【本轮确认 9.2】<b>取消区县 / 合作方级跨维度关联配置</b>（M-02）；固定金额 / 比例形式作可配置项，本轮不写死</td></tr>
+<tr><td><code>E_base</code></td><td>合作方自身电费单价（元/度）</td><td>参数占位</td><td>【待确认】具体数值；含税口径随 R 统一按含税理解</td></tr>
+<tr><td><code>ΔE_in</code></td><td>合作方加价「加 0.05」</td><td><b>0.05 元/度（含税）</b>，默认 0.05，<b>可配置变量</b></td><td>【本轮确认 9.1 / Q-07①】每度电在原电价基础上加的<b>金额</b>（非 5% 比例）；DEC-005 单位 / 含税待确认<b>结案</b></td></tr>
+<tr><td><code>E_in</code> / <code>E_out</code></td><td>我方进电价 / 租户电价（元/度）</td><td><code>E_in = E_base + ΔE_in</code>；<code>E_out = E_in + ΔE_out</code>【推导】</td><td>两段独立计费、不与应付段联动；<code>E_base</code> 未取到时不得输出确定金额</td></tr>
+<tr><td><code>Q</code> / <code>Q_租户</code></td><td>本期实际用电量（度）</td><td><code>Q = 止读数 − 起读数</code></td><td>【本轮确认 9.6 / 9.7】<b>两段均按实际用量</b>；分租户独立电表、每租户选一种表类型（物联网自动 / 手工人工）；抄表主体＝合作方·<b>小程序拍照·按月</b>；并存<b>以手工为准</b>；<b>空柜位不产生基本电费</b>、总表差额我方承担、线损公摊不计入租户</td></tr>
+<tr><td><code>M_out</code> / <code>M_in</code></td><td>我方→租户应收 / 合作方→我方应付维保费（元/柜位/周期）</td><td>参数占位，<b>两段独立</b></td><td>【本轮确认 9.8 / Q-02】金额与结算周期系统配置；计费基数（启用 / 已租柜位）仍待确认</td></tr>
+<tr><td><code>α</code></td><td>我方维保留存比例</td><td><b>取消</b></td><td>【已废止 9.8 / Q-02】两段独立计费取代「扣比例后支付」单链，公式不再含 <code>×(1 − α)</code></td></tr>
+<tr><td><code>各结算周期</code></td><td>合作方场租 / 电费、租户租金 / 电费 / 维保周期</td><td>参数占位</td><td>【本轮确认 9.3 / 9.4 / 9.5】合作方周期月 / 季 / 年可配；租户付租<b>月 / 季 / 半年 / 年四选一、默认按季</b>；电费月结；<b>两段各自独立出账、不合并</b>；资金时间差<b>我方承担</b>＋垫资 / 预提核算口径（M-01）</td></tr>
+<tr><td><code>押金 / 保证金 / 滞纳金</code></td><td>普通租赁字段</td><td><b>本轮建字段</b></td><td>【本轮确认 9.5 / Q-07④】取值参数占位</td></tr>
+<tr><td><code>发票 / 税率</code></td><td>系统参数配置</td><td>参数占位</td><td>【本轮确认 9.19 / Q-10①】合同上传 / 保存＋发票 / 税率参数纳入本轮（NF-02），具体税率不写死</td></tr>
+</tbody></table></div>
+<div class="notice"><b>数值写入原则：</b>只写用户明确给出的 <code>ΔE_in = 0.05 元/度（含税，默认 0.05，可配置）</code>、<code>N</code> 默认 2、租户付租默认按季、抄表按月、复验不限制、单级授权 / 驳回回退；其余金额 / 单价 / 税率 / SLA / 目标值一律参数占位，不生成、不脑补。</div>
+<h3>§4.2 结算公式（v0.3 唯一口径）</h3>
+<div class="flownote"><code>应付合作方 = N × R_in ＋ Q × E_in ＋ M_in × 计费基数</code>（场租按落柜数不论出租；电费按实际用量；维保为独立应付段）<br><code>应收租户　 = 已租柜位数 × R_out ＋ Q_租户 × E_out ＋ M_out × 计费基数</code>（租金四选一默认按季；电费月结；维保为独立应收段）<br><code>空置成本　 = (启用柜位数 − 已租柜位数) × R_in</code>（按应付周期单列，不得抹平）<br><code>我方毛收益 = 场租差价 ＋ 电费加价差 ＋ (M_out − M_in)（按已租柜位）</code>——【入口推断，DEC-001】<br><span class="small"><b>v0.3 变化：</b>维保费由「<code>M × 基数 × (1 − α)</code> 扣比例后支付」改为<b>两段独立应收应付</b>，<code>α</code> 取消（Q-02 覆盖 SRC-001 §4）；两段电费均按实际用量（9.7 解限 DEC-004）。应付与应收<b>按各自周期独立生成</b>，禁止合并成一张账，也禁止把场租账与电费账合并；资金时间差由我方承担。</span></div>
+<h3>§4.3 三条硬约束（v0.3 补充与解限，不削弱）</h3>
+<div class="grid2">
+<div class="gcard"><h4>① 空置刚性成本 REQ-023 / 024</h4><ul><li>按 <code>N × R_in</code> 无条件收租，与出租情况无关</li><li>禁止只用已租柜位数算应付场租；全空置仍须生成且金额不为 0</li><li>空置成本单列；核算 F-013（高），F-020 仅可视化</li><li>建成（验收通过）未启用期间<b>仍应付合作方场租</b>【本轮确认 9.16 / Q-09④】</li></ul></div>
+<div class="gcard"><h4>② 两段账期错配 REQ-030 / 031（v0.3 补充）</h4><ul><li>合作方与租户是<b>两条独立业务线、不对齐</b>【本轮确认 9.4】</li><li>按各自周期独立生成，支持周期对冲与差异清单，逐项列示不抹平</li><li><b>不合并成一张账</b>，场租账与电费账也不合并（DEC-014）</li><li>需<b>垫资 / 预提核算与展示口径</b>，资金时间差成本<b>我方承担</b>、不转嫁、不做账期对齐（M-01）</li></ul></div>
+<div class="gcard"><h4>③ 电费按实际用量 REQ-033 / 034（v0.3 解限）</h4><ul><li><b>两段都按实际用量</b>：<code>Q = 止读数 − 起读数</code>，不按柜位摊</li><li>分租户独立电表，每租户选一种表类型；抄表＝合作方·小程序拍照·按月；并存<b>以手工为准</b></li><li><b>空柜位不产生基本电费</b>；总表差额、线损公摊<b>由我方承担</b>，不计入租户</li><li>缺读数标注「待补抄表」，不得生成确定电费金额</li></ul></div>
+</div>
+<div class="notice"><b>DEC-004 适用范围边界（v0.3 已解除）：</b>v0.2 时「按实际使用数量收取」只直接支持<b>合作方→我方</b>段、我方→租户段为【待确认 9.7】；用户 9.7 已确认<b>两段都按实际用量</b>，该限制解除，REQ-028 / REQ-046 去掉「用量口径待确认 9.7」措辞。硬约束③「按实际用量、不按柜位摊」本身不变。</div>
+<h3>§4.4 身份记号与采用决定（v0.3 全文统一）</h3>
+<div class="scroll"><table class="tbl"><thead><tr><th>记号</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>【用户已确认】</code></td><td>SRC-001 原文明确写出的转述事实（不代表合同或系统证实）；<b>默认柜位数 4 已被 Q-01 覆盖为 2</b>，读 v0.3 当前值</td></tr>
+<tr><td><code>【本轮确认】</code></td><td><b>用户 2026-11-26 裁定（SRC-002 / SRC-003）</b>，权威性高于入口推断 / 设计决定 / 待确认 / 候选；§9 全部 24 条、14 条候选规则转正、参数默认值、3 项新增功能</td></tr>
+<tr><td><code>【入口推断】</code></td><td>由材料推导但未写明，需验证；含收益结构、内部岗位细分（<b>P-02 我方负责验收已由 9.15 结案</b>）</td></tr>
+<tr><td><code>【待确认】</code></td><td>原文未给数值 / 取值，以参数占位；v0.1/v0.2 §9 历史措辞，v0.3 已全部升级</td></tr>
+<tr><td><code>【候选／待确认，非已确认】</code></td><td><b>v0.2 历史措辞</b>：REQ-041～054 曾以「若采用此方案，则必须…」表述；<b>v0.3 已全部转正</b>，以 §4.5 转正清单为准</td></tr>
+<tr><td><code>【入口决定 / 工作流约定 / 设计决定 / 设计补充】</code></td><td>团队交付口径，不是用户决定</td></tr>
+<tr><td><code>【推导】</code></td><td>由已确认事实与参数公式推出的口径（<code>R_out</code> / <code>E_in</code> / <code>E_out</code>）</td></tr>
+</tbody></table></div>
+<div class="flownote"><b>关键采用决定（一处口径）：</b><br>DEC-014 账单按各自周期独立生成、支持对冲与差异列出、不合并成一张账；<b>v0.3：</b>合作方周期月 / 季 / 年可配，「垫资」由【入口推断】升级为【本轮确认·我方承担】。<br>DEC-015 + C-01 双端覆盖，标题「小程序」不作范围限定。<br><b>DEC-004（v0.3 解限）</b>电费按实际用量两段均已确认（9.7）。<br>DEC-007 规划结论两级「建设 / 不建设」；替补 / 无效<b>可平台再激活、重走规划建设</b>【本轮确认 9.13】。<br><b>P-02 结案</b>：「我方负责验收」＝我方平台人工依据照片验收（9.15 / Q-09③）。<br><b>P-03 更新</b>：人工标注首版纳入（高）不降级，Q-04 另将系统导入提升为首版，<b>双来源首版并存</b>。<br><b>v0.3 新增 DEC-016～024 / C-02～C-05</b>：两段独立计费、默认 2 柜位、单级授权、租户开放、合同发票纳入等以本轮裁定为准。</div>
+<h3>§4.5 候选规则转正清单（REQ-041～054 共 14 条；v0.3 全部已确认）</h3>
+<div class="notice"><b>【v0.3 转正声明】</b> 用户 2026-11-26 已对第 9 章 24 条全部确认裁定，下列原本以「候选／待确认，非已确认」「若采用此方案，则必须…」表述的 <b>14 条规则 REQ-041～054 全部转正为【本轮确认】已确认规则</b>，不再是候选、不得再作为「非已确认 / 不得写入基线」处理。下表为转正后的确定结论；§6 / §7 各模块【异常与边界】中残留的候选措辞一律以本表为准，逐字刷新留待下一轮。</div>
+<div class="scroll"><table class="tbl"><thead><tr><th>规则（已转正）</th><th>主题</th><th>转正后的确定结论（【本轮确认】）</th></tr></thead><tbody>
+<tr><td><code>REQ-041</code></td><td>小程序向租户开放 9.12</td><td><b>小程序向换电柜企业（租户）开放</b>；新增租户角色＋数据隔离：仅本人所租柜位 / 账单 / 报修，暂不开放其他；「启用开发」＝「开放」</td></tr>
+<tr><td><code>REQ-042</code></td><td>替补 / 无效再激活 9.13</td><td><b>可平台再次激活、重新利用，激活后重走规划、建设</b>，不得直接改判为建设</td></tr>
+<tr><td><code>REQ-043</code></td><td>区县唯一合作方 9.14</td><td><b>一个区县唯一合作方</b>（区域＝区县），拒绝同区县第二个合作方建档</td></tr>
+<tr><td><code>REQ-044</code></td><td>启用前置 9.16</td><td>启用<b>不强制已签合同 / 已出账</b>；建成未启用期间<b>仍应付合作方场租</b>；未启用站点小程序可展示（NF-01）</td></tr>
+<tr><td><code>REQ-045</code></td><td>默认柜位 9.17</td><td><b>默认 2 柜位</b>（Q-01 覆盖「默认 4」），可多可少；调整后 <code>N × R_in</code> 重算追溯仍待确认</td></tr>
+<tr><td><code>REQ-046</code></td><td>电费计量 9.6 / 9.7</td><td><b>分租户独立电表＋双读数来源（物联网 / 手工，以手工为准）＋空柜位不产生基本电费＋线损公摊不计入租户</b></td></tr>
+<tr><td><code>REQ-047</code></td><td>验收 9.15</td><td><b>我方平台人工依据照片验收＋不合格整改重提＋复验次数不限制</b>（P-02 结案）</td></tr>
+<tr><td><code>REQ-048</code></td><td>巡检 / SLA / 派单 9.9 / 9.10</td><td>巡检项 / 频次 / 标准 / SLA <b>平台可配、本轮不定义取值</b>；<b>平台派单＋现场原始 / 修复后照片</b>；<b>租户可直报修</b>；备件＋柜体故障租户、供电故障我方</td></tr>
+<tr><td><code>REQ-049</code></td><td>审批层级 9.20</td><td><b>单级授权</b>（非多级）、驳回返回上一状态</td></tr>
+<tr><td><code>REQ-050</code></td><td>三类照片齐备 9.24</td><td><b>系统判类别齐备、缺类阻断提交</b>；内容由<b>我方平台运营人工判断</b>、系统不判内容；不通过→原因＋图→返回建设态→重提新照片</td></tr>
+<tr><td><code>REQ-051</code></td><td>竞品 / 商业数据来源 9.11</td><td><b>系统导入＋人工标注双来源、首版即并存</b>（Q-04 覆盖 P-03），各自记录来源 / 标注人 / 时间</td></tr>
+<tr><td><code>REQ-052</code></td><td>初选上报主体 9.21</td><td><b>含我方现场人员</b>，有权限者均可上报；两类身份分别登记记录与可见范围</td></tr>
+<tr><td><code>REQ-053</code></td><td>端侧计费归属 9.22</td><td><b>按 Q-03 重写</b>：PC 端编辑监管＋小程序只读保留，小程序增计费 / 结算 / 派单<b>只读视图 / 协同回单</b>（NF-03），<b>不移植编辑权</b></td></tr>
+<tr><td><code>REQ-054</code></td><td>合作方只读对账 9.23</td><td><b>合作方平台只读对账</b>，仅授权范围数据、禁止改写</td></tr>
+</tbody></table></div>
+<div class="notice"><b>9.5 / 9.24 编号纪律（ISSUE-T05A-01 结案）：</b>9.5 只指账期取值；三类照片齐备规则由 9.24 承载；二者不得互相复用编号。spec 附录原「9.5 挂照片齐备」的已知残留已在 v0.3 同步修正。</div>
+</section>
+<section class="panel glass" data-panel="flow" id="PRD-G05">
+<h2>第 5 章 端到端流程 · 状态机 · 状态值映射</h2>
+<p class="small">Mermaid 源码见 Markdown 主稿 §5.1～§5.4（业务流程图 / 建设状态机 / 页面流程图 / 账单与通知时序，共 4 张，均可复制）。本页以纯 HTML / CSS 呈现关键分支，不依赖任何外部图形库。</p>
+<h3>端到端主线（5 个建设阶段）</h3>
+<div class="flow">
+<div class="fnode"><b>初选 · 阶段 1</b>点位初选上报：坐标 + 现场 / 周边 / 供电三类照片<br><small>小程序 · STATE-B01</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="fnode"><b>规划 · 阶段 2</b>PC 整体展示 + 竞品 / 商业环境人工标注 → 两级结论<br><small>平台 · STATE-B02</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="fnode"><b>建设 · 阶段 3</b>方案编制上传 → 施工 → 完工照片<br><small>两端协同 · STATE-B03</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="fnode"><b>验收 · 阶段 4</b>合格 / 不合格返工复验<br><small>平台判定 · STATE-B04</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="fnode"><b>启用 · 阶段 5</b>柜位进入可租赁<br><small>平台 · STATE-B05</small></div>
+</div>
+<div class="branch"><b>关键分支（图文不遗漏）：</b>① 资料缺项 → 标注缺失、补齐前不推进（STATE-A02）；② 规划两级结论 <code>建设</code> / <code>不建设</code>，不建设归档「替补」或「无效」，不进入建设与租赁（STATE-P01～P04）；③ 验收不合格 → 回到建设返工、整改复拍、复验（STATE-D02）；④ 启用请求超时 / 结果未知 → 「结果待核实」，按查询到的当前业务状态判断下一步（STATE-R01）；⑤ 通知发送失败 → 已生效业务状态保持，不回滚（STATE-N02）；⑥ 应付与应收、场租与电费、维保分别出账，不合并成一张账（STATE-K04 / K06）；⑦ 空柜位仍计应付场租，空置成本单列。正常响应不能只流向异常分支：恢复后回到对应节点继续主线。</div>
+<h3>启用后的运营闭环</h3>
+<div class="flow">
+<div class="fnode"><b>柜位租赁合同</b>账期季 / 半年二选一</div>
+<div class="fnode"><b>抄表读数</b>Q = 止读数 − 起读数</div>
+<div class="fnode"><b>应付 / 应收结算</b>各自周期独立生成</div>
+<div class="fnode"><b>账单与对账</b>周期对冲 · 差异清单</div>
+<div class="fnode"><b>报表可视化</b>空置成本核算由 F-013 承担</div>
+<div class="fnode"><b>巡检 + 工单 + 维保费</b>计划 / 打卡 / 派单 / 三段列示</div>
+</div>
+<h3>状态值 ↔ 建设阶段 / 规划结论 映射表（引用规格附录，P-05）</h3>
+<div class="notice"><b>区分两个层次：</b>5 个建设阶段为初选 / 规划 / 建设 / 验收 / 启用；规划结论为两级 <code>建设</code> / <code>不建设</code>。「替补」「无效」是「不建设」结论下的<b>归档值</b>，不是建设阶段状态，也不与「建设」并列；展示状态值不得混用阶段名与结论名。小程序展示的状态值必须由 PC 回写、只读。</div>
+<div class="scroll"><table class="tbl"><thead><tr><th>小程序 / 台账展示状态值</th><th>对应建设阶段（五阶段）</th><th>规划结论（两级）</th><th>是否进入租赁</th></tr></thead><tbody>
+<tr><td>待规划</td><td>初选（已上报，未出规划结论）</td><td>尚未产生</td><td>否</td></tr>
+<tr><td>规划建设</td><td>规划 → 建设</td><td>建设</td><td>否（须验收合格并启用后）</td></tr>
+<tr><td>替补</td><td>规划（终止于规划阶段，不进入建设）</td><td>不建设，归档「替补」</td><td>否</td></tr>
+<tr><td>无效</td><td>规划（终止于规划阶段，不进入建设）</td><td>不建设，归档「无效」</td><td>否</td></tr>
+<tr><td>建设中 / 待验收</td><td>建设 / 验收</td><td>建设（已出结论）</td><td>否</td></tr>
+<tr><td>已启用（可租赁 / 已租）</td><td>启用</td><td>建设（已出结论）</td><td>是，柜位自启用起才可租赁</td></tr>
+</tbody></table></div>
+<h3>状态字典（STATE-* 全量，唯一定义；点击模块卡内 STATE 可跳转至此）</h3>
+<div class="sdict">
+<div class="sitem" id="STATE-B01"><div class="sid">STATE-B01 · 建设阶段</div><div class="sv">初选</div><div class="sd">点位已上报、结论未产生；对应小程序「待规划」展示值</div><div class="sk">引用模块：F-002、F-003、F-010、F-102、F-103</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-102" title="反向定位到 F-102">↩ F-102</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-B02"><div class="sid">STATE-B02 · 建设阶段</div><div class="sv">规划</div><div class="sd">PC 端整体展示与评估中，尚未产生两级规划结论</div><div class="sk">引用模块：F-003、F-005、F-010、F-103、F-104</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-103" title="反向定位到 F-103">↩ F-103</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-B03"><div class="sid">STATE-B03 · 建设阶段</div><div class="sv">建设</div><div class="sd">建设方案已下达、施工中，等待完工照片</div><div class="sk">引用模块：F-006、F-007、F-010、F-104、F-105</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-006" title="反向定位到 F-006">↩ F-006</a>
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-104" title="反向定位到 F-104">↩ F-104</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-B04"><div class="sid">STATE-B04 · 建设阶段</div><div class="sv">验收</div><div class="sd">完工照片已上传，等待合格 / 不合格结论</div><div class="sk">引用模块：F-007、F-008、F-010、F-105、F-106</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-105" title="反向定位到 F-105">↩ F-105</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-B05"><div class="sid">STATE-B05 · 建设阶段</div><div class="sv">启用</div><div class="sd">已启用，柜位转为可租赁资源</div><div class="sk">引用模块：F-009、F-010</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-009" title="反向定位到 F-009">↩ F-009</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+</div>
+</div>
+<div class="sitem" id="STATE-P01"><div class="sid">STATE-P01 · 规划结论（两级）</div><div class="sv">建设</div><div class="sd">规划一级结论；可进入建设阶段</div><div class="sk">引用模块：F-003、F-005、F-103、F-104</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-103" title="反向定位到 F-103">↩ F-103</a>
+<a class="chip link" data-goto="PRD-104" title="反向定位到 F-104">↩ F-104</a>
+</div>
+</div>
+<div class="sitem" id="STATE-P02"><div class="sid">STATE-P02 · 规划结论（两级）</div><div class="sv">不建设</div><div class="sd">规划一级结论；不得进入建设与租赁</div><div class="sk">引用模块：F-003、F-005</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+</div>
+</div>
+<div class="sitem" id="STATE-P03"><div class="sid">STATE-P03 · 归档值（非阶段）</div><div class="sv">替补</div><div class="sd">「不建设」结论下的归档值，不与「建设」并列</div><div class="sk">引用模块：F-003、F-005、F-103</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-103" title="反向定位到 F-103">↩ F-103</a>
+</div>
+</div>
+<div class="sitem" id="STATE-P04"><div class="sid">STATE-P04 · 归档值（非阶段）</div><div class="sv">无效</div><div class="sd">「不建设」结论下的归档值，不与「建设」并列</div><div class="sk">引用模块：F-003、F-005、F-103</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-103" title="反向定位到 F-103">↩ F-103</a>
+</div>
+</div>
+<div class="sitem" id="STATE-C01"><div class="sid">STATE-C01 · 柜位状态</div><div class="sv">未启用</div><div class="sd">禁止签合同、禁止生成应收租金</div><div class="sk">引用模块：F-009、F-010、F-107</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-009" title="反向定位到 F-009">↩ F-009</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-107" title="反向定位到 F-107">↩ F-107</a>
+</div>
+</div>
+<div class="sitem" id="STATE-C02"><div class="sid">STATE-C02 · 柜位状态</div><div class="sv">可租赁</div><div class="sd">站点启用后柜位状态；可被租赁合同引用</div><div class="sk">引用模块：F-009、F-010、F-011、F-107</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-009" title="反向定位到 F-009">↩ F-009</a>
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-011" title="反向定位到 F-011">↩ F-011</a>
+<a class="chip link" data-goto="PRD-107" title="反向定位到 F-107">↩ F-107</a>
+</div>
+</div>
+<div class="sitem" id="STATE-C03"><div class="sid">STATE-C03 · 柜位状态</div><div class="sv">已租</div><div class="sd">被一份同期有效合同占用，不得再被第二份占用</div><div class="sk">引用模块：F-010、F-011、F-107、F-111</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-010" title="反向定位到 F-010">↩ F-010</a>
+<a class="chip link" data-goto="PRD-011" title="反向定位到 F-011">↩ F-011</a>
+<a class="chip link" data-goto="PRD-107" title="反向定位到 F-107">↩ F-107</a>
+<a class="chip link" data-goto="PRD-111" title="反向定位到 F-111">↩ F-111</a>
+</div>
+</div>
+<div class="sitem" id="STATE-D01"><div class="sid">STATE-D01 · 验收结论</div><div class="sv">合格</div><div class="sd">可进入启用；验收记录须关联完工照片与建设方案</div><div class="sk">引用模块：F-008、F-106</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-106" title="反向定位到 F-106">↩ F-106</a>
+</div>
+</div>
+<div class="sitem" id="STATE-D02"><div class="sid">STATE-D02 · 验收结论</div><div class="sv">不合格（返工 / 复验）</div><div class="sd">保持或回到建设阶段，历次验收记录全部保留</div><div class="sk">引用模块：F-008、F-106</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-106" title="反向定位到 F-106">↩ F-106</a>
+</div>
+</div>
+<div class="sitem" id="STATE-A01"><div class="sid">STATE-A01 · 建设资料</div><div class="sv">齐备</div><div class="sd">坐标与现场 / 周边 / 供电三类照片齐备</div><div class="sk">引用模块：F-002、F-007、F-008、F-102、F-105</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-102" title="反向定位到 F-102">↩ F-102</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-A02"><div class="sid">STATE-A02 · 建设资料</div><div class="sv">缺项（标注缺失）</div><div class="sd">显式标注缺失项，不得标为齐备；不得据此推断建设结论或柜位数</div><div class="sk">引用模块：F-002、F-007、F-008、F-102、F-105</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-102" title="反向定位到 F-102">↩ F-102</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-K01"><div class="sid">STATE-K01 · 账单</div><div class="sv">未生成</div><div class="sd">周期尚未触发出账</div><div class="sk">引用模块：F-013、F-014</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-014" title="反向定位到 F-014">↩ F-014</a>
+</div>
+</div>
+<div class="sitem" id="STATE-K02"><div class="sid">STATE-K02 · 账单</div><div class="sv">待确认（参数占位）</div><div class="sd">参数口径未确认，只输出公式与占位，不输出确定金额</div><div class="sk">引用模块：F-011、F-012、F-013、F-014、F-019</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-011" title="反向定位到 F-011">↩ F-011</a>
+<a class="chip link" data-goto="PRD-012" title="反向定位到 F-012">↩ F-012</a>
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-014" title="反向定位到 F-014">↩ F-014</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-K03"><div class="sid">STATE-K03 · 账单</div><div class="sv">待补抄表</div><div class="sd">缺有效抄表读数，不得生成确定电费应付 / 应收金额</div><div class="sk">引用模块：F-013、F-014、F-016</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-014" title="反向定位到 F-014">↩ F-014</a>
+<a class="chip link" data-goto="PRD-016" title="反向定位到 F-016">↩ F-016</a>
+</div>
+</div>
+<div class="sitem" id="STATE-K04"><div class="sid">STATE-K04 · 账单</div><div class="sv">已生成（各自周期独立）</div><div class="sd">应付与应收、场租与电费分别出账，不合并成一张账</div><div class="sk">引用模块：F-013、F-014、F-015、F-019</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-014" title="反向定位到 F-014">↩ F-014</a>
+<a class="chip link" data-goto="PRD-015" title="反向定位到 F-015">↩ F-015</a>
+<a class="chip link" data-goto="PRD-019" title="反向定位到 F-019">↩ F-019</a>
+</div>
+</div>
+<div class="sitem" id="STATE-K05"><div class="sid">STATE-K05 · 账单</div><div class="sv">已更正（新增版本）</div><div class="sd">原账单保留为历史，更正留操作日志</div><div class="sk">引用模块：F-013、F-014、F-015、F-016、F-023</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-014" title="反向定位到 F-014">↩ F-014</a>
+<a class="chip link" data-goto="PRD-015" title="反向定位到 F-015">↩ F-015</a>
+<a class="chip link" data-goto="PRD-016" title="反向定位到 F-016">↩ F-016</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-K06"><div class="sid">STATE-K06 · 对账</div><div class="sv">差异清单已列出</div><div class="sd">空置成本、电费差额、跨期归属逐项列示，不得抹平</div><div class="sk">引用模块：F-013、F-015、F-019</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-013" title="反向定位到 F-013">↩ F-013</a>
+<a class="chip link" data-goto="PRD-015" title="反向定位到 F-015">↩ F-015</a>
+<a class="chip link" data-goto="PRD-019" title="反向定位到 F-019">↩ F-019</a>
+</div>
+</div>
+<div class="sitem" id="STATE-W01"><div class="sid">STATE-W01 · 工单</div><div class="sv">待派单</div><div class="sd">派单制起点；发起方权限需校验（待确认 9.10）</div><div class="sk">引用模块：F-018、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-109" title="反向定位到 F-109">↩ F-109</a>
+</div>
+</div>
+<div class="sitem" id="STATE-W02"><div class="sid">STATE-W02 · 工单</div><div class="sv">处理中</div><div class="sd">第三方接单处理；重复提交至多生效一次</div><div class="sk">引用模块：F-018、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-109" title="反向定位到 F-109">↩ F-109</a>
+</div>
+</div>
+<div class="sitem" id="STATE-W03"><div class="sid">STATE-W03 · 工单</div><div class="sv">待回单（缺凭证）</div><div class="sd">拒绝闭环，保持处理中</div><div class="sk">引用模块：F-018、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-109" title="反向定位到 F-109">↩ F-109</a>
+</div>
+</div>
+<div class="sitem" id="STATE-W04"><div class="sid">STATE-W04 · 工单</div><div class="sv">已闭环</div><div class="sd">回单含处理结果、执行人与时间</div><div class="sk">引用模块：F-018、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-109" title="反向定位到 F-109">↩ F-109</a>
+</div>
+</div>
+<div class="sitem" id="STATE-I01"><div class="sid">STATE-I01 · 巡检</div><div class="sv">计划已生成（当月）</div><div class="sd">启用站点按月生成计划，作为 F-108 打卡依据</div><div class="sk">引用模块：F-017、F-108</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-017" title="反向定位到 F-017">↩ F-017</a>
+<a class="chip link" data-goto="PRD-108" title="反向定位到 F-108">↩ F-108</a>
+</div>
+</div>
+<div class="sitem" id="STATE-I02"><div class="sid">STATE-I02 · 巡检</div><div class="sv">已打卡</div><div class="sd">记录检查项、拍照、异常上报、执行人与时间</div><div class="sk">引用模块：F-017、F-108</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-017" title="反向定位到 F-017">↩ F-017</a>
+<a class="chip link" data-goto="PRD-108" title="反向定位到 F-108">↩ F-108</a>
+</div>
+</div>
+<div class="sitem" id="STATE-I03"><div class="sid">STATE-I03 · 巡检</div><div class="sv">记录缺项（不计入完成）</div><div class="sd">缺站点 / 执行人 / 时间或错挂站点，不计入完成数</div><div class="sk">引用模块：F-017、F-108</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-017" title="反向定位到 F-017">↩ F-017</a>
+<a class="chip link" data-goto="PRD-108" title="反向定位到 F-108">↩ F-108</a>
+</div>
+</div>
+<div class="sitem" id="STATE-N01"><div class="sid">STATE-N01 · 通知</div><div class="sv">已发送</div><div class="sd">通知状态单独记录，不代替业务状态</div><div class="sk">引用模块：F-015、F-018、F-022、F-109、F-110</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-015" title="反向定位到 F-015">↩ F-015</a>
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-022" title="反向定位到 F-022">↩ F-022</a>
+<a class="chip link" data-goto="PRD-109" title="反向定位到 F-109">↩ F-109</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-N02"><div class="sid">STATE-N02 · 通知</div><div class="sv">发送失败（业务状态保持）</div><div class="sd">已生效的验收 / 启用 / 账单不得回滚</div><div class="sk">引用模块：F-009、F-015、F-018、F-022、F-109、F-110</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-009" title="反向定位到 F-009">↩ F-009</a>
+<a class="chip link" data-goto="PRD-015" title="反向定位到 F-015">↩ F-015</a>
+<a class="chip link" data-goto="PRD-018" title="反向定位到 F-018">↩ F-018</a>
+<a class="chip link" data-goto="PRD-022" title="反向定位到 F-022">↩ F-022</a>
+<span class="chip">+2</span>
+</div>
+</div>
+<div class="sitem" id="STATE-R01"><div class="sid">STATE-R01 · 结果</div><div class="sv">结果待核实</div><div class="sd">启用等请求超时或结果未知；不得把已生效业务改为失败</div><div class="sk">引用模块：F-009</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-009" title="反向定位到 F-009">↩ F-009</a>
+</div>
+</div>
+<div class="sitem" id="STATE-U01"><div class="sid">STATE-U01 · 界面</div><div class="sv">列表·默认</div><div class="sd">展示台账 / 列表与筛选条件</div><div class="sk">引用模块：F-001、F-002、F-003、F-004、F-010、F-012、F-015、F-017、F-020、F-021、F-022、F-023、F-024、F-101、F-103、F-104、F-107、F-110</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-004" title="反向定位到 F-004">↩ F-004</a>
+<span class="chip">+14</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U02"><div class="sid">STATE-U02 · 界面</div><div class="sv">列表·空数据</div><div class="sd">无记录时的空态，不得输出 0% / 100% 之类推断值</div><div class="sk">引用模块：F-001、F-002、F-003、F-004、F-010、F-015、F-017、F-020、F-022、F-023、F-103、F-104、F-107、F-110</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-003" title="反向定位到 F-003">↩ F-003</a>
+<a class="chip link" data-goto="PRD-004" title="反向定位到 F-004">↩ F-004</a>
+<span class="chip">+10</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U03"><div class="sid">STATE-U03 · 界面</div><div class="sv">加载中</div><div class="sd">等待数据返回</div><div class="sk">引用模块：（全局引用）</div>
+</div>
+<div class="sitem" id="STATE-U04"><div class="sid">STATE-U04 · 界面</div><div class="sv">表单·填写中（输入保留）</div><div class="sd">筛选 / 切换 / 校验失败时保留已填输入，不重载、不抢焦点</div><div class="sk">引用模块：F-001、F-005、F-006、F-011、F-012、F-016、F-101、F-102、F-105、F-106、F-108、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-006" title="反向定位到 F-006">↩ F-006</a>
+<a class="chip link" data-goto="PRD-011" title="反向定位到 F-011">↩ F-011</a>
+<span class="chip">+8</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U05"><div class="sid">STATE-U05 · 界面</div><div class="sv">表单·校验失败</div><div class="sd">提示缺项或口径冲突，拒绝保存 / 出账</div><div class="sk">引用模块：F-001、F-004、F-005、F-006、F-008、F-009、F-010、F-011、F-012、F-016、F-019、F-021、F-023、F-024、F-101、F-102、F-105、F-108、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-004" title="反向定位到 F-004">↩ F-004</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-006" title="反向定位到 F-006">↩ F-006</a>
+<span class="chip">+15</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U06"><div class="sid">STATE-U06 · 界面</div><div class="sv">提交·成功</div><div class="sd">显示结果与时间，重复提交至多生效一次</div><div class="sk">引用模块：F-001、F-005、F-006、F-008、F-009、F-011、F-012、F-016、F-024、F-102、F-105、F-106、F-108、F-109</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-006" title="反向定位到 F-006">↩ F-006</a>
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<span class="chip">+10</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U07"><div class="sid">STATE-U07 · 界面</div><div class="sv">只读（PC 回写视图）</div><div class="sd">小程序侧状态由 PC 回写，不得在小程序侧改写</div><div class="sk">引用模块：F-002、F-007、F-008、F-021、F-103、F-104、F-105、F-106、F-107、F-111</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-002" title="反向定位到 F-002">↩ F-002</a>
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-008" title="反向定位到 F-008">↩ F-008</a>
+<a class="chip link" data-goto="PRD-021" title="反向定位到 F-021">↩ F-021</a>
+<span class="chip">+6</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U08"><div class="sid">STATE-U08 · 界面</div><div class="sv">越权·拒绝</div><div class="sd">直接访问被拒绝且不暴露对象详情</div><div class="sk">引用模块：F-001、F-021、F-101、F-107、F-111</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-021" title="反向定位到 F-021">↩ F-021</a>
+<a class="chip link" data-goto="PRD-101" title="反向定位到 F-101">↩ F-101</a>
+<a class="chip link" data-goto="PRD-107" title="反向定位到 F-107">↩ F-107</a>
+<span class="chip">+1</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U09"><div class="sid">STATE-U09 · 界面</div><div class="sv">参数·待确认占位</div><div class="sd">显示参数名与「待确认」，不显示确定数值</div><div class="sk">引用模块：F-001、F-004、F-006、F-011、F-012、F-013、F-014、F-016、F-017、F-018、F-019、F-020、F-021、F-022、F-024、F-101、F-108、F-110、F-111</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-001" title="反向定位到 F-001">↩ F-001</a>
+<a class="chip link" data-goto="PRD-004" title="反向定位到 F-004">↩ F-004</a>
+<a class="chip link" data-goto="PRD-006" title="反向定位到 F-006">↩ F-006</a>
+<a class="chip link" data-goto="PRD-011" title="反向定位到 F-011">↩ F-011</a>
+<span class="chip">+15</span>
+</div>
+</div>
+<div class="sitem" id="STATE-U10"><div class="sid">STATE-U10 · 界面</div><div class="sv">状态同步延迟</div><div class="sd">显示最后已知状态与更新时间，不自行生成新状态</div><div class="sk">引用模块：F-005、F-007、F-020、F-103、F-104、F-106、F-107、F-110</div>
+<div class="chips" style="margin-top:7px">
+<a class="chip link" data-goto="PRD-005" title="反向定位到 F-005">↩ F-005</a>
+<a class="chip link" data-goto="PRD-007" title="反向定位到 F-007">↩ F-007</a>
+<a class="chip link" data-goto="PRD-020" title="反向定位到 F-020">↩ F-020</a>
+<a class="chip link" data-goto="PRD-103" title="反向定位到 F-103">↩ F-103</a>
+<span class="chip">+4</span>
+</div>
+</div>
+</div>
+</section>
+<section class="panel glass" data-panel="pending" id="PRD-G09">
+<h2>第 9 章 口径确认（24 条，用户 2026-11-26 全部裁定）</h2>
+<div class="qbar" id="ACTION-G04">
+<button type="button" class="btn" id="expandAll">全部展开</button>
+<button type="button" class="btn" id="collapseAll">全部收起</button>
+<span class="hint">身份均为 <b>【本轮确认】</b>（用户 2026-11-26 裁定，SRC-002 ＋ SRC-003）；Q-01～Q-10 全部裁定</span>
+<span class="demotag">［演示］</span>
+</div>
+<div class="notice"><b>v0.3 状态：</b>本章原为 v0.1/v0.2 的「待确认问题（24 条）」，用户经 <b>SRC-002</b>（24 条答复）与 <b>SRC-003</b>（Q-01～Q-10 裁定）<b>全部确认完毕</b>，下列 24 条身份一律为 <b>【本轮确认】</b>（权威性高于【入口推断】/【设计决定】/【待确认】/【候选】）。与 SRC-001 原文冲突的 4 处已由用户明确裁定覆盖（Q-01～Q-04），3 处跨条归并解读显式标注（M-01～M-03）。<br><b>数值写入原则：</b>只写用户明确给出的 0.05 元/度（含税、默认 0.05）、默认 2 柜位、默认按季、按月抄表、复验不限制、单级授权 / 驳回回退；其余金额 / 单价 / 税率 / SLA / 目标值一律参数占位，不生成、不脑补。<br><b>编号纪律（ISSUE-T05A-01 结案）：</b><b>9.5 只指账期取值</b>、<b>9.24 承载三类照片齐备规则</b>，二者不得互串编号；spec / 产品方案 / trace-map 附录 23→24 已在 v0.3 同步。<br><b>演示声明：</b>折叠 / 展开仅改变可见性，不改变条款内容。</div>
+<details class="q" id="Q-9-1"><summary><span class="qn">9.1</span><span>「加 0.05」的单位与口径：元/度 还是 5% 比例？是否含税？是固定值还是随 `E_base` 浮动？（DEC-005）</span></summary>
+<div class="qb"><b>最终口径：</b><code>ΔE_in = 0.05 元/度（含税）</code>，是每度电在原电价基础上加的<b>金额</b>（非 5% 比例），<b>可配置变量、默认 0.05</b>；<code>E_in = E_base + ΔE_in</code>。DEC-005 单位 / 含税待确认<b>结案</b>。<br><b>依据：</b>DEC-005 / DEC-016；SRC-002 9.1、SRC-003 9.1、Q-07①<br><b>影响的模块 / 规则：</b>§4.1 参数 ΔE_in / E_in；F-012 / F-013 / F-016；REQ-021 SCN-054、REQ-022 SCN-057、REQ-025<br><b>身份：</b><b>【本轮确认】</b>（数值、单位、含税、默认值均确定；仍为可配置变量）</div>
+</details>
+<details class="q" id="Q-9-2"><summary><span class="qn">9.2</span><span>我方转租的「加价」幅度与规则：场租加价 `ΔR`、电售加价 `ΔE_out` 是固定金额、比例，还是按区县/合作方差异化？能否配置多套规则？（DEC-006）</span></summary>
+<div class="qb"><b>最终口径：</b><code>ΔR</code> / <code>ΔE_out</code> 按<b>租户级</b>配置、<b>可配多套规则</b>、有默认值；<b>取消区县 / 合作方级等跨维度关联配置</b>（两段计费各自独立、不联动，M-02）。加价「固定金额 / 比例 / 两者皆可」本轮未逐字明确，作规则可配置项，不写死形式。<br><b>依据：</b>DEC-006 / DEC-017；SRC-002 9.2、SRC-003 9.2、Q-07②<br><b>影响的模块 / 规则：</b>§4.1 参数；F-012 / F-013 / F-014；REQ-021 SCN-054、REQ-022 SCN-057<br><b>身份：</b><b>【本轮确认】</b>（规则确定、数值参数占位；形式未逐字明确（M-02））</div>
+</details>
+<details class="q" id="Q-9-3"><summary><span class="qn">9.3</span><span>合作方场租单价 `R_in`（元/柜位/月？按季？）与我方转租单价 `R_out` 的具体数值与税口径。（5.1）</span></summary>
+<div class="qb"><b>最终口径：</b><code>R_in</code> / <code>R_out</code> <b>统一含税</b>；合作方场租收取周期<b>月 / 季 / 年可动态配置</b>；具体数值参数占位。<br><b>依据：</b>§5.1 / DEC-017；SRC-002 9.3、SRC-003 9.3、Q-07③<br><b>影响的模块 / 规则：</b>§4.1 参数 R_in / R_out；F-012 / F-013 / F-014；REQ-021 SCN-053、REQ-023、REQ-027<br><b>身份：</b><b>【本轮确认】</b>（含税口径确定、数值参数占位）</div>
+</details>
+<details class="q" id="Q-9-4"><summary><span class="qn">9.4</span><span>合作方向我方收场租的周期（月 / 季 / 年），与租户「按季或半年」付租如何对齐？是否需要垫资与预提口径？（DEC-003 / DEC-009 / DEC-014）</span></summary>
+<div class="qb"><b>最终口径：</b>合作方与租户<b>不对齐、2 条独立业务线</b>，各段按各自周期独立结算、不合并成一张账（硬约束②不变）；<b>需要垫资与预提的核算与展示口径</b>以反映账期错配资金占用，<b>资金时间差成本由我方承担</b>，不向租户 / 合作方转嫁、不做账期对齐（M-01）。「垫资」由【入口推断】升级为【本轮确认】。<br><b>依据：</b>DEC-003 / DEC-009 / DEC-014 / DEC-018；SRC-002 9.4、SRC-003 9.4、Q-09①<br><b>影响的模块 / 规则：</b>§4.3 硬约束②；F-015 / F-011 / F-013；REQ-030 SCN-074、REQ-031 SCN-078、REQ-018；「垫资」为【入口推断】<br><b>身份：</b><b>【本轮确认】</b>（实现细节如科目 / 展示形式仍参数占位）</div>
+</details>
+<details class="q" id="Q-9-5"><summary><span class="qn">9.5</span><span>租户付租「按季或半年」最终选哪一种，还是按租户可配置？是否存在押金 / 保证金 / 滞纳金？（DEC-009）</span></summary>
+<div class="qb"><b>最终口径：</b>租户付租<b>按月 / 季 / 半年 / 年四选一、按租户可配置、默认按季</b>；<b>押金 / 保证金 / 滞纳金本轮建字段</b>。<b>9.5 只指账期取值，不得用于照片齐备规则</b>（照片齐备见 9.24）。DEC-009「可配置账期」由【设计决定】升级为【本轮确认】。<br><b>依据：</b>DEC-009 / DEC-024；SRC-002 9.5、SRC-003 9.5、Q-07④<br><b>影响的模块 / 规则：</b>F-011 / F-014；REQ-018 SCN-048；「可配置账期」为【设计决定】；9.5 只指账期取值，不得用于照片齐备规则（照片齐备见 9.24）<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-6"><summary><span class="qn">9.6</span><span>电费计量方式：一站点一表还是分柜位表？抄表主体、周期、读数来源是人工录入还是物联网表？线损与公摊如何分摊？（DEC-004）</span></summary>
+<div class="qb"><b>最终口径：</b><b>每租户独立电表</b>，每租户选择<b>一种</b>表类型（物联网表自动上报 / 手工表人工上报）；<b>抄表主体＝合作方，经小程序拍照上报</b>；<b>抄表周期＝按月</b>；<b>两类并存时以手工表为准</b>；<b>线损与公摊不计入租户，由站点总表 / 我方承担</b>（Q-05 重述澄清）。<br><b>依据：</b>DEC-004 / DEC-019；SRC-002 9.6、SRC-003 9.6、Q-05<br><b>影响的模块 / 规则：</b>F-016；REQ-034 SCN-086、候选 REQ-046 SCN-109<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-7"><summary><span class="qn">9.7</span><span>「电费按实际使用数量收取」是否两段都按实际用量？空柜位是否产生基本电费？总表差额如何归集？（DEC-004）</span></summary>
+<div class="qb"><b>最终口径：</b><b>两段都按实际用量</b>；<b>空柜位不产生基本电费</b>；<b>总表差额由我方承担</b>。<b>解除 DEC-004 对「我方→租户段」的待确认限制</b>（REQ-028 / REQ-046 去「用量口径待确认 9.7」）；硬约束③「按实际用量、不按柜位摊」不变。<br><b>依据：</b>DEC-004 / DEC-019；SRC-002 9.7<br><b>影响的模块 / 规则：</b>§4.3 DEC-004 边界；F-014 / F-016；REQ-028、REQ-033 SCN-083、候选 REQ-046 SCN-109<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-8"><summary><span class="qn">9.8</span><span>维保费标准 `M`（元/柜位/月？）、我方「扣除一定比例」`α` 的具体数值、结算周期与计费基数（按启用柜位还是已租柜位）？（DEC-010）</span></summary>
+<div class="qb"><b>最终口径：</b><b>收费模式＝两段独立应收应付</b>（我方↔合作方 <code>M_in</code>、我方↔租户 <code>M_out</code>），<b>取消 <code>α</code> 扣比例后支付的单链模式</b>（Q-02 覆盖 SRC-001 §4）；金额与结算周期由系统配置；<b>计费基数按启用 / 已租柜位仍待确认</b>。§4.2 公式去 <code>×(1 − α)</code>。<br><b>依据：</b>DEC-010 / DEC-020 / C-03；SRC-002 9.8、SRC-003 9.8、Q-02<br><b>影响的模块 / 规则：</b>§4.1 参数 M / α；F-013 / F-014 / F-019；REQ-026 SCN-066、REQ-029 SCN-072、REQ-037 SCN-094<br><b>身份：</b><b>【本轮确认】</b>（基数口径待确认）</div>
+</details>
+<details class="q" id="Q-9-9"><summary><span class="qn">9.9</span><span>月巡检的检查项清单、频次与合格标准；故障响应 SLA；备件/材料费由谁承担；柜体故障与场地供电故障的责任如何划分？（DEC-010）</span></summary>
+<div class="qb"><b>最终口径：</b>巡检项 / 频次 / 合格标准、故障响应 SLA <b>由平台配置、本轮不定义取值</b>（SLA 责任主体＝<b>我方平台方</b>）；<b>备件 / 材料费由租户承担</b>；<b>柜体故障由租户承担、场地供电故障由我方承担</b>；合作方按巡检项巡检反馈，简单问题现场解决，故障填故障单由系统派单。<br><b>依据：</b>DEC-010 / DEC-021；SRC-002 9.9、SRC-003 9.9、Q-08<br><b>影响的模块 / 规则：</b>F-017 / F-018 / F-108 / F-109；REQ-035 SCN-089、候选 REQ-048 SCN-111<br><b>身份：</b><b>【本轮确认】</b>（SLA / 清单取值平台可配，本轮不定义）</div>
+</details>
+<details class="q" id="Q-9-10"><summary><span class="qn">9.10</span><span>维保派单由谁发起（我方平台 / 租户 / 合作方）？租户是否可直报修？回单需哪些凭证？（DEC-010）</span></summary>
+<div class="qb"><b>最终口径：</b>派单<b>由平台发起</b>（来源含系统故障信息、用户反馈、报修、巡检反馈）；<b>租户可直报修（电话 / 微信等报给平台）</b>；派单需<b>现场原始照片＋修复后照片</b>；<b>「保修」＝「报修」笔误确认</b>。<br><b>依据：</b>DEC-010 / DEC-021；SRC-002 9.10、SRC-003 9.10、Q-08<br><b>影响的模块 / 规则：</b>F-018 / F-109 / F-111；REQ-036 SCN-091 / SCN-093、候选 REQ-048 SCN-111<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-11"><summary><span class="qn">9.11</span><span>竞品点位、商业环境数据是否已有来源（第三方 GIS / 内部台账 / 人工标注）？是否需要购买或对接？（F-004；首版先按人工标注）</span></summary>
+<div class="qb"><b>最终口径：</b>支持<b>系统导入＋人工标注 2 种方式，首版即两者并存</b>（Q-04 覆盖 P-03「首版先按人工标注」）；人工标注优先级不降级，系统导入由二期提升为首版；各自记录数据来源 / 标注人 / 时间。F-004 范围扩大为双来源。<br><b>依据：</b>DEC-022 / C-04；SRC-002 9.11、SRC-003 9.11、Q-04<br><b>影响的模块 / 规则：</b>F-003 / F-004 / F-005；REQ-006 SCN-016、候选 REQ-051 SCN-114；P-03 首版人工标注为「高」<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-12"><summary><span class="qn">9.12</span><span>小程序是否向换电柜企业开放（账单查询、报修、柜位状态）？若开放，需新增租户角色与数据隔离规则。（F-101 / F-111）</span></summary>
+<div class="qb"><b>最终口径：</b><b>小程序向换电柜企业（租户）开放</b>；「启用开发」＝「开放」笔误确认；<b>新增租户角色＋数据隔离：租户只能查看本人所租柜位、账单、报修，暂不开放其他功能</b>。<br><b>依据：</b>DEC-023；SRC-002 9.12、SRC-003 9.12、Q-06<br><b>影响的模块 / 规则：</b>F-101 / F-111 / F-021 / F-109 / F-014；候选 REQ-041 SCN-104、REQ-036 SCN-093<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-13"><summary><span class="qn">9.13</span><span>「替补 / 无效」点位能否再激活？再激活是否需重新走规划？我方可否直接改判？（F-005）</span></summary>
+<div class="qb"><b>最终口径：</b>「替补 / 无效」点位<b>可由平台再次激活、重新利用，激活后重新走规划、建设</b>，不得直接改判为建设。<br><b>依据：</b>DEC-024；SRC-002 9.13<br><b>影响的模块 / 规则：</b>F-005；REQ-006 SCN-017、候选 REQ-042 SCN-105；§5.5 映射表边界<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-14"><summary><span class="qn">9.14</span><span>一个区县是否唯一合作方？多合作方并存时站点编码、结算主体与权限如何区分？（F-001）</span></summary>
+<div class="qb"><b>最终口径：</b><b>一个区县唯一合作方</b>（Q-09② 确认「区域」＝「区县」），拒绝同区县第二个合作方建档。<br><b>依据：</b>DEC-024；SRC-002 9.14、Q-09②<br><b>影响的模块 / 规则：</b>F-001 / F-010 / F-021；REQ-001 SCN-003、候选 REQ-043 SCN-106<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-15"><summary><span class="qn">9.15</span><span>站点验收标准与不合格返工流程（几次复验、谁判定、超期处理）？（F-008）</span></summary>
+<div class="qb"><b>最终口径：</b><b>我方平台人工依据反馈照片验收</b>（P-02 由【入口推断】升级为【本轮确认】）；不合格上传原因＋图片 → 建设方整改 → 重新提交；<b>复验次数上限与超期处理不限制</b>。<br><b>依据：</b>DEC-024；SRC-002 9.15、SRC-003 9.15、Q-09③<br><b>影响的模块 / 规则：</b>F-008 / F-106；REQ-008 SCN-022、候选 REQ-047 SCN-110；P-02 验收主体为【入口推断】<br><b>身份：</b><b>【本轮确认】</b>（P-02 结案）</div>
+</details>
+<details class="q" id="Q-9-16"><summary><span class="qn">9.16</span><span>启用是否强制要求已签租户合同 / 已生成租金账单？未启用但已建成期间的场租是否仍应付合作方？（DEC-003、5.3）</span></summary>
+<div class="qb"><b>最终口径：</b>启用<b>不强制已签合同 / 已生成账单</b>，仅为站点与柜位可对外出租；<b>建成（验收通过）未启用期间仍应付合作方场租</b>（Q-09④，与硬约束①一致）；<b>未启用站点可在小程序展示（未启用状态）</b>【NF-01 新增功能】。<br><b>依据：</b>DEC-003 / DEC-024；SRC-002 9.16、Q-09④<br><b>影响的模块 / 规则：</b>F-009 / F-013；REQ-023 SCN-058、REQ-024 SCN-063、候选 REQ-044 SCN-107<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-17"><summary><span class="qn">9.17</span><span>「默认 4 柜位」是否所有站点固定？能否按场地条件设为 2/6/8？调整后 `N × R_in` 如何重算与追溯？（DEC-003）</span></summary>
+<div class="qb"><b>最终口径：</b><b>默认柜位数＝2</b>（Q-01「以本轮答复覆盖」SRC-001 §2「默认 4」）；柜位数按点位条件可多可少、非固定；调整后 <code>N × R_in</code> 的重算范围 / 生效时点 / 历史账单追溯<b>仍待确认</b>。<br><b>依据：</b>DEC-003 / DEC-024 / C-02；SRC-002 9.17、SRC-003 9.17、Q-01<br><b>影响的模块 / 规则：</b>§4.1 参数 N；F-010 / F-013；REQ-002 SCN-005、候选 REQ-045 SCN-108<br><b>身份：</b><b>【本轮确认】</b>（重算追溯待确认）</div>
+</details>
+<details class="q" id="Q-9-18"><summary><span class="qn">9.18</span><span>与现有系统的对接范围：换电柜运营平台、微信支付 / 代扣、财务系统、SSO 账号体系，是否本轮预留接口？（暂不包含章节）</span></summary>
+<div class="qb"><b>最终口径：</b><b>暂不与现有系统对接</b>（换电柜运营平台、微信支付 / 代扣、财务系统、SSO 账号体系本轮不做）。<br><b>依据：</b>§2.2 暂不包含；SRC-002 9.18<br><b>影响的模块 / 规则：</b>§2.2 暂不包含；REQ-032 SCN-079 仅界定导出边界<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-19"><summary><span class="qn">9.19</span><span>合同主体与票据：合作方↔我方、我方↔换电企业各签什么类型合同，发票与税率如何？（暂不包含章节）</span></summary>
+<div class="qb"><b>最终口径：</b><b>合同上传 / 保存纳入本轮范围</b>；<b>发票 / 税率参数化纳入本轮</b>、由系统参数配置（Q-10①）；合同类型 / 税率具体值仍参数配置、不写死。【NF-02 新增功能】<br><b>依据：</b>DEC-024；SRC-002 9.19、Q-10①<br><b>影响的模块 / 规则：</b>§2.1-4「合同」为设计补充；REQ-032 SCN-079 仅界定导出边界<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-20"><summary><span class="qn">9.20</span><span>各角色审批层级：规划结论与启用是否需要多级审批？谁有最终权限？（F-021）</span></summary>
+<div class="qb"><b>最终口径：</b><b>单级授权</b>（非多级审批）；通过权限配置、有权限的人才能操作规划结论与启用；<b>驳回后返回上一状态</b>（Q-09⑤）。<br><b>依据：</b>DEC-024；SRC-002 9.20、SRC-003 9.20、Q-09⑤<br><b>影响的模块 / 规则：</b>F-021 / F-005 / F-009；REQ-038 SCN-096、候选 REQ-049 SCN-112；§3.2 权限矩阵<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-21"><summary><span class="qn">9.21</span><span>初选上报的执行主体是否包含我方现场人员？材料 §3.1 该句无主语。（第 2 章注 / G-12）</span></summary>
+<div class="qb"><b>最终口径：</b>初选上报主体<b>包含我方现场人员</b>，有权限人员均可上报；两类身份分别登记上报记录与可见范围。<br><b>依据：</b>DEC-024；SRC-002 9.21（原【入口推断 / G-12】升级）<br><b>影响的模块 / 规则：</b>F-101 / F-102；REQ-010 SCN-027、REQ-014 SCN-039、候选 REQ-052 SCN-115<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-22"><summary><span class="qn">9.22</span><span>计费、结算、派单监管是否确定放在 PC 端？材料 §3 只规定规划阶段端侧。（第 6 章 / G-12）</span></summary>
+<div class="qb"><b>最终口径：</b><b>PC 端放编辑监管、小程序只读「这个保留」</b>（Q-03 / M-03）；<b>小程序端提供计费 / 结算 / 派单的只读视图 / 协同回单</b>【NF-03 新增功能】，<b>不含编辑权、不新增等价编辑入口</b>。SRC-002「移植编辑权到小程序」表述作废；REQ-053 按此重写并转正。<br><b>依据：</b>DEC-008 / DEC-024 / C-05；Q-03（覆盖 SRC-002 9.22）<br><b>影响的模块 / 规则：</b>F-012～F-015 / F-018 / F-021；REQ-013 SCN-036、REQ-030 SCN-074、候选 REQ-053 SCN-116<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-23"><summary><span class="qn">9.23</span><span>合作方是否需要在平台侧只读对账？（第 2 章 / G-12）</span></summary>
+<div class="qb"><b>最终口径：</b><b>合作方在平台侧只读对账</b>，仅展示授权范围数据、禁止改写。<br><b>依据：</b>DEC-024；SRC-002 9.23（原【入口推断 / G-12】升级）<br><b>影响的模块 / 规则：</b>F-015 / F-021；REQ-038 SCN-097、REQ-032 SCN-079、候选 REQ-054 SCN-117<br><b>身份：</b><b>【本轮确认】</b>（—）</div>
+</details>
+<details class="q" id="Q-9-24"><summary><span class="qn">9.24</span><span>点位初选上报时，现场 / 周边 / 供电 三类照片是否必须齐备、缺类是否允许提交、由谁判定？</span></summary>
+<div class="qb"><b>最终口径：</b><b>系统只校验现场 / 周边 / 供电三类照片的类别齐备，缺任一类别阻断提交、不得进入规划</b>；<b>照片内容由后端人工（我方平台运营）判断，系统不判断内容</b>（Q-10②）；<b>审核不通过：上传原因＋图片 → 单据返回「建设」状态 → 用户重新提交新照片</b>（沿用 9.15 整改重提流程）；<b>9.5 只指账期、不得复用为照片齐备规则</b>。<br><b>依据：</b>SRC-001 §3.1；SRC-002 9.24、SRC-003 9.24、Q-10②；DEC-024<br><b>影响的模块 / 规则：</b>F-002 / F-102；REQ-010 SCN-027 / SCN-028、候选 REQ-050 SCN-113；9.5 不得复用为照片齐备规则<br><b>身份：</b><b>【本轮确认】</b>（REQ-050 转正；ISSUE-T05A-01 结案，AC-005 随旧复核一并失效重做）</div>
+</details>
+<div class="notice"><b>3 项新增功能（v0.3 纳入，编号顺延不重排既有 165 个稳定编号）：</b><br>
+<b>NF-01</b> 未启用站点在小程序展示（未启用状态，9.16）；<b>NF-02</b> 合同上传 / 保存 ＋ 发票 / 税率参数配置（9.19）；<b>NF-03</b> 小程序端计费 / 结算 / 派单<b>只读视图 / 协同回单</b>，不含编辑权（9.22 / Q-03）。逐条最终口径已写入上列 9.16 / 9.19 / 9.22 卡片。<br>
+<b>仍需待确认的残留（本轮未答，不脑补、参数占位）：</b>① 9.2 加价「固定金额 / 比例」形式（M-02）；② 9.8 维保计费基数按启用 / 已租柜位；③ 9.17 调整 N 后重算与追溯；④ 9.19 合同类型与税率数值；⑤ 9.9 SLA 取值与巡检项清单；⑥ 9.4 垫资 / 预提科目与展示形式；⑦ `R_in` / `R_out` / `M_out` / `M_in` / `E_base` 等具体数值。</div>
+</section>
+<section class="panel glass" data-panel="ids" id="PRD-G08">
+<h2>第 8 章 编号对照表（交入口转规格专家补 trace-map）</h2>
+<div class="notice"><b>v0.3 编号纪律：</b>165 个稳定编号（PRD 47 / PAGE 35 / STATE 42 / ACTION 41）<b>骨架不变、不重排</b>；3 项新增功能 NF-01～03 在 §9 以最终口径登记，<b>不新增稳定编号 / DOM 锚点</b>，避免 trace-map 与 AC 溯源断裂。v0.3 修订后已复验本页全部 <code>id</code> 唯一性（见交付汇总）。旧 AC-001～080 与 7 runs 基于 v0.1，已登记失效。<b>FB-001 逻辑归并</b>只改模块归属与呈现，同样不新增 / 不废止任何稳定编号。</div>
+<div class="notice"><b>归口声明：</b>本角色只维护本文 / 本页的编号清单，<b>不修改 trace-map.json</b>（由规格专家唯一维护）。PRD / PAGE / STATE / ACTION 仅服务于 HTML 交互演示的定位映射，非评审必需链；评审必需链为 REQ → SCN → AC。点击下列编号可定位到对应 DOM 锚点（演示交互）。</div>
+<h3>编号体系与数量总览</h3>
+<div class="scroll"><table class="tbl"><thead><tr><th>前缀</th><th>含义</th><th>数量</th><th>范围</th></tr></thead><tbody>
+<tr><td><code>PRD-</code></td><td>PRD 条目（全局章节 + 功能模块）</td><td>47</td><td>PRD-G00～G11、PRD-001～024、PRD-101～111</td></tr>
+<tr><td><code>PAGE-</code></td><td>页面（每模块一个稳定锚点）</td><td>35</td><td>PAGE-001～024、PAGE-101～111</td></tr>
+<tr><td><code>STATE-</code></td><td>关键状态（全局唯一定义）</td><td>42</td><td>STATE-B01～STATE-U10</td></tr>
+<tr><td><code>ACTION-</code></td><td>关键操作（每模块 1 个 + 演示 6 个）</td><td>41</td><td>ACTION-001～024、101～111、G01～G06</td></tr>
+<tr><td><b>合计</b></td><td>全部稳定编号</td><td><b>165</b></td><td>唯一，无重复</td></tr>
+</tbody></table></div>
+<div class="notice"><b>【FB-001 归并后的编号读法】</b> 下表 <code>F-007</code> / <code>F-008</code> 两行<b>编号全部保留</b>（逻辑归并、不重排 165 个稳定编号），但在模块层属<b>同一「建设与验收工作台」</b>的两个分区与两个并列动作；HTML 演示已合并为<b>一张模块卡</b>（<code>PRD-007</code> 卡内含 <code>PRD-008</code> 分区锚点），<code>F-009</code> 仍独立。<code>ACTION-007</code> / <code>ACTION-008</code> 同理，不再视为两个独立模块的操作。</div>
+<h3>主对照表（F ↔ REQ ↔ SCN ↔ PRD / PAGE / STATE / ACTION）</h3>
+<div class="scroll"><table class="tbl"><thead><tr><th>F</th><th>优先级</th><th>PRD</th><th>PAGE</th><th>ACTION</th><th>REQ</th><th>SCN</th></tr></thead><tbody>
+<tr><td><code>F-001</code></td><td>高</td><td><code>PRD-001</code></td><td><code>PAGE-001</code></td><td><code>ACTION-001</code></td><td>REQ-001, REQ-043</td><td>SCN-001, SCN-002, SCN-003, SCN-106</td></tr>
+<tr><td><code>F-002</code></td><td>高</td><td><code>PRD-002</code></td><td><code>PAGE-002</code></td><td><code>ACTION-002</code></td><td>REQ-010, REQ-011</td><td>SCN-027, SCN-028, SCN-029, SCN-030, SCN-031, SCN-032</td></tr>
+<tr><td><code>F-003</code></td><td>高</td><td><code>PRD-003</code></td><td><code>PAGE-003</code></td><td><code>ACTION-003</code></td><td>REQ-006, REQ-051</td><td>SCN-016, SCN-017, SCN-018, SCN-114</td></tr>
+<tr><td><code>F-004</code></td><td>中</td><td><code>PRD-004</code></td><td><code>PAGE-004</code></td><td><code>ACTION-004</code></td><td>REQ-006, REQ-051</td><td>SCN-016, SCN-017, SCN-018, SCN-114</td></tr>
+<tr><td><code>F-005</code></td><td>高</td><td><code>PRD-005</code></td><td><code>PAGE-005</code></td><td><code>ACTION-005</code></td><td>REQ-005, REQ-006, REQ-042, REQ-049, REQ-051</td><td>SCN-013, SCN-014, SCN-015, SCN-016, SCN-017, SCN-018, SCN-105, SCN-112, SCN-114</td></tr>
+<tr><td><code>F-006</code></td><td>高</td><td><code>PRD-006</code></td><td><code>PAGE-006</code></td><td><code>ACTION-006</code></td><td>REQ-007, REQ-011</td><td>SCN-019, SCN-020, SCN-030, SCN-031, SCN-032</td></tr>
+<tr><td><code>F-007</code></td><td>高</td><td><code>PRD-007</code></td><td><code>PAGE-007</code></td><td><code>ACTION-007</code></td><td>REQ-007</td><td>SCN-019, SCN-020</td></tr>
+<tr><td><code>F-008</code></td><td>高</td><td><code>PRD-008</code></td><td><code>PAGE-008</code></td><td><code>ACTION-008</code></td><td>REQ-008, REQ-011, REQ-047</td><td>SCN-021, SCN-022, SCN-023, SCN-030, SCN-031, SCN-032, SCN-110</td></tr>
+<tr><td><code>F-009</code></td><td>高</td><td><code>PRD-009</code></td><td><code>PAGE-009</code></td><td><code>ACTION-009</code></td><td>REQ-003, REQ-005, REQ-009, REQ-019, REQ-044, REQ-049</td><td>SCN-007, SCN-008, SCN-009, SCN-013, SCN-014, SCN-015, SCN-024, SCN-025, SCN-026, SCN-050, SCN-051, SCN-107, SCN-112</td></tr>
+<tr><td><code>F-010</code></td><td>高</td><td><code>PRD-010</code></td><td><code>PAGE-010</code></td><td><code>ACTION-010</code></td><td>REQ-001, REQ-002, REQ-003, REQ-045</td><td>SCN-001, SCN-002, SCN-003, SCN-004, SCN-005, SCN-006, SCN-007, SCN-008, SCN-009, SCN-108</td></tr>
+<tr><td><code>F-011</code></td><td>高</td><td><code>PRD-011</code></td><td><code>PAGE-011</code></td><td><code>ACTION-011</code></td><td>REQ-017, REQ-018, REQ-019, REQ-027</td><td>SCN-045, SCN-046, SCN-047, SCN-048, SCN-049, SCN-050, SCN-051, SCN-068, SCN-069</td></tr>
+<tr><td><code>F-012</code></td><td>高</td><td><code>PRD-012</code></td><td><code>PAGE-012</code></td><td><code>ACTION-012</code></td><td>REQ-004, REQ-021, REQ-053</td><td>SCN-010, SCN-011, SCN-012, SCN-053, SCN-054, SCN-055, SCN-116</td></tr>
+<tr><td><code>F-013</code></td><td>高</td><td><code>PRD-013</code></td><td><code>PAGE-013</code></td><td><code>ACTION-013</code></td><td>REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-053</td><td>SCN-056, SCN-057, SCN-058, SCN-059, SCN-060, SCN-061, SCN-062, SCN-063, SCN-064, SCN-065, SCN-066, SCN-067, SCN-116</td></tr>
+<tr><td><code>F-014</code></td><td>高</td><td><code>PRD-014</code></td><td><code>PAGE-014</code></td><td><code>ACTION-014</code></td><td>REQ-018, REQ-022, REQ-027, REQ-028, REQ-029, REQ-046, REQ-053</td><td>SCN-048, SCN-049, SCN-056, SCN-057, SCN-068, SCN-069, SCN-070, SCN-071, SCN-072, SCN-073, SCN-109, SCN-116</td></tr>
+<tr><td><code>F-015</code></td><td>高</td><td><code>PRD-015</code></td><td><code>PAGE-015</code></td><td><code>ACTION-015</code></td><td>REQ-030, REQ-031, REQ-032, REQ-053, REQ-054</td><td>SCN-074, SCN-075, SCN-076, SCN-077, SCN-078, SCN-079, SCN-080, SCN-116, SCN-117</td></tr>
+<tr><td><code>F-016</code></td><td>高</td><td><code>PRD-016</code></td><td><code>PAGE-016</code></td><td><code>ACTION-016</code></td><td>REQ-028, REQ-033, REQ-034, REQ-046</td><td>SCN-070, SCN-071, SCN-081, SCN-082, SCN-083, SCN-084, SCN-085, SCN-086, SCN-109</td></tr>
+<tr><td><code>F-017</code></td><td>高</td><td><code>PRD-017</code></td><td><code>PAGE-017</code></td><td><code>ACTION-017</code></td><td>REQ-035, REQ-048</td><td>SCN-087, SCN-088, SCN-089, SCN-111</td></tr>
+<tr><td><code>F-018</code></td><td>高</td><td><code>PRD-018</code></td><td><code>PAGE-018</code></td><td><code>ACTION-018</code></td><td>REQ-036, REQ-048, REQ-053</td><td>SCN-090, SCN-091, SCN-092, SCN-093, SCN-111, SCN-116</td></tr>
+<tr><td><code>F-019</code></td><td>高</td><td><code>PRD-019</code></td><td><code>PAGE-019</code></td><td><code>ACTION-019</code></td><td>REQ-026, REQ-029, REQ-037</td><td>SCN-066, SCN-067, SCN-072, SCN-073, SCN-094, SCN-095</td></tr>
+<tr><td><code>F-020</code></td><td>中</td><td><code>PRD-020</code></td><td><code>PAGE-020</code></td><td><code>ACTION-020</code></td><td>REQ-024, REQ-040</td><td>SCN-061, SCN-062, SCN-063, SCN-101, SCN-102, SCN-103</td></tr>
+<tr><td><code>F-021</code></td><td>高</td><td><code>PRD-021</code></td><td><code>PAGE-021</code></td><td><code>ACTION-021</code></td><td>REQ-038, REQ-039, REQ-049, REQ-054</td><td>SCN-096, SCN-097, SCN-098, SCN-099, SCN-100, SCN-112, SCN-117</td></tr>
+<tr><td><code>F-022</code></td><td>中</td><td><code>PRD-022</code></td><td><code>PAGE-022</code></td><td><code>ACTION-022</code></td><td>REQ-016, REQ-020, REQ-035</td><td>SCN-043, SCN-044, SCN-052, SCN-087, SCN-088, SCN-089</td></tr>
+<tr><td><code>F-023</code></td><td>中</td><td><code>PRD-023</code></td><td><code>PAGE-023</code></td><td><code>ACTION-023</code></td><td>REQ-011, REQ-012, REQ-032</td><td>SCN-030, SCN-031, SCN-032, SCN-033, SCN-034, SCN-035, SCN-079, SCN-080</td></tr>
+<tr><td><code>F-024</code></td><td>高</td><td><code>PRD-024</code></td><td><code>PAGE-024</code></td><td><code>ACTION-024</code></td><td>REQ-002, REQ-004, REQ-021</td><td>SCN-004, SCN-005, SCN-006, SCN-010, SCN-011, SCN-012, SCN-053, SCN-054, SCN-055</td></tr>
+<tr><td><code>F-101</code></td><td>高</td><td><code>PRD-101</code></td><td><code>PAGE-101</code></td><td><code>ACTION-101</code></td><td>REQ-013, REQ-014, REQ-038, REQ-041, REQ-052</td><td>SCN-036, SCN-037, SCN-038, SCN-039, SCN-040, SCN-096, SCN-097, SCN-098, SCN-104, SCN-115</td></tr>
+<tr><td><code>F-102</code></td><td>高</td><td><code>PRD-102</code></td><td><code>PAGE-102</code></td><td><code>ACTION-102</code></td><td>REQ-010, REQ-014, REQ-050, REQ-052</td><td>SCN-027, SCN-028, SCN-029, SCN-039, SCN-040, SCN-113, SCN-115</td></tr>
+<tr><td><code>F-103</code></td><td>高</td><td><code>PRD-103</code></td><td><code>PAGE-103</code></td><td><code>ACTION-103</code></td><td>REQ-015</td><td>SCN-041, SCN-042</td></tr>
+<tr><td><code>F-104</code></td><td>高</td><td><code>PRD-104</code></td><td><code>PAGE-104</code></td><td><code>ACTION-104</code></td><td>REQ-007, REQ-015</td><td>SCN-019, SCN-020, SCN-041, SCN-042</td></tr>
+<tr><td><code>F-105</code></td><td>高</td><td><code>PRD-105</code></td><td><code>PAGE-105</code></td><td><code>ACTION-105</code></td><td>REQ-011</td><td>SCN-030, SCN-031, SCN-032</td></tr>
+<tr><td><code>F-106</code></td><td>中</td><td><code>PRD-106</code></td><td><code>PAGE-106</code></td><td><code>ACTION-106</code></td><td>REQ-008, REQ-011</td><td>SCN-021, SCN-022, SCN-023, SCN-030, SCN-031, SCN-032</td></tr>
+<tr><td><code>F-107</code></td><td>中</td><td><code>PRD-107</code></td><td><code>PAGE-107</code></td><td><code>ACTION-107</code></td><td>REQ-015</td><td>SCN-041, SCN-042</td></tr>
+<tr><td><code>F-108</code></td><td>高</td><td><code>PRD-108</code></td><td><code>PAGE-108</code></td><td><code>ACTION-108</code></td><td>REQ-035, REQ-048</td><td>SCN-087, SCN-088, SCN-089, SCN-111</td></tr>
+<tr><td><code>F-109</code></td><td>高</td><td><code>PRD-109</code></td><td><code>PAGE-109</code></td><td><code>ACTION-109</code></td><td>REQ-036, REQ-048</td><td>SCN-090, SCN-091, SCN-092, SCN-093, SCN-111</td></tr>
+<tr><td><code>F-110</code></td><td>中</td><td><code>PRD-110</code></td><td><code>PAGE-110</code></td><td><code>ACTION-110</code></td><td>REQ-016, REQ-020, REQ-036</td><td>SCN-043, SCN-044, SCN-052, SCN-090, SCN-091, SCN-092, SCN-093</td></tr>
+<tr><td><code>F-111</code></td><td>中</td><td><code>PRD-111</code></td><td><code>PAGE-111</code></td><td><code>ACTION-111</code></td><td>REQ-013, REQ-015, REQ-041</td><td>SCN-036, SCN-037, SCN-038, SCN-041, SCN-042, SCN-104</td></tr>
+</tbody></table></div>
+<h3>待确认编号专项对照（ISSUE-T05A-01，交入口转规格专家）</h3>
+<div class="notice"><b>归口声明：</b>本表仅登记 PRD 采用的编号口径；上游产品方案 v0.2 第 9 章与 spec 附录当前仍为 23 条（9.5 挂照片齐备为已知残留，AC-005 追踪），本轮未修改，下一轮由规格专家统一修订规格与 trace-map。</div>
+<div class="scroll"><table class="tbl"><thead><tr><th>待确认编号</th><th>唯一口径</th><th>关联规则 / 场景</th><th>关联模块</th><th>备注</th></tr></thead><tbody>
+<tr><td><code>9.5</code></td><td>租户付租「按季或半年」最终取值、是否按租户可配置、是否存在押金 / 保证金 / 滞纳金（DEC-009）</td><td>REQ-018 / SCN-048</td><td>F-011（F-014 引用账期字段）</td><td><b>只指账期取值，不得用于照片齐备规则</b></td></tr>
+<tr><td><code>9.24</code></td><td>点位初选上报时，现场 / 周边 / 供电 三类照片是否必须齐备、缺类是否允许提交、由谁判定</td><td>REQ-010 / SCN-027 / SCN-028；候选 REQ-050 / SCN-113</td><td>F-002 / F-102</td><td><b>新增，来源 ISSUE-T05A-01</b>；SRC-001 §3.1 未写齐备规则，属设计补充待确认</td></tr>
+</tbody></table></div>
+<h3>全部稳定编号清单（165 个，点击定位）</h3>
+<div class="small"><b>PRD（47）</b></div>
+<div class="idlist">
+<code data-goto="PRD-G00">PRD-G00</code>
+<code data-goto="PRD-G01">PRD-G01</code>
+<code data-goto="PRD-G02">PRD-G02</code>
+<code data-goto="PRD-G03">PRD-G03</code>
+<code data-goto="PRD-G04">PRD-G04</code>
+<code data-goto="PRD-G05">PRD-G05</code>
+<code data-goto="PRD-G06">PRD-G06</code>
+<code data-goto="PRD-G07">PRD-G07</code>
+<code data-goto="PRD-G08">PRD-G08</code>
+<code data-goto="PRD-G09">PRD-G09</code>
+<code data-goto="PRD-G10">PRD-G10</code>
+<code data-goto="PRD-G11">PRD-G11</code>
+<code data-goto="PRD-001">PRD-001</code>
+<code data-goto="PRD-002">PRD-002</code>
+<code data-goto="PRD-003">PRD-003</code>
+<code data-goto="PRD-004">PRD-004</code>
+<code data-goto="PRD-005">PRD-005</code>
+<code data-goto="PRD-006">PRD-006</code>
+<code data-goto="PRD-007">PRD-007</code>
+<code data-goto="PRD-008">PRD-008</code>
+<code data-goto="PRD-009">PRD-009</code>
+<code data-goto="PRD-010">PRD-010</code>
+<code data-goto="PRD-011">PRD-011</code>
+<code data-goto="PRD-012">PRD-012</code>
+<code data-goto="PRD-013">PRD-013</code>
+<code data-goto="PRD-014">PRD-014</code>
+<code data-goto="PRD-015">PRD-015</code>
+<code data-goto="PRD-016">PRD-016</code>
+<code data-goto="PRD-017">PRD-017</code>
+<code data-goto="PRD-018">PRD-018</code>
+<code data-goto="PRD-019">PRD-019</code>
+<code data-goto="PRD-020">PRD-020</code>
+<code data-goto="PRD-021">PRD-021</code>
+<code data-goto="PRD-022">PRD-022</code>
+<code data-goto="PRD-023">PRD-023</code>
+<code data-goto="PRD-024">PRD-024</code>
+<code data-goto="PRD-101">PRD-101</code>
+<code data-goto="PRD-102">PRD-102</code>
+<code data-goto="PRD-103">PRD-103</code>
+<code data-goto="PRD-104">PRD-104</code>
+<code data-goto="PRD-105">PRD-105</code>
+<code data-goto="PRD-106">PRD-106</code>
+<code data-goto="PRD-107">PRD-107</code>
+<code data-goto="PRD-108">PRD-108</code>
+<code data-goto="PRD-109">PRD-109</code>
+<code data-goto="PRD-110">PRD-110</code>
+<code data-goto="PRD-111">PRD-111</code>
+</div>
+<div class="small"><b>PAGE（35）</b></div>
+<div class="idlist">
+<code data-goto="PAGE-001">PAGE-001</code>
+<code data-goto="PAGE-002">PAGE-002</code>
+<code data-goto="PAGE-003">PAGE-003</code>
+<code data-goto="PAGE-004">PAGE-004</code>
+<code data-goto="PAGE-005">PAGE-005</code>
+<code data-goto="PAGE-006">PAGE-006</code>
+<code data-goto="PAGE-007">PAGE-007</code>
+<code data-goto="PAGE-008">PAGE-008</code>
+<code data-goto="PAGE-009">PAGE-009</code>
+<code data-goto="PAGE-010">PAGE-010</code>
+<code data-goto="PAGE-011">PAGE-011</code>
+<code data-goto="PAGE-012">PAGE-012</code>
+<code data-goto="PAGE-013">PAGE-013</code>
+<code data-goto="PAGE-014">PAGE-014</code>
+<code data-goto="PAGE-015">PAGE-015</code>
+<code data-goto="PAGE-016">PAGE-016</code>
+<code data-goto="PAGE-017">PAGE-017</code>
+<code data-goto="PAGE-018">PAGE-018</code>
+<code data-goto="PAGE-019">PAGE-019</code>
+<code data-goto="PAGE-020">PAGE-020</code>
+<code data-goto="PAGE-021">PAGE-021</code>
+<code data-goto="PAGE-022">PAGE-022</code>
+<code data-goto="PAGE-023">PAGE-023</code>
+<code data-goto="PAGE-024">PAGE-024</code>
+<code data-goto="PAGE-101">PAGE-101</code>
+<code data-goto="PAGE-102">PAGE-102</code>
+<code data-goto="PAGE-103">PAGE-103</code>
+<code data-goto="PAGE-104">PAGE-104</code>
+<code data-goto="PAGE-105">PAGE-105</code>
+<code data-goto="PAGE-106">PAGE-106</code>
+<code data-goto="PAGE-107">PAGE-107</code>
+<code data-goto="PAGE-108">PAGE-108</code>
+<code data-goto="PAGE-109">PAGE-109</code>
+<code data-goto="PAGE-110">PAGE-110</code>
+<code data-goto="PAGE-111">PAGE-111</code>
+</div>
+<div class="small"><b>STATE（42）</b></div>
+<div class="idlist">
+<code data-goto="STATE-B01">STATE-B01</code>
+<code data-goto="STATE-B02">STATE-B02</code>
+<code data-goto="STATE-B03">STATE-B03</code>
+<code data-goto="STATE-B04">STATE-B04</code>
+<code data-goto="STATE-B05">STATE-B05</code>
+<code data-goto="STATE-P01">STATE-P01</code>
+<code data-goto="STATE-P02">STATE-P02</code>
+<code data-goto="STATE-P03">STATE-P03</code>
+<code data-goto="STATE-P04">STATE-P04</code>
+<code data-goto="STATE-C01">STATE-C01</code>
+<code data-goto="STATE-C02">STATE-C02</code>
+<code data-goto="STATE-C03">STATE-C03</code>
+<code data-goto="STATE-D01">STATE-D01</code>
+<code data-goto="STATE-D02">STATE-D02</code>
+<code data-goto="STATE-A01">STATE-A01</code>
+<code data-goto="STATE-A02">STATE-A02</code>
+<code data-goto="STATE-K01">STATE-K01</code>
+<code data-goto="STATE-K02">STATE-K02</code>
+<code data-goto="STATE-K03">STATE-K03</code>
+<code data-goto="STATE-K04">STATE-K04</code>
+<code data-goto="STATE-K05">STATE-K05</code>
+<code data-goto="STATE-K06">STATE-K06</code>
+<code data-goto="STATE-W01">STATE-W01</code>
+<code data-goto="STATE-W02">STATE-W02</code>
+<code data-goto="STATE-W03">STATE-W03</code>
+<code data-goto="STATE-W04">STATE-W04</code>
+<code data-goto="STATE-I01">STATE-I01</code>
+<code data-goto="STATE-I02">STATE-I02</code>
+<code data-goto="STATE-I03">STATE-I03</code>
+<code data-goto="STATE-N01">STATE-N01</code>
+<code data-goto="STATE-N02">STATE-N02</code>
+<code data-goto="STATE-R01">STATE-R01</code>
+<code data-goto="STATE-U01">STATE-U01</code>
+<code data-goto="STATE-U02">STATE-U02</code>
+<code data-goto="STATE-U03">STATE-U03</code>
+<code data-goto="STATE-U04">STATE-U04</code>
+<code data-goto="STATE-U05">STATE-U05</code>
+<code data-goto="STATE-U06">STATE-U06</code>
+<code data-goto="STATE-U07">STATE-U07</code>
+<code data-goto="STATE-U08">STATE-U08</code>
+<code data-goto="STATE-U09">STATE-U09</code>
+<code data-goto="STATE-U10">STATE-U10</code>
+</div>
+<div class="small"><b>ACTION（41）</b></div>
+<div class="idlist">
+<code data-goto="ACTION-001">ACTION-001</code>
+<code data-goto="ACTION-002">ACTION-002</code>
+<code data-goto="ACTION-003">ACTION-003</code>
+<code data-goto="ACTION-004">ACTION-004</code>
+<code data-goto="ACTION-005">ACTION-005</code>
+<code data-goto="ACTION-006">ACTION-006</code>
+<code data-goto="ACTION-007">ACTION-007</code>
+<code data-goto="ACTION-008">ACTION-008</code>
+<code data-goto="ACTION-009">ACTION-009</code>
+<code data-goto="ACTION-010">ACTION-010</code>
+<code data-goto="ACTION-011">ACTION-011</code>
+<code data-goto="ACTION-012">ACTION-012</code>
+<code data-goto="ACTION-013">ACTION-013</code>
+<code data-goto="ACTION-014">ACTION-014</code>
+<code data-goto="ACTION-015">ACTION-015</code>
+<code data-goto="ACTION-016">ACTION-016</code>
+<code data-goto="ACTION-017">ACTION-017</code>
+<code data-goto="ACTION-018">ACTION-018</code>
+<code data-goto="ACTION-019">ACTION-019</code>
+<code data-goto="ACTION-020">ACTION-020</code>
+<code data-goto="ACTION-021">ACTION-021</code>
+<code data-goto="ACTION-022">ACTION-022</code>
+<code data-goto="ACTION-023">ACTION-023</code>
+<code data-goto="ACTION-024">ACTION-024</code>
+<code data-goto="ACTION-101">ACTION-101</code>
+<code data-goto="ACTION-102">ACTION-102</code>
+<code data-goto="ACTION-103">ACTION-103</code>
+<code data-goto="ACTION-104">ACTION-104</code>
+<code data-goto="ACTION-105">ACTION-105</code>
+<code data-goto="ACTION-106">ACTION-106</code>
+<code data-goto="ACTION-107">ACTION-107</code>
+<code data-goto="ACTION-108">ACTION-108</code>
+<code data-goto="ACTION-109">ACTION-109</code>
+<code data-goto="ACTION-110">ACTION-110</code>
+<code data-goto="ACTION-111">ACTION-111</code>
+<code data-goto="ACTION-G01">ACTION-G01</code>
+<code data-goto="ACTION-G02">ACTION-G02</code>
+<code data-goto="ACTION-G03">ACTION-G03</code>
+<code data-goto="ACTION-G04">ACTION-G04</code>
+<code data-goto="ACTION-G05">ACTION-G05</code>
+<code data-goto="ACTION-G06">ACTION-G06</code>
+</div>
+<h3>演示层交互动作（ACTION-G，非业务操作）</h3>
+<div class="scroll"><table class="tbl"><thead><tr><th>编号</th><th>演示动作（不改变业务规则）</th></tr></thead><tbody>
+<tr><td><code>ACTION-G01</code></td><td>演示·切换「平台 / 小程序 / 共享规则 / 流程 / 待确认 / 编号对照」Tab</td></tr>
+<tr><td><code>ACTION-G02</code></td><td>演示·按优先级筛选（高 / 中 / 低）</td></tr>
+<tr><td><code>ACTION-G03</code></td><td>演示·按建设阶段筛选（初选 / 规划 / 建设 / 验收 / 启用 / 运营）</td></tr>
+<tr><td><code>ACTION-G04</code></td><td>演示·待确认项折叠 / 展开</td></tr>
+<tr><td><code>ACTION-G05</code></td><td>演示·关键词搜索（保留输入，不重载）</td></tr>
+<tr><td><code>ACTION-G06</code></td><td>演示·编号双向定位（PRD ↔ STATE / PAGE / ACTION 锚点）</td></tr>
+</tbody></table></div>
+</section>
+</div>
+<footer class="foot glass">
+<b>交付边界：</b>本轮为设计与交接，不开发业务代码、不生产发布、不对外提交；不因文档存在或上传成功而标记实施、系统验收或效果完成。本页为单文件离线交互演示补充物，未配置本机服务时可阅读 / 下载副本，<b>不宣称已保存原文件或已自动同步规格</b>。本轮未制作可操作原型与双向消息联动（浏览器环境不可用），未伪造浏览器测试证据；HTML 自检仅做静态检查（外链 / 内联 / 编号一致性 / 简体中文 / 浅色主题）。
+</footer>
+</div>
+<script>
+/* 演示脚本：全部内联，零外部依赖。所有业务内容已静态写入 HTML，JS 仅改变可见性 / 高亮，不改变任何业务规则文本。 */
+
+(function(){
+  var state={tab:'overview',prio:'all',stage:'全部',q:''};
+  var panels=document.querySelectorAll('.panel');
+  var tabBtns=document.querySelectorAll('#tabGroup .btn');
+  var prioBtns=document.querySelectorAll('#prioGroup .btn');
+  var stageBtns=document.querySelectorAll('#stageGroup .btn');
+  var searchBox=document.getElementById('searchBox');
+  var hint=document.getElementById('resultHint');
+  var emptyHint=document.getElementById('emptyHint');
+
+  function setOn(list,attr,val){list.forEach(function(b){b.classList.toggle('on',b.getAttribute(attr)===val);});}
+  function showTab(t){
+    state.tab=t;
+    panels.forEach(function(p){p.classList.toggle('on', (p.getAttribute('data-panel')===t) || (t==='mp'&&p.getAttribute('data-panel')==='pc'));});
+    // pc / mp 共用一个网格，仅切换 end 过滤与标题
+    var ttl=document.getElementById('pcTitle'), intro=document.getElementById('pcIntro');
+    if(t==='pc'||t==='mp'){
+      if(ttl)ttl.textContent = t==='pc'
+        ? '第一部分：平台（PC 端）· 24 个模块'
+        : '第二部分：小程序（移动端）· 11 个模块';
+      if(intro)intro.textContent = t==='pc'
+        ? '按 F-001～F-024 组织，逐模块五要素；业务规则引用主稿 §4 唯一口径，本页不重复定义。点击卡片内 STATE-* 可跳转到状态字典，字典内可反向跳回模块。'
+        : '按 F-101～F-111 组织，逐模块五要素；标题「小程序」不作范围限定（DEC-015 / C-01）。小程序非 PC 缩版，状态由 PC 回写、只读。';
+    }
+    setOn(tabBtns,'data-tab',t);
+    apply();
+  }
+  function clearFlash(){
+    document.querySelectorAll('.flash').forEach(function(e){e.classList.remove('flash');});
+  }
+  function flash(el){
+    if(!el)return;
+    clearFlash();
+    el.classList.add('flash');
+    try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){el.scrollIntoView();}
+    window.setTimeout(function(){el.classList.remove('flash');},2600);
+  }
+  function revealFor(id){
+    // 依据目标元素所在容器决定先切到哪个面板 / 端（不改变内容，仅可见性）
+    var el=document.getElementById(id);
+    if(!el)return null;
+    var t=null;
+    if(el.classList&&el.classList.contains('mod'))t=el.getAttribute('data-end');
+    else{
+      var card=el.closest?el.closest('.mod'):null;
+      if(card)t=card.getAttribute('data-end');
+    }
+    if(!t){
+      var panel=el.closest?el.closest('.panel'):null;
+      if(panel)t=panel.getAttribute('data-panel');
+    }
+    if(!t){
+      if(/^STATE-/.test(id))t='flow';
+      else if(/^PRD-G/.test(id)||/^ACTION-G/.test(id)||id==='PRD-G00')t='overview';
+    }
+    if(t)showTab(t);
+    return document.getElementById(id);
+  }
+  function goto(id){
+    var el=revealFor(id);
+    if(!el){hint.innerHTML='未找到编号 <b>'+esc(id)+'</b>';return;}
+    // 若目标卡片因筛选被隐藏，先放宽筛选（仅可见性）
+    if(el.classList&&el.classList.contains('mod')&&el.classList.contains('hidden')){
+      state.prio='all';state.stage='全部';state.q='';
+      searchBox.value='';
+      setOn(prioBtns,'data-prio','all');setOn(stageBtns,'data-stage','全部');
+      apply();
+    }
+    flash(el);
+    hint.innerHTML='已定位 <b>'+esc(id)+'</b>';
+  }
+
+  function apply(){
+    var cards=Array.prototype.slice.call(document.querySelectorAll('.mod'));
+    var shown=0;
+    cards.forEach(function(c){
+      var okEnd = (state.tab==='pc'&&c.getAttribute('data-end')==='pc') ||
+                  (state.tab==='mp'&&c.getAttribute('data-end')==='mp');
+      if(!okEnd){c.classList.add('hidden');return;}
+      var okPrio = state.prio==='all'||c.getAttribute('data-prio')===state.prio;
+      var stages=c.getAttribute('data-stages').split('|');
+      var okStage = state.stage==='全部'||stages.indexOf(state.stage)>=0;
+      var okQ = !state.q || c.getAttribute('data-search').indexOf(state.q)>=0;
+      var ok = okPrio&&okStage&&okQ;
+      c.classList.toggle('hidden',!ok);
+      if(ok)shown++;
+    });
+    // 搜索时若当前端无命中，提示另一端命中数（不自动切换、不重载、保留输入）
+    var other = state.tab==='pc'?'mp':'pc';
+    var otherCount = 0;
+    if(state.q && state.tab!=='overview' && state.tab!=='rules' && state.tab!=='flow' && state.tab!=='pending' && state.tab!=='ids'){
+      cards.forEach(function(c){if(c.getAttribute('data-end')===other && c.getAttribute('data-search').indexOf(state.q)>=0 && (state.prio==='all'||c.getAttribute('data-prio')===state.prio) && (state.stage==='全部'||c.getAttribute('data-stages').split('|').indexOf(state.stage)>=0))otherCount++;});
+    }
+    hint.innerHTML='当前显示 <b>'+shown+'</b> 个模块'+(state.q?('；另一端另有 <b>'+otherCount+'</b> 条匹配（切换视图查看）'):'');
+    emptyHint.style.display=(shown===0 && (state.tab==='pc'||state.tab==='mp'))?'block':'none';
+  }
+
+  tabBtns.forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'));});});
+  prioBtns.forEach(function(b){b.addEventListener('click',function(){state.prio=b.getAttribute('data-prio');setOn(prioBtns,'data-prio',state.prio);apply();});});
+  stageBtns.forEach(function(b){b.addEventListener('click',function(){state.stage=b.getAttribute('data-stage');setOn(stageBtns,'data-stage',state.stage);apply();});});
+  searchBox.addEventListener('input',function(){state.q=searchBox.value.trim().toLowerCase();apply();});
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    searchBox.value='';state.q='';state.prio='all';state.stage='全部';
+    setOn(prioBtns,'data-prio','all');setOn(stageBtns,'data-stage','全部');
+    apply();searchBox.focus();
+  });
+  document.getElementById('ACTION-G06').addEventListener('click',function(){
+    var v=searchBox.value.trim().toUpperCase();
+    if(!v){hint.innerHTML='请输入编号，如 <b>PRD-013</b> / <b>STATE-B05</b>';return;}
+    goto(v);
+  });
+
+  // 演示：编号双向定位（PRD 条目 → STATE 字典；STATE 字典 → 引用它的 PRD 条目）
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('[data-goto]'):null;
+    if(!t)return;
+    e.preventDefault();
+    goto(t.getAttribute('data-goto'));
+  });
+
+  // 演示：待确认折叠 / 展开（仅可见性，不改条款内容）
+  var qs=function(){return Array.prototype.slice.call(document.querySelectorAll('details.q'));};
+  document.getElementById('expandAll').addEventListener('click',function(){qs().forEach(function(d){d.open=true;});});
+  document.getElementById('collapseAll').addEventListener('click',function(){qs().forEach(function(d){d.open=false;});});
+
+  // 反向定位：状态字典内的 ↩ F-xxx 链接（data-goto=PRD-xxx）由上面的全局委托处理
+  apply();
+})();
+
+</script>
+</body>
+</html>

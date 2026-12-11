@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>区域层级 + 点位归属调整 · 预览</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+  --pri: #1565C0; --pri-d: #0F4C9A; --pri-l: #E8F1FC;
+  --ink: #1B2430; --ink-2: #4A5768; --ink-3: #7A8798;
+  --line: #E3E9F0; --bg: #F4F7FB; --card: #fff;
+  --ok: #2E7D32; --ok-bg: #EAF5EA; --warn: #B26A00; --warn-bg: #FDF3E2;
+}
+body {
+  margin: 0; padding: 22px 26px 30px;
+  background: var(--bg); color: var(--ink);
+  font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 19px; margin: 0 0 4px; letter-spacing: .2px; }
+.sub { color: var(--ink-3); font-size: 12.5px; margin-bottom: 16px; }
+.sub b { color: var(--ink-2); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(21,45,74,.05); }
+.card-hd { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.card-hd .tag { margin-left: auto; font-weight: 500; font-size: 12px; color: var(--ink-3); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid #F0F3F8; vertical-align: middle; }
+th { font-size: 12px; color: var(--ink-3); font-weight: 500; background: #FAFBFD; }
+tr:last-child td { border-bottom: none; }
+.name { font-weight: 600; }
+.meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.mut { color: var(--ink-3); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; }
+.chip.blue { background: var(--pri-l); color: var(--pri-d); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.lv { background: #EEF2F8; color: #5B6675; }
+.num { font-variant-numeric: tabular-nums; }
+.row-l2 td:first-child { background: linear-gradient(90deg, #FBFCFE, #fff); }
+.row-l3 td:first-child { background: #F7FAFE; }
+.hl { outline: 2px solid #B9D4F2; outline-offset: -2px; }
+.grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: 16px; margin-top: 16px; }
+.drawer { border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 30px rgba(21,45,74,.12); overflow: hidden; }
+.dw-hd { padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.dw-bd { padding: 14px 16px; }
+.note { display: flex; gap: 8px; background: var(--pri-l); color: #17457C; border-radius: 8px; padding: 9px 11px; font-size: 12px; line-height: 1.55; }
+.note i { font-style: normal; font-weight: 700; }
+.f-lab { display: block; font-size: 12px; color: var(--ink-2); margin: 12px 0 5px; }
+.f-lab em { color: #C62828; font-style: normal; margin-left: 2px; }
+.f-sel { width: 100%; height: 34px; border: 1px solid #D5DEE9; border-radius: 8px; padding: 0 9px; background: #fff; font-size: 13px; }
+.f-hint { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.5; }
+.dw-ft { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--line); background: #FBFCFE; }
+.btn { height: 33px; padding: 0 16px; border-radius: 8px; border: 1px solid #D5DEE9; background: #fff; font-size: 13px; cursor: default; }
+.btn.pri { background: var(--pri); border-color: var(--pri); color: #fff; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.rule { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.rule h4 { margin: 0 0 6px; font-size: 13px; }
+.rule ul { margin: 0; padding-left: 16px; color: var(--ink-2); font-size: 12px; line-height: 1.75; }
+.arrow { color: var(--ink-3); margin: 0 4px; }
+</style>
+</head>
+<body>
+
+<h1>区域支持上下级 · 上级可见下级数据</h1>
+<div class="sub">区域从一张平表变成一棵树：<b>湖州市 → 南浔区 → 南浔镇</b>。上级区域的合作方<b>看得到</b>下级区域的点位与站点，但<b>改不了</b>——归属仍按各区域自己的合作方算，合同主体不混。</div>
+
+<div class="card">
+  <div class="card-hd">区域管理<span class="tag">区域 4 个 · 有下级 2 个</span></div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%">区域</th><th>城市</th><th>归属合作方</th>
+        <th class="num">点位</th><th class="num">站点</th><th class="num">柜位</th><th>状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-l2">
+        <td>
+          <div class="name">湖州市 <span class="chip lv">L1</span></div>
+          <div class="meta num">C-11 · 顶级 · 下级 2 个</div>
+        </td>
+        <td><span class="mut">湖州市</span></td>
+        <td><span class="chip warn">未分配</span><div class="meta">无合作方承接</div></td>
+        <td class="num">0<div class="meta">含下级 14</div></td>
+        <td class="num">0<div class="meta">启用 0 个</div></td>
+        <td class="num">0<div class="meta">已租 0 个</div></td>
+        <td><span class="chip warn">未分配</span></td>
+      </tr>
+      <tr class="row-l3 hl">
+        <td style="padding-left:32px">
+          <span class="mut">└ </span><span class="name">南浔区</span> <span class="chip lv">L2</span>
+          <div class="meta num">C-12 · 上级 湖州市 · 下级 1 个</div>
+        </td>
+        <td><span class="mut">湖州市</span></td>
+        <td><span class="chip blue">杭州巧储</span><div class="meta">合作中</div></td>
+        <td class="num">9<div class="meta">含下级 12</div></td>
+        <td class="num">1<div class="meta">启用 1 个</div></td>
+        <td class="num">6<div class="meta">已租 3 个</div></td>
+        <td><span class="chip ok">已分配</span></td>
+      </tr>
+      <tr class="row-l3">
+        <td style="padding-left:52px">
+          <span class="mut">└ </span><span class="name">南浔镇</span> <span class="chip lv">L3</span>
+          <div class="meta num">C-13 · 上级 南浔区</div>
+        </td>
+        <td><span class="mut">湖州市</span></td>
+        <td><span class="chip blue">群力资产</span><div class="meta">合作中</div></td>
+        <td class="num">3</td>
+        <td class="num">0<div class="meta">启用 0 个</div></td>
+        <td class="num">0<div class="meta">已租 0 个</div></td>
+        <td><span class="chip ok">已分配</span></td>
+      </tr>
+      <tr>
+        <td style="padding-left:32px">
+          <span class="mut">└ </span><span class="name">吴兴区</span> <span class="chip lv">L2</span>
+          <div class="meta num">C-14 · 上级 湖州市</div>
+        </td>
+        <td><span class="mut">湖州市</span></td>
+        <td><span class="chip warn">未分配</span><div class="meta">无合作方承接</div></td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td><span class="chip warn">未分配</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-hd">点位详情 · 调整区县 / 合作方<span class="tag">仅初选未接收</span></div>
+    <div style="padding:14px 16px">
+      <div class="note"><i>i</i><div>现场把「南浔」报成了「吴兴」、把同一现场报给了别家合作方，是清库后最常见的数据错。接收前改掉成本最低；一旦进入规划，归属会绑住整条链路。</div></div>
+      <table style="margin-top:10px">
+        <tr><th style="width:110px">点位</th><td><b>南林嘉园东南门</b> <span class="mut num">XJ-2026-0014</span></td></tr>
+        <tr><th>现状</th><td><span class="chip warn">吴兴区</span><span class="arrow">/</span><span class="chip warn">未分配合作方</span></td></tr>
+        <tr><th>调整后</th><td><span class="chip ok">南浔区</span><span class="arrow">/</span><span class="chip blue">杭州巧储</span></td></tr>
+        <tr><th>留痕</th><td class="mut">点位日志「调整归属：区县 吴兴区 → 南浔区，合作方 未分配 → 杭州巧储」＋审计日志按编码可查</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="drawer">
+    <div class="dw-hd">调整归属 · 南林嘉园东南门</div>
+    <div class="dw-bd">
+      <div class="note" style="margin-bottom:2px"><i>i</i><div>区县决定台账与考核口径，合作方决定谁能看到它。</div></div>
+      <label class="f-lab">所属区县<em>*</em></label>
+      <select class="f-sel">
+        <option>湖州市（未分配合作方）</option>
+        <option selected>　└ 南浔区（杭州巧储）</option>
+        <option>　　└ 南浔镇（群力资产）</option>
+        <option>　└ 吴兴区（未分配合作方）</option>
+      </select>
+      <div class="f-hint">括号里是该区县当前归属的合作方，改名/划转后自动同步</div>
+
+      <label class="f-lab">归属合作方<em>*</em></label>
+      <select class="f-sel">
+        <option selected>杭州巧储 · 杭州巧储新能源科技有限公司</option>
+        <option>群力资产 · 群力资产管理有限公司</option>
+      </select>
+      <div class="f-hint">必须负责所选区县；不负责时保存会被拒绝，并提示它实际管哪些区域</div>
+    </div>
+    <div class="dw-ft"><button class="btn">取消</button><button class="btn pri">确认调整</button></div>
+  </div>
+</div>
+
+<div class="rules">
+  <div class="rule">
+    <h4>层级怎么用</h4>
+    <ul>
+      <li>新增/编辑区域时可挂「上级区域」</li>
+      <li>最多 5 级，不能挂到自己的下级（防成环）</li>
+      <li>有下级的区域不能删，先迁走下级</li>
+    </ul>
+  </div>
+  <div class="rule">
+    <h4>谁能看到谁</h4>
+    <ul>
+      <li>上级区域的合作方：看到下级点位/站点</li>
+      <li>现场人员不放大范围，仍只看自己相关</li>
+      <li>下级数据仍记在它自己的合作方名下</li>
+    </ul>
+  </div>
+  <div class="rule">
+    <h4>谁能改</h4>
+    <ul>
+      <li>改归属：我方规划 / 运营（point.receive）</li>
+      <li>上级只能看，改下级会被拒绝</li>
+      <li>进入规划后归属锁定，只能走归档</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

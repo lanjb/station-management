@@ -1,0 +1,46 @@
+{
+  "description": "换电站管理（小程序端）· F-101～F-111",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "node_modules" },
+      { "type": "folder", "value": "tests" },
+      { "type": "file", "value": "README.md" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "nodeModules": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "scopeDataCheck": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": true,
+    "useIsolateContext": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.5",
+  "appid": "wx883f6f12ba310053",
+  "projectname": "hzd-station-manage",
+  "condition": {
+    "miniprogram": {
+      "list": [
+        { "name": "工作台", "pathName": "pages/home/home", "query": "", "scene": null },
+        { "name": "初选上报", "pathName": "pages/report/report", "query": "", "scene": null },
+        { "name": "租户侧", "pathName": "pages/tenant/tenant", "query": "", "scene": null }
+      ]
+    }
+  }
+}

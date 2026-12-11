@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>换电站管理 · 现场作业端 用户手册</title>
+<style>
+  :root{
+    --blue:#1565C0; --blue-d:#0F4C9A; --blue-l:#E8F1FC;
+    --ink:#1C2530; --ink2:#43505F; --ink3:#6B7887;
+    --line:#E2E7EE; --bg:#F3F5F9;
+    --warn:#B26A00; --warn-bg:#FFF6E6;
+    --danger:#C62828; --danger-bg:#FDECEC;
+    --ok:#1B7F5C; --ok-bg:#E9F7F1;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+    font-size:10.5pt; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .doc{width:210mm;margin:20px auto 60px;background:#fff;padding:16mm 15mm 20mm;box-shadow:0 6px 28px rgba(20,40,70,.14);}
+
+  /* 封面 */
+  .cover{background:linear-gradient(140deg,#0F4C9A 0%,#1565C0 55%,#1E7FD4 100%);
+    color:#fff;border-radius:10px;padding:26mm 14mm 16mm;position:relative;overflow:hidden;}
+  .cover::after{content:"";position:absolute;right:-40mm;top:-30mm;width:110mm;height:110mm;
+    border-radius:50%;background:rgba(255,255,255,.07);}
+  .cover .mark{width:16mm;height:16mm;border-radius:5mm;background:#fff;color:var(--blue-d);
+    font-size:20pt;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .cover h1{font-size:26pt;line-height:1.3;margin:10mm 0 0;letter-spacing:1px;}
+  .cover .sub{font-size:12pt;opacity:.9;margin-top:3mm;}
+  .cover .line{width:26mm;height:3px;background:#fff;opacity:.8;margin:9mm 0;}
+  .cover .meta{margin-top:14mm;font-size:9.5pt;line-height:2;opacity:.95;}
+  .cover .meta b{display:inline-block;width:22mm;opacity:.75;font-weight:400;}
+  .cover .tags{margin-top:8mm;display:flex;gap:6px;flex-wrap:wrap;}
+  .cover .tags span{font-size:8.5pt;padding:2px 9px;border:1px solid rgba(255,255,255,.55);border-radius:20px;}
+
+  /* 标题层级 */
+  h2{font-size:15pt;color:var(--blue-d);margin:14mm 0 5mm;padding-left:9px;border-left:4px solid var(--blue);
+    line-height:1.35;page-break-after:avoid;}
+  h2 .no{color:var(--blue);opacity:.5;font-weight:700;margin-right:6px;}
+  h3{font-size:11.5pt;color:var(--ink);margin:7mm 0 2.5mm;page-break-after:avoid;}
+  h3::before{content:"";display:inline-block;width:6px;height:6px;background:var(--blue);
+    border-radius:2px;margin-right:7px;vertical-align:middle;}
+  h4{font-size:10.5pt;margin:5mm 0 2mm;color:var(--ink2);}
+  p{margin:0 0 2.5mm;}
+  ul,ol{margin:0 0 3mm;padding-left:5.5mm;}
+  li{margin:1.2mm 0;}
+  li::marker{color:var(--blue);}
+  strong{color:var(--ink);}
+  code{background:#F0F3F8;border:1px solid var(--line);border-radius:3px;padding:0 4px;
+    font-family:Consolas,Monaco,monospace;font-size:9pt;color:var(--blue-d);}
+
+  /* 卡片 / 提示 */
+  .box{border:1px solid var(--line);border-radius:8px;padding:4mm 5mm;margin:3mm 0 4mm;background:#FCFDFF;}
+  .box .bt{font-weight:700;color:var(--blue-d);margin-bottom:1.5mm;display:block;}
+  .tip{background:var(--blue-l);border-left:3px solid var(--blue);}
+  .tip .bt{color:var(--blue-d);}
+  .warn{background:var(--warn-bg);border-left:3px solid var(--warn);}
+  .warn .bt{color:var(--warn);}
+  .danger{background:var(--danger-bg);border-left:3px solid var(--danger);}
+  .danger .bt{color:var(--danger);}
+  .ok{background:var(--ok-bg);border-left:3px solid var(--ok);}
+  .ok .bt{color:var(--ok);}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:3mm 0 4mm;font-size:9.5pt;page-break-inside:avoid;}
+  th,td{border:1px solid var(--line);padding:2.2mm 3mm;text-align:left;vertical-align:top;}
+  th{background:#F2F6FC;color:var(--blue-d);font-weight:700;}
+  td.k{width:34mm;color:var(--ink2);background:#FAFBFD;}
+  tbody tr:nth-child(even) td:not(.k){background:#FCFDFF;}
+
+  /* 步骤 */
+  .steps{counter-reset:s;margin:3mm 0 4mm;}
+  .step{position:relative;padding:0 0 0 11mm;margin-bottom:3.5mm;page-break-inside:avoid;}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:.3mm;
+    width:7mm;height:7mm;border-radius:50%;background:var(--blue);color:#fff;
+    font-size:9pt;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .step .st{font-weight:700;display:block;margin-bottom:.6mm;}
+  .step .sd{color:var(--ink2);font-size:9.8pt;}
+
+  /* 主线流程图 */
+  .flow{display:grid;grid-template-columns:1fr 4mm 1fr 4mm 1fr 4mm 1fr 4mm 1fr;align-items:stretch;margin:4mm 0 5mm;}
+  .flow .n{border:1px solid var(--line);border-radius:7px;padding:3mm 2.4mm;background:#FBFCFE;display:flex;flex-direction:column;}
+  .flow .n .t{font-size:9.5pt;font-weight:700;color:var(--blue-d);}
+  .flow .n .d{font-size:8.5pt;color:var(--ink3);line-height:1.5;margin-top:1mm;}
+  .flow .n .who{align-self:flex-start;font-size:7.6pt;padding:0 5px;border-radius:3px;margin-top:auto;padding-top:1px;}
+  .who.mini{background:#E8F1FC;color:var(--blue-d);}
+  .who.pc{background:#EDEAFB;color:#5B45B0;}
+  .flow .ar{display:flex;align-items:center;justify-content:center;color:#B9C4D2;font-size:11pt;}
+
+  /* 目录 */
+  .toc{border:1px solid var(--line);border-radius:8px;padding:5mm 6mm;background:#FCFDFF;}
+  .toc ol{list-style:none;padding:0;margin:0;column-count:2;column-gap:10mm;}
+  .toc li{display:flex;justify-content:space-between;gap:4mm;padding:1.4mm 0;border-bottom:1px dotted #DCE3EC;font-size:10pt;}
+  .toc li .n{color:var(--blue);font-weight:700;margin-right:4px;}
+  .toc li span.p{color:var(--ink3);font-size:9pt;}
+
+  .kv{display:flex;gap:3mm;flex-wrap:wrap;margin:2mm 0 4mm;}
+  .kv .i{flex:1 1 30%;border:1px solid var(--line);border-radius:7px;padding:2.5mm 3mm;background:#FBFCFE;}
+  .kv .i .a{font-size:8.5pt;color:var(--ink3);}
+  .kv .i .b{font-weight:700;color:var(--blue-d);font-size:10pt;margin-top:.5mm;}
+
+  .foot{margin-top:12mm;padding-top:3mm;border-top:1px solid var(--line);
+    color:var(--ink3);font-size:8.5pt;display:flex;justify-content:space-between;}
+
+  .pb{page-break-before:always;}
+
+  @media print{
+    body{background:#fff;font-size:10pt;}
+    .doc{width:auto;margin:0;padding:0;box-shadow:none;}
+    .cover{border-radius:0;padding:0 14mm;min-height:257mm;
+      display:flex;flex-direction:column;justify-content:center;}
+    a{color:inherit;text-decoration:none;}
+  }
+  @page{size:A4;margin:15mm 14mm;}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <!-- ================= 封面 ================= -->
+  <div class="cover">
+    <div class="mark">换</div>
+    <h1>换电站管理<br>现场作业端 · 用户手册</h1>
+    <div class="sub">微信小程序 · 初选上报 / 建设反馈 / 验收配合 / 巡检 / 工单</div>
+    <div class="line"></div>
+    <div class="meta">
+      <div><b>适用对象</b>合作方现场人员、合作方管理员、我方现场人员、租户</div>
+      <div><b>版本</b>V1.0（2026-12-02）</div>
+      <div><b>对应系统</b>换电站管理小程序 + PC 端管理后台（同一份数据库）</div>
+      <div><b>配套文件</b>《现场操作一页纸》（打印后随身携带）</div>
+    </div>
+    <div class="tags">
+      <span>不用密码</span><span>手机号登录</span><span>数据与 PC 端实时一致</span><span>离线不可提交</span>
+    </div>
+  </div>
+
+  <!-- ================= 目录 ================= -->
+  <h2 class="pb"><span class="no">0</span>这本手册怎么用</h2>
+  <p>现场的事情只有三段：<strong>把点报上来、把站建起来、把验收配合完</strong>。后面还有巡检和工单两件日常事。手册按这五件事排列，每一章都是一个完整动作，不需要按顺序读——遇到什么翻什么。</p>
+  <p>第一次用，只读第 1、2 章和第 4 章即可开工；施工队加读第 6 章；验收阶段读第 7 章。</p>
+
+  <div class="toc">
+    <ol>
+      <li><span><i class="n">1</i>三件事与一条主线</span><span class="p">流程</span></li>
+      <li><span><i class="n">2</i>第一次登录</span><span class="p">登录</span></li>
+      <li><span><i class="n">3</i>工作台</span><span class="p">总览</span></li>
+      <li><span><i class="n">4</i>初选上报（最常用）</span><span class="p">六步</span></li>
+      <li><span><i class="n">5</i>点位详情与现场修订</span><span class="p">改资料</span></li>
+      <li><span><i class="n">6</i>建设任务与挂起</span><span class="p">施工</span></li>
+      <li><span><i class="n">7</i>验收现场配合</span><span class="p">整改</span></li>
+      <li><span><i class="n">8</i>站点、柜位与巡检</span><span class="p">日常</span></li>
+      <li><span><i class="n">9</i>工单接单与回单</span><span class="p">回单</span></li>
+      <li><span><i class="n">10</i>消息与「我的」</span><span class="p">设置</span></li>
+      <li><span><i class="n">11</i>常见问题 12 条</span><span class="p">排障</span></li>
+      <li><span><i class="n">12</i>附录：状态速查与现场铁律</span><span class="p">速查</span></li>
+    </ol>
+  </div>
+
+  <div class="box tip" style="margin-top:5mm">
+    <span class="bt">先记住一句话</span>
+    小程序是<strong>现场的手</strong>，不是大脑。你能做的写在按钮上；<strong>规划结论、验收结论、站点启用、柜位状态这四样只能由我方在 PC 端写回，小程序里看到的都是结果，改不了也不该改</strong>。
+  </div>
+
+  <!-- ================= 1 ================= -->
+  <h2 class="pb"><span class="no">1</span>三件事与一条主线</h2>
+
+  <div class="flow">
+    <div class="n"><div class="t">初选上报</div><div class="d">取点、拍三类照片</div><span class="who mini">小程序</span></div>
+    <div class="ar">›</div>
+    <div class="n"><div class="t">规划评估</div><div class="d">评估并下达方案</div><span class="who pc">PC 端</span></div>
+    <div class="ar">›</div>
+    <div class="n"><div class="t">建设反馈</div><div class="d">交资料或申请挂起</div><span class="who mini">小程序</span></div>
+    <div class="ar">›</div>
+    <div class="n"><div class="t">验收判定</div><div class="d">合格 / 不合格复验</div><span class="who pc">PC 端</span></div>
+    <div class="ar">›</div>
+    <div class="n"><div class="t">建站启用</div><div class="d">建站并启用柜位</div><span class="who pc">PC 端</span></div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:26mm">环节</th><th>谁做</th><th>在哪做</th><th>做完的标志</th></tr></thead>
+    <tbody>
+      <tr><td>初选上报</td><td>合作方现场人员</td><td>小程序 · 初选上报</td><td>生成点位编号，状态「待规划」</td></tr>
+      <tr><td>规划评估</td><td>我方规划岗</td><td>PC 端 · 点位规划</td><td>结论「建设 / 不建设」，建设则下达方案</td></tr>
+      <tr><td>建设反馈</td><td>合作方施工</td><td>小程序 · 站点建设</td><td>提交完工资料 → 「待验收」；或申请挂起</td></tr>
+      <tr><td>验收判定</td><td>我方验收岗</td><td>PC 端 · 建设与验收</td><td>「验收合格」或「不合格需整改」</td></tr>
+      <tr><td>建站启用</td><td>我方平台</td><td>PC 端 · 启用</td><td>站点与柜位生成，柜位状态变「可租赁」</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <span class="bt">两个最容易踩的误解</span>
+    ① <strong>「验收合格」不等于「已建站」</strong>。合格只代表可以建站，站点与柜位还要由我方在 PC 端启用；启用前柜位不能签合同、不产生租金。<br>
+    ② <strong>「已提交」不等于「已通过」</strong>。提交只是把你的资料送到验收岗面前，判定不在你手里，别在提交后反复点。
+  </div>
+
+  <!-- ================= 2 ================= -->
+  <h2><span class="no">2</span>第一次登录</h2>
+
+  <h3>2.1 登录只用手机号，没有密码、没有验证码、没有绑定码</h3>
+  <p>账号由我方管理员在 PC 端「系统 → 用户与角色」注册，注册时填的<strong>手机号就是你的登录凭据</strong>。第一次登录只要三步：</p>
+
+  <div class="steps">
+    <div class="step"><span class="st">打开小程序「换电站管理」</span><span class="sd">微信里搜到或扫同事发的小程序码，首次打开会请求位置与相机权限，全部点「允许」。</span></div>
+    <div class="step"><span class="st">输入管理员给你开通的手机号</span><span class="sd">11 位手机号，不要输错位数。</span></div>
+    <div class="step"><span class="st">点「进入系统」</span><span class="sd">手机号与库里账号一致就直接进工作台；系统同时把你当前这个微信记在该账号上。</span></div>
+  </div>
+
+  <div class="box ok">
+    <span class="bt">第二次开始不用登录</span>
+    微信已经记在账号上，以后打开小程序<strong>直接进工作台</strong>。只有换手机、换微信、清过微信缓存，或者管理员解绑过，才会重新让你输手机号。
+  </div>
+
+  <h3>2.2 登录不进去，先看提示语</h3>
+  <table>
+    <thead><tr><th style="width:52mm">屏幕上的提示</th><th>真实原因</th><th style="width:52mm">你该做什么</th></tr></thead>
+    <tbody>
+      <tr><td>该手机号还没有开通账号</td><td>号码输错，或管理员还没注册这个号</td><td>核对号码；仍不行找管理员注册，别自己注册</td></tr>
+      <tr><td>该手机号已绑定其他微信</td><td>这个号之前被别人（或你的旧手机）登录过</td><td>找管理员在 PC 端「解绑微信」，再用本机登录</td></tr>
+      <tr><td>账号已停用</td><td>人员离场或岗位调整后被停用</td><td>联系管理员恢复</td></tr>
+      <tr><td>手机号格式不正确</td><td>不是 11 位数字</td><td>重输，注意别带空格和横线</td></tr>
+      <tr><td>请求没有到达服务器</td><td>手机网络问题，或小程序域名未就绪</td><td>换网络重试；仍不行截图「登录诊断」给管理员</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box tip">
+    <span class="bt">登录失败时页面上会出现「登录诊断」</span>
+    它写清是<strong>请求根本没发出去</strong>，还是<strong>微信把登录凭据拒了</strong>。点「复制诊断信息」发给管理员，比只说「登不上」快得多。
+  </div>
+
+  <h3>2.3 换手机、换人、离场</h3>
+  <ul>
+    <li><strong>换手机</strong>：管理员在 PC 端点「解绑微信」→ 新手机用手机号登录，会自动重新绑定。</li>
+    <li><strong>换人做这个点位</strong>：不要两个人共用一个手机号。手机号是身份，共用会让「谁上报的、谁验收的」全乱。让管理员给新人单独注册。</li>
+    <li><strong>人员离场</strong>：管理员停用账号，立即失效，历史记录保留。</li>
+  </ul>
+
+  <div class="box danger">
+    <span class="bt">红线</span>
+    不要用公共号、不要把自己的手机号借给合作方的人登录。所有上报与回单都会记在这个手机号对应的名字上，出了问题追的是这个人。
+  </div>
+
+  <!-- ================= 3 ================= -->
+  <h2 class="pb"><span class="no">3</span>工作台：打开就看这四块</h2>
+  <p>底部五个页签：<strong>工作台 / 点位 / 站点 / 工单 / 我的</strong>。工作台是总览，一天开始看一眼就够。</p>
+
+  <h3>3.1 我的待办（四格数字）</h3>
+  <div class="kv">
+    <div class="i"><div class="a">待规划</div><div class="b">已报上去，等我方评估</div></div>
+    <div class="i"><div class="a">规划中</div><div class="b">我方正在编方案</div></div>
+    <div class="i"><div class="a">建设中</div><div class="b">方案已下达，等你施工反馈</div></div>
+    <div class="i"><div class="a">待验收</div><div class="b">资料已交，等我方判定</div></div>
+  </div>
+  <p>四个数字点进去都能到对应列表。<strong>「建设中」有数字＝你手上有活没干</strong>，这是每天第一个要看的地方。</p>
+
+  <h3>3.2 其余四块</h3>
+  <ul>
+    <li><strong>快捷入口</strong>：初选上报 / 站点建设 / 点位台账 / 站点柜位 / 工单，用法与底部页签一致。</li>
+    <li><strong>站点与柜位</strong>：站点数、可租赁柜位、空置柜位与出租率。只读，数字由 PC 端回写。</li>
+    <li><strong>待处理工单</strong>：最多显示 3 条，点「全部」进工单页。</li>
+    <li><strong>本月巡检未完成</strong>：列出本月还没打卡的站点，点一下直接去打卡。</li>
+  </ul>
+
+  <div class="box tip">
+    <span class="bt">顶部那一行小字很重要</span>
+    写着你的姓名、单位和<strong>数据范围</strong>（例如「南浔区 · 全部站点」或「负责 3 个站点」）。<strong>看不到某个点位，多半不是没数据，是它不在你的范围内</strong>。范围由管理员在「我的团队」里分配。
+  </div>
+
+  <div class="box warn">
+    <span class="bt">下拉刷新才是真的刷新</span>
+    PC 端刚改完状态，小程序不会自动跳。在列表页<strong>往下拉一下</strong>，会重新连统一库取最新数据。只是退出去再进来，可能还是旧的缓存。
+  </div>
+
+  <!-- ================= 4 ================= -->
+  <h2 class="pb"><span class="no">4</span>初选上报：现场最容易做错的一步</h2>
+  <p>凡是现场看到能落柜的位置（店门口非机动车位、小区出入口、外卖站点旁、工地生活区），<strong>当场就报，不要等回办公室整理</strong>。坐标和照片必须是现场的。</p>
+
+  <h3>4.1 六步报一个点</h3>
+  <div class="steps">
+    <div class="step"><span class="st">站到点位现场，再打开「初选上报」</span><span class="sd">页面打开会自动取一次坐标。若显示「定位未成功」，点一下取点框重试；偏差大就点「重新取点」。</span></div>
+    <div class="step"><span class="st">在地图上核对位置</span><span class="sd">点「在地图上核对位置并补全地址」，把图钉拖到柜子实际要落的位置（不是路口、不是马路对面），顺手把门牌号或参照物补进地址。</span></div>
+    <div class="step"><span class="st">填点位名称与地址</span><span class="sd">名称写清「在哪 + 什么位置」，例：<code>市心广场东侧非机动车位</code>；地址写「道路 + 门牌 / 参照物」。</span></div>
+    <div class="step"><span class="st">写现场备注（强烈建议填）</span><span class="sd">周边人流、有没有竞品换电柜、配电箱在哪、能不能接 380V、业主好不好说话。200 字以内，规划岗就是靠这段话判断的。</span></div>
+    <div class="step"><span class="st">确认所属区县</span><span class="sd">区县决定这个点归哪个合作方、算谁的业绩。<strong>选错＝对方看不到、你也算不到</strong>。不确定就问一句再报。</span></div>
+    <div class="step"><span class="st">拍三类照片，然后提交</span><span class="sd">现场 / 周边 / 供电，缺任一类按钮点不动。提交后页面出现结果卡，<strong>把点位编号记下来</strong>（后续所有沟通都用这个编号）。</span></div>
+  </div>
+
+  <h3>4.2 三类照片拍什么</h3>
+  <table>
+    <thead><tr><th style="width:24mm">类别</th><th style="width:46mm">要拍到的内容</th><th>怎么拍才不被退回</th></tr></thead>
+    <tbody>
+      <tr><td><strong>现场照片</strong></td><td>点位现状全景：地面、可用宽度、背后墙面</td><td>退后 3–5 米横拍，把整个柜位范围框进去，别只拍地面</td></tr>
+      <tr><td><strong>周边照片</strong></td><td>人流、道路、相邻业态（奶茶店、餐饮、外卖站点）</td><td>顺着人流方向拍一张，再拍一张能看出隔壁是什么店</td></tr>
+      <tr><td><strong>供电照片</strong></td><td>配电箱、空开、电表、接入位置</td><td>配电箱打开拍内部，铭牌上的容量数字要拍清楚</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box danger">
+    <span class="bt">三条硬规矩</span>
+    ① <strong>必须现拍</strong>，不要从相册选旧图——系统会记录拍摄时间与位置，对不上会被退回。<br>
+    ② <strong>三类缺一不可</strong>，每类至少 1 张、最多 6 张；拍糊了先删掉再补。<br>
+    ③ <strong>不要用微信「文件传输助手」发照片给规划岗代替上报</strong>。微信里的照片不进系统，等于没报。
+  </div>
+
+  <h3>4.3 提交之后</h3>
+  <ul>
+    <li>状态变「<strong>待规划</strong>」，等我方在地图上评估；状态一变，消息里会有通知。</li>
+    <li>同一个位置重复提交，系统只保留一条，不会重复占位。</li>
+    <li>在「点位」页能看到自己报的全部点位，按状态筛：全部 / 待推进 / 待规划 / 规划中 / 已批准 / 建设中 / 整改中 / 待验收 / 已启用 / 替补 / 无效。</li>
+  </ul>
+
+  <!-- ================= 5 ================= -->
+  <h2 class="pb"><span class="no">5</span>点位详情与现场修订</h2>
+  <p>在「点位」页点任意一条进详情。这里从上到下是：位置与坐标 → 初选资料（三类照片）→ 建设任务（方案与附件）→ 完工资料 → 验收记录 → 状态轨迹。</p>
+
+  <h3>5.1 报错了可以改，但有窗口期</h3>
+  <table>
+    <thead><tr><th style="width:34mm">什么时候</th><th>能不能改</th></tr></thead>
+    <tbody>
+      <tr><td>待规划（我方还没接收）</td><td><strong>能改</strong>。详情页右上出现「编辑并重新拍照 ›」</td></tr>
+      <tr><td>已被我方接收、进入规划</td><td><strong>锁定</strong>，只能联系规划岗调整</td></tr>
+      <tr><td>已下达方案 / 建设中 / 验收中</td><td>锁定。要变更走「挂起」或联系我方</td></tr>
+    </tbody>
+  </table>
+
+  <h4>能改什么</h4>
+  <p>名称、地址、现场备注、<strong>坐标（重新取点）</strong>、三类照片——全部可以重填重拍。</p>
+
+  <h4>不能改什么</h4>
+  <p><strong>所属区县</strong>。区县决定归属主体与合同关系，改了等于换了个点，不允许。确实报错了区县，联系管理员处理。</p>
+
+  <h3>5.2 改的时候要注意</h3>
+  <ul>
+    <li>进编辑页<strong>不会自动定位</strong>，页面上显示的是原点位坐标；只有你点「重新取点」才会更新——避免你人在办公室、坐标被悄悄改成办公室。</li>
+    <li>如果提示「有 N 张旧照片当时没上传成功，已自动清掉」，说明那几张当时网络没传上去，PC 端从来没看到过。<strong>必须重拍补齐</strong>，否则提交仍是缺类。</li>
+    <li>保存是<strong>原地更新</strong>，点位编号不变；详情页会留一行「现场修订 · 第 N 次 · 谁 · 什么时候」。</li>
+    <li>保存成功后，PC 端规划页<strong>立即</strong>能看到新资料，不需要另外通知。</li>
+  </ul>
+
+  <div class="box tip">
+    <span class="bt">建设任务的附件也能在手机上看</span>
+    详情页「建设任务」里有方案附件（平面图、施工图、PDF 说明）。<strong>图片点开直接看大图，PDF 点开直接打开</strong>，不用回电脑。现场对不上方案时，先看附件再决定要不要挂起。
+  </div>
+
+  <!-- ================= 6 ================= -->
+  <h2 class="pb"><span class="no">6</span>建设任务：能建就交资料，建不了就挂起</h2>
+  <p>入口有三处：工作台 →「站点建设」；工作台待办里点「建设中」；点位详情底部按钮。列表按「待建设 / 建设中 / 待验收 / 已挂起」分组，<strong>挂起原因和验收结果直接印在卡片上</strong>，不用点进去猜。</p>
+
+  <h3>6.1 先看方案，再动手</h3>
+  <p>点「查看方案」进建设页，上半部分是 PC 端下达的方案（只读）：</p>
+  <ul>
+    <li><strong>柜位数 N</strong>：这次要落几个柜位，直接决定场地要多大</li>
+    <li><strong>供电条件</strong>：要多少 kW、单相还是三相——这是现场最常卡住的一项</li>
+    <li><strong>施工要求</strong>：基础做法、接地、消防间距等</li>
+    <li><strong>方案附件</strong>：图纸与说明，点开就看</li>
+  </ul>
+
+  <div class="box danger">
+    <span class="bt">方案没下达，不要动工</span>
+    页面显示「建设方案尚未下达，先不要动工」时，说明规划岗还在编方案。此时动工，柜位数和位置十有八九要返工。
+  </div>
+
+  <h3>6.2 两个按钮，二选一</h3>
+  <p>页面中间有「可以建设 / 无法建设」两个切换。先在现场把方案核对一遍：柜位落点够不够、电源容量够不够、承重与消防过不过、施工车能不能进。</p>
+
+  <h4>A · 可以建设 → 采集完工资料，提交验收</h4>
+  <div class="steps">
+    <div class="step"><span class="st">拍四类照片（必填）</span><span class="sd">柜位照片（落地与固定）、供电照片（接线、空开、接地）、现场照片（完工整体环境）、电表照片（读数特写，数字要清晰）。另有「设备照片」拍柜体铭牌/序列号，选填，但拍了后期对账省事。</span></div>
+    <div class="step"><span class="st">抄电表首读</span><span class="sd">照抄电表当前读数（kWh）。这是后续电费结算的<strong>起始读数</strong>，抄错会一路错下去；数字拍不清会被退回。并网前确实没有读数可以留空。</span></div>
+    <div class="step"><span class="st">填电表编号、柜体数量与编号</span><span class="sd">表号照抄；柜体编号按实际，例 <code>GB-001、GB-002</code>。</span></div>
+    <div class="step"><span class="st">写施工说明（建议填）</span><span class="sd">实际施工与方案的差异、遗留问题，200 字以内。有差异不写，验收时一定被问。</span></div>
+    <div class="step"><span class="st">点「提交验收申请」</span><span class="sd">状态转「待验收」，页面立刻变只读。</span></div>
+  </div>
+
+  <h4>B · 无法建设 → 申请挂起</h4>
+  <div class="steps">
+    <div class="step"><span class="st">选原因</span><span class="sd">供电容量不足 / 场地未落实 / 业主或物业不同意 / 承重或消防不满足 / 进场条件受限 / 现场条件与方案不一致 / 其他。</span></div>
+    <div class="step"><span class="st">写清现场情况（至少 5 个字，别糊弄）</span><span class="sd">例：<code>配电箱只有单相 220V，方案要求 380V 60kW，需先向供电所申请增容</code>。这段话决定我方怎么处理。</span></div>
+    <div class="step"><span class="st">提交挂起申请</span><span class="sd">站点停在建设阶段不再推进；我方在 PC 端看到原因与备注，条件具备后「恢复建设」，本页重新可提交。</span></div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">挂起不是结案，硬上才是灾难</span>
+    挂起后点位不会消失，只是停住等你方解决条件。反过来，条件不满足硬建，验收一定不合格，柜子搬一遍、钱赔一遍、时间再走一遍。<strong>拿不准就挂起，写明原因，这是正确动作，不是失误。</strong>
+  </div>
+
+  <h3>6.3 提交之后会发生什么</h3>
+  <table>
+    <thead><tr><th style="width:30mm">结果</th><th>你会看到</th><th style="width:52mm">下一步</th></tr></thead>
+    <tbody>
+      <tr><td>待验收</td><td>页面只读，显示已提交的电表首读与柜体编号</td><td>等我方判定，别重复提交</td></tr>
+      <tr><td>验收合格</td><td>「已通过验收 · 第 N 轮 · 谁 · 何时」</td><td>现场这条线结束，等我方启用站点，不用再操作</td></tr>
+      <tr><td>不合格需整改</td><td>红条写明驳回原因，按钮变「整改后重传」</td><td>按原因整改，重拍柜位/供电/现场照片，重新提交复验</td></tr>
+      <tr><td>已挂起</td><td>卡片上写原因、说明、申请人、时间</td><td>等我方恢复；也可点「查看挂起」核对内容</td></tr>
+    </tbody>
+  </table>
+  <p>复验次数<strong>不限制</strong>，每一轮记录都保留，历史不会被覆盖。所以宁可整改到位再交，也不要为了「先交一次」草草上传。</p>
+
+  <!-- ================= 7 ================= -->
+  <h2 class="pb"><span class="no">7</span>验收现场配合</h2>
+  <p>验收结论<strong>只由我方验收岗在 PC 端判定</strong>，小程序里没有「判定合格」这个按钮，也不该有。现场能做的是配合：拍照、说明、按驳回原因整改。</p>
+
+  <h3>7.1 什么时候用到</h3>
+  <p>点位详情底部出现「验收现场配合」按钮时。通常两种情况：验收岗要求补充现场情况，或上一轮不合格需要整改复拍。</p>
+
+  <div class="steps">
+    <div class="step"><span class="st">选配合方式</span><span class="sd">到场确认 / 整改复拍。上一轮不合格的，页面会先红条显示驳回原因。</span></div>
+    <div class="step"><span class="st">拍照（至少 1 张）</span><span class="sd">拍整改完成后的实际状态，别只拍局部。</span></div>
+    <div class="step"><span class="st">写现场说明</span><span class="sd">逐条对应驳回原因写「已怎么改」。</span></div>
+    <div class="step"><span class="st">提交现场资料</span><span class="sd">进入验收岗待办；每次提交都留记录，历史不删除。</span></div>
+  </div>
+
+  <div class="box tip">
+    <span class="bt">合格之后就没有事了</span>
+    看到「验收合格（第 N 轮）」就说明现场这段走完了。接下来是我方在 PC 端建站并启用，柜位启用后才能租。<strong>不要在合格后再去点建设页提交，会把状态又推一遍。</strong>
+  </div>
+
+  <!-- ================= 8 ================= -->
+  <h2><span class="no">8</span>站点、柜位与巡检</h2>
+
+  <h3>8.1 站点页看什么</h3>
+  <p>顶部四个数字：站点数、启用柜位、已租、空置。每张站点卡显示出租率进度条、已租/可租赁/未启用柜位数，点开「查看柜位」看每个柜号的租户与状态。</p>
+  <table>
+    <thead><tr><th style="width:24mm">柜位状态</th><th>含义</th><th style="width:56mm">对业务的影响</th></tr></thead>
+    <tbody>
+      <tr><td>未启用</td><td>柜位已建但还没启用</td><td>不可签合同、不生成应收租金</td></tr>
+      <tr><td>可租赁</td><td>可被合同引用</td><td>随时可以签出去</td></tr>
+      <tr><td>已租</td><td>被一份同期有效合同占用</td><td>不能被第二份合同占用</td></tr>
+    </tbody>
+  </table>
+  <p>卡片右上如果标「同步延迟」，是说该站点状态还没从 PC 端回写过来，下拉刷新即可，不是故障。</p>
+
+  <div class="box warn">
+    <span class="bt">空柜位是刚性成本</span>
+    合作方按落柜数无条件收租，空置柜位照样付钱。所以在范围内看到长期「空置」，值得上报一句——这直接影响经营。
+  </div>
+
+  <h3>8.2 本月巡检打卡</h3>
+  <p>入口：工作台「本月巡检未完成」列表，或站点展开后的「本月巡检打卡」。</p>
+  <div class="steps">
+    <div class="step"><span class="st">选站点、填执行人</span><span class="sd">执行人写真实姓名，写「老王」后期查不到人。</span></div>
+    <div class="step"><span class="st">逐项判结果</span><span class="sd">正常 / 异常 / 不适用，异常项必须写清现象。</span></div>
+    <div class="step"><span class="st">拍巡检照片并提交</span><span class="sd">柜体与周边实拍，能看出柜门、屏幕、周边通道。</span></div>
+  </div>
+  <p>同一个月对同一个站点重复提交，是<strong>更新记录</strong>，不会重复计入完成数。检查项清单、频次与合格标准由平台配置。</p>
+
+  <!-- ================= 9 ================= -->
+  <h2><span class="no">9</span>工单：接单、回单、闭环</h2>
+  <p>工单来源两种：平台派单、租户报修（租户直报会带黄色标签）。列表分「待处理 / 已闭环」。</p>
+
+  <div class="steps">
+    <div class="step"><span class="st">点开看故障描述与站点</span><span class="sd">照片能点开看大图，先判断是不是自己能处理的故障。不是自己范围的，联系平台改派。</span></div>
+    <div class="step"><span class="st">待接单 → 点「接单」</span><span class="sd">接单后计时按 SLA 走，别接了不干。</span></div>
+    <div class="step"><span class="st">处理完填「处理结果」</span><span class="sd">写清故障原因 + 处理措施，例：<code>柜门锁扣断裂，已更换锁扣并测试正常</code>。</span></div>
+    <div class="step"><span class="st">上传回单凭证（必须有）</span><span class="sd">修复后照片或处理凭证。<strong>缺凭证不闭环</strong>，工单保持「处理中」。然后点「提交回单」。</span></div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">回单只有合作方账号能做</span>
+    我方人员在小程序里看得到工单进度，但回单按钮只在合作方账号出现。回单要「处理结果 + 凭证」两项齐全，缺一项系统不让闭环，这是防止「口头说修好了」。
+  </div>
+
+  <!-- ================= 10 ================= -->
+  <h2><span class="no">10</span>消息与「我的」</h2>
+
+  <h3>10.1 消息</h3>
+  <p>列表分「全部 / 发送失败」。通知状态（已发送 / 发送失败）与业务状态<strong>分开记录</strong>：通知发失败不会把已经生效的验收、启用、账单结论回滚，所以看到「发送失败」只要点开看内容，业务本身没坏。</p>
+
+  <h3>10.2 「我的」里能做什么</h3>
+  <table>
+    <thead><tr><th style="width:36mm">项目</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>数据同步</td><td>显示当前是「已连接统一库」还是「离线缓存」，右侧「刷新」可强制重连。<strong>离线状态下不允许提交</strong>，避免两端出现两份数据。</td></tr>
+      <tr><td>权限范围</td><td>列出你这个身份能干的事。入口藏起来不等于有权，越权访问服务端会直接拒绝。</td></tr>
+      <tr><td>我的团队（仅合作方管理员）</td><td>新增/停用本主体人员、分配负责站点。负责站点留空＝本主体全部站点。</td></tr>
+      <tr><td>计费参数</td><td>只读。场租、电价、维保费、税率等未确认的参数会标「待确认」，不显示假数字。</td></tr>
+      <tr><td>退出登录</td><td>只清本机登录态，不动任何数据。</td></tr>
+      <tr><td>重置本机缓存</td><td>清掉本地缓存重新同步，不影响统一库。数据看着不对时先试这个。</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================= 11 ================= -->
+  <h2 class="pb"><span class="no">11</span>常见问题 12 条</h2>
+  <table>
+    <thead><tr><th style="width:8mm">#</th><th style="width:58mm">现象</th><th>原因与处理</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>以前打开就进去了，现在又要输手机号</td><td>换微信、清过缓存，或管理员解绑过。输一次手机号即可，会自动重新绑定。</td></tr>
+      <tr><td>2</td><td>提示「该手机号还没有开通账号」</td><td>号码不对或没注册。找管理员在 PC 端「系统 → 用户与角色」注册，注册时填的就是你的手机号。</td></tr>
+      <tr><td>3</td><td>取不到坐标 / 一直「正在定位」</td><td>位置权限被拒，或人在室内。到门口空旷处，点取点框重试；权限在微信「…→ 设置」里重新打开。</td></tr>
+      <tr><td>4</td><td>地图上的点偏了几十米</td><td>点「在地图上核对位置并补全地址」，手动把图钉拖到落柜位置。上报前一定要核一次。</td></tr>
+      <tr><td>5</td><td>照片传不上去 / 一直转圈</td><td>网络弱或单张过大。切 4G/换位置重传；先删掉那张再重拍。</td></tr>
+      <tr><td>6</td><td>提交了，PC 端说看不到</td><td>看两点：一是照片是不是现拍成功（编辑页若提示「旧照片未上传成功」就是当时没传上去）；二是让对方刷新。数据在同一个库，不存在「两边不同步」。</td></tr>
+      <tr><td>7</td><td>点位改不了了，没有编辑按钮</td><td>已被我方接收并进入规划，资料锁定。要改联系规划岗，不要重复上报新点位。</td></tr>
+      <tr><td>8</td><td>站建不了怎么办</td><td>在建设页选「无法建设」，选原因、写清现场情况，提交挂起。条件具备后我方恢复，你再提交。</td></tr>
+      <tr><td>9</td><td>验收不合格，不知道改什么</td><td>卡片和建设页都有红字驳回原因，逐条对应整改；重拍柜位/供电/现场三类，再提交复验，次数不限。</td></tr>
+      <tr><td>10</td><td>站点页是空的</td><td>站点还没启用，或这些站点不在你的负责范围内。找管理员在「我的团队」里加站点。</td></tr>
+      <tr><td>11</td><td>看不到工单</td><td>工单按站点范围下发，只显示你负责站点内的。范围外看不到是正常的。</td></tr>
+      <tr><td>12</td><td>数据看着是旧的</td><td>在列表页下拉刷新；「我的」里看是不是「离线缓存」，点「刷新」重连。</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================= 12 ================= -->
+  <h2><span class="no">12</span>附录</h2>
+
+  <h3>12.1 点位状态速查</h3>
+  <table>
+    <thead><tr><th style="width:30mm">状态</th><th>含义</th><th style="width:50mm">现场要做什么</th></tr></thead>
+    <tbody>
+      <tr><td>待规划</td><td>已上报，我方还没出结论</td><td>可修订资料；等消息</td></tr>
+      <tr><td>规划中</td><td>我方在地图上评估、编方案</td><td>资料已锁定；配合答疑</td></tr>
+      <tr><td>已批准建设</td><td>结论「建设」，等方案下达施工</td><td>方案到了再动工</td></tr>
+      <tr><td>建设中</td><td>方案已下达</td><td>采资料提交，或申请挂起</td></tr>
+      <tr><td>整改中</td><td>验收不合格，待整改</td><td>按驳回原因整改后重传</td></tr>
+      <tr><td>待验收</td><td>资料已交，等判定</td><td>不要重复提交</td></tr>
+      <tr><td>已启用</td><td>站点与柜位已启用</td><td>转入巡检与工单日常</td></tr>
+      <tr><td>替补</td><td>结论「不建设」后的归档值</td><td>条件变化可再激活</td></tr>
+      <tr><td>无效</td><td>结论「不建设」，不再推进</td><td>不用再管</td></tr>
+    </tbody>
+  </table>
+
+  <h3>12.2 现场六条铁律</h3>
+  <div class="box danger" style="background:#fff;border-left:3px solid var(--danger)">
+    <ol style="margin:0">
+      <li><strong>到现场才报点</strong>，坐标只取不填，宁可多走一趟也不要在办公室「估一个点」。</li>
+      <li><strong>三类照片缺一不交</strong>，必须现拍，不能用相册旧图、不能微信转图代替。</li>
+      <li><strong>方案没下达不动工</strong>，柜位数与落点以方案为准。</li>
+      <li><strong>建不了就挂起</strong>，写清原因，别硬上——返工的钱比停一天贵得多。</li>
+      <li><strong>验收结论等 PC</strong>，小程序只配合，不自己判合格。</li>
+      <li><strong>手机号就是账号</strong>，一人一号，不共用、不外借。</li>
+    </ol>
+  </div>
+
+  <h3>12.3 出问题找谁</h3>
+  <table>
+    <thead><tr><th style="width:46mm">问题类型</th><th>找谁</th></tr></thead>
+    <tbody>
+      <tr><td>登不上、看不到数据、账号停用</td><td>我方管理员（PC 端「系统 → 用户与角色」）</td></tr>
+      <tr><td>点位归属错、区县错、需要改规划结论</td><td>我方规划岗</td></tr>
+      <tr><td>验收被驳回、不理解驳回原因</td><td>我方验收岗</td></tr>
+      <tr><td>站点/柜位状态不对、启用没生效</td><td>我方平台运营</td></tr>
+      <tr><td>工单改派、SLA 争议</td><td>平台派单方</td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    <span>换电站管理 · 现场作业端用户手册 V1.0</span>
+    <span>2026-12-02 · 与线上版本同步</span>
+  </div>
+</div>
+</body>
+</html>

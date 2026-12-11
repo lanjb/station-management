@@ -1,0 +1,61 @@
+.fb-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40rpx;
+}
+
+.fb-card {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 56rpx 40rpx 40rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 32rpx rgba(23, 43, 77, 0.08);
+}
+
+.fb-ico {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #FDECEB;
+  color: #C62828;
+  font-size: 56rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-title {
+  margin-top: 28rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1F2733;
+}
+
+.fb-desc {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #5B6675;
+  line-height: 1.6;
+}
+
+.fb-reason {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background: #F7F9FC;
+  text-align: left;
+  line-height: 1.7;
+}
+
+.fb-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+.fb-actions .btn { flex: 1; }

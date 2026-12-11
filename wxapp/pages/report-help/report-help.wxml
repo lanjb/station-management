@@ -1,0 +1,50 @@
+<view class="hr-page">
+
+  <view class="hr-hero">
+    <view class="hr-kicker">初选上报 · 操作要点</view>
+    <view class="hr-title">报之前先看这三条</view>
+    <view class="hr-sub">退回的八成，都出在这里</view>
+  </view>
+
+  <view class="hr-rules">
+    <view class="hr-rule" wx:for="{{rules}}" wx:key="t">
+      <view class="hr-no">{{index + 1}}</view>
+      <view class="hr-rule-body">
+        <view class="hr-rule-t">{{item.t}}</view>
+        <view class="hr-rule-d">{{item.d}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="hr-warn">
+    系统只查「每类照片有 1 张」，不查张数——2 张起是作业要求，规划岗按此验收。
+  </view>
+
+  <view class="hr-red">
+    <view class="hr-red-t">红线</view>
+    <view class="hr-red-d">{{redline}}</view>
+  </view>
+
+  <view class="hr-card">
+    <view class="hr-card-hd">提交前自检</view>
+    <view class="hr-check" wx:for="{{checks}}" wx:key="*this">
+      <view class="hr-dot"></view>
+      <text class="hr-check-t">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="hr-card">
+    <view class="hr-card-hd">常见问题</view>
+    <view class="hr-faq" wx:for="{{faqs}}" wx:key="q" data-i="{{index}}" bindtap="toggle">
+      <view class="hr-q">
+        <text class="hr-q-t">{{item.q}}</text>
+        <text class="hr-q-i">{{open === index ? '−' : '+'}}</text>
+      </view>
+      <view class="hr-a" wx:if="{{open === index}}">{{item.a}}</view>
+    </view>
+  </view>
+
+  <button class="btn btn-primary hr-go" bindtap="goReport">去初选上报</button>
+  <view class="hr-foot">页面文案有出入时，以小程序内提示为准</view>
+
+</view>

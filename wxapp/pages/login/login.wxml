@@ -1,0 +1,77 @@
+<!-- 登录页（F-101）：微信 + 手机号匹配，不要密码、不要验证码、也不要管理员先代绑。
+     首次打开：填一次管理员在 PC 端「用户 · 权限 · 日志」登记的手机号，与库里账号匹配上即进入，
+     系统同时把当前微信记在这个账号上；以后打开小程序直接进入（进页面时已在后台试过静默登录）。
+     手机号一键登录作为次要入口保留（需小程序已认证、非个人主体）。 -->
+<view class="login">
+  <view class="login-hero">
+    <view class="brand-mark">换</view>
+    <view class="brand-name">换电站管理</view>
+    <view class="brand-sub">现场作业端 · 合作方 / 我方 / 租户</view>
+    <view class="brand-line"></view>
+    <view class="brand-desc">初选上报 · 建设资料 · 验收配合 · 巡检打卡 · 工单回单</view>
+  </view>
+
+  <view class="login-body">
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">登录</view>
+        <view class="card-extra">F-101</view>
+      </view>
+
+      <view class="wx-tip">账号由管理员在 PC 端「用户 · 权限 · 日志」注册。首次登录填一次手机号即可：与库里账号的手机号一致就直接进入，系统会把当前微信记在该账号上，以后打开小程序自动登录。</view>
+
+      <!-- 主入口：手机号与库里账号匹配（首次登录用；换手机后也能用） -->
+      <view class="first">
+        <view class="first-hd">{{needPhone ? '这个微信还没登录过 · 输入手机号' : '手机号登录'}}</view>
+        <input class="input" type="number" maxlength="11" value="{{phone}}" bindinput="onPhone"
+               placeholder="管理员为你开通的手机号" placeholder-class="input-placeholder" />
+        <view class="btn btn-primary btn-block mt-8 {{canLogin && !loading ? '' : 'off'}}" bindtap="onManualLogin">
+          {{loading ? '登录中…' : '进入系统'}}
+        </view>
+        <view class="code-hint">填错或未开通会提示「该手机号还没有开通账号」，请联系管理员在 PC 端注册后再登。</view>
+      </view>
+
+      <!-- 次要入口：手机号一键登录（要求小程序已认证、非个人主体；未认证会报 errno 102） -->
+      <block wx:if="{{showPhoneBtn}}">
+        <view class="split"><text>或</text></view>
+        <button class="wx-btn wx-btn-sub" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone"
+                loading="{{loading}}" disabled="{{loading}}">
+          <view class="wx-txt">用微信手机号一键登录</view>
+        </button>
+        <view class="code-hint">需小程序已认证（非个人主体）。未认证时微信会拒绝（errno 102），用上面的手机号登录即可。</view>
+      </block>
+
+      <view class="err-line" wx:if="{{errMsg}}">{{errMsg}}</view>
+      <view class="code-hint" wx:if="{{tip}}">{{tip}}</view>
+
+      <!-- 登录失败诊断：说清是「请求没发出去」还是「微信拒了 code」，避免只剩一句「请检查网络」 -->
+      <view class="diag" wx:if="{{diag}}">
+        <view class="diag-hd">
+          <text class="diag-t">登录诊断</text>
+          <text class="diag-n">服务端已收到 {{diagTries}} 次请求</text>
+        </view>
+        <view class="diag-tx">{{diag}}</view>
+        <view class="diag-copy" bindtap="onCopyDiag">复制诊断信息</view>
+      </view>
+
+      <view class="btn btn-ghost btn-block mt-16" wx:if="{{!checking && !needPhone}}" bindtap="onWxLogin">
+        这个微信已登录过 · 直接进入
+      </view>
+
+      <view class="notice notice-info mt-16">
+        <text>账号只在 PC 端注册，两端同一份数据。登录后可见的点位、站点、柜位与账单，与 PC 端完全一致。换手机或换人使用时，请管理员在「用户 · 权限 · 日志」解绑微信，再用手机号重新登录。</text>
+      </view>
+
+      <view class="login-privacy" bindtap="onPrivacy">定位与相机使用说明</view>
+    </view>
+
+    <view class="login-note">
+      <view class="login-note-title">关于数据一致性</view>
+      <view class="login-note-text">
+        登录后所有读写都走统一库（与 PC 端同一份），不做本地另存。仅在网络不可达时显示本机缓存并明确标注「离线」，恢复网络后自动重连；离线状态下的提交一律不允许，避免两端出现两份数据。
+      </view>
+    </view>
+
+    <view class="login-dev" bindtap="onDevMode">开发者选项：切换演示身份</view>
+  </view>
+</view>

@@ -1,0 +1,56 @@
+.pts-head {
+  padding: 8rpx 4rpx 24rpx;
+}
+
+.pt-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+  border-left: 6rpx solid #1565C0;
+}
+
+.pt-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1F2733;
+  line-height: 1.4;
+}
+
+.pt-meta {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.pt-addr {
+  font-size: 24rpx;
+  color: #5B6675;
+  line-height: 1.6;
+}
+
+.pt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #E6EAF0;
+}
+
+.pt-coord {
+  font-size: 22rpx;
+  color: #8A94A6;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-tag-row {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.segment {
+  display: flex;
+  white-space: nowrap;
+}

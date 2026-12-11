@@ -1,0 +1,71 @@
+<view class="page action-bar-offset" wx:if="{{point}}">
+  <view class="notice notice-info">
+    <text>小程序只做现场配合：拍照、确认、整改复拍，验收结论由我方验收岗在 PC 端判定，小程序不得判定合格或不合格。</text>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="t-md strong">{{point.name}}</view>
+        <view class="t-xs faint mt-8">{{point.code}} · {{point.address}}</view>
+      </view>
+      <status-tag label="{{point.statusLabel}}" tone="{{point.statusTone}}" dot="{{true}}"></status-tag>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">配合方式</view>
+    </view>
+    <view class="act-row">
+      <view class="act-item {{action === item.key ? 'on' : ''}}"
+            wx:for="{{actions}}" wx:key="key" data-key="{{item.key}}" bindtap="onAction">
+        <view class="act-label">{{item.label}}</view>
+        <view class="act-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view class="notice notice-danger mt-16" wx:if="{{rejectReason}}">
+      <text>本次为整改复拍：{{rejectReason}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">现场照片</view>
+      <view class="card-extra">至少 1 张</view>
+    </view>
+    <photo-picker categories="{{categories}}" value="{{photos}}" max="6"
+                  place-label="{{point.address}}" bind:change="onPhotos"></photo-picker>
+
+    <view class="form-item mt-12">
+      <view class="form-label">现场说明（选填）</view>
+      <textarea class="textarea" placeholder="整改项完成情况、现场遗留问题等" placeholder-class="input-placeholder"
+                value="{{note}}" bindinput="onInput" maxlength="200"></textarea>
+    </view>
+  </view>
+
+  <view class="card card-flat">
+    <view class="field">
+      <view class="field-label">提交人</view>
+      <view class="field-value">{{user.name}} · {{user.roleLabel}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">关联记录</view>
+      <view class="field-value">{{point.name}} 验收记录</view>
+    </view>
+    <view class="t-xs faint mt-12">复验次数不限制；每次提交均保留记录，历史验收记录不删除。</view>
+  </view>
+</view>
+
+<view class="page" wx:elif="{{error}}">
+  <view class="card">
+    <empty-state glyph="!" title="{{error}}" desc="请返回上一页重新进入"></empty-state>
+  </view>
+</view>
+
+<view class="action-bar" wx:if="{{point}}">
+  <button class="btn btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交现场资料'}}
+  </button>
+</view>

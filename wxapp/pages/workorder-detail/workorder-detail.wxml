@@ -1,0 +1,122 @@
+<view class="page action-bar-offset" wx:if="{{order}}">
+  <view class="card">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="t-lg" style="line-height:1.4">{{order.title}}</view>
+        <view class="t-xs faint mt-8">{{order.code}} · {{order.type}} · {{order.source}}</view>
+      </view>
+      <status-tag label="{{order.statusLabel}}" tone="{{order.statusTone}}" dot="{{true}}"></status-tag>
+    </view>
+    <view class="divider"></view>
+    <view class="t-sm muted" style="line-height:1.7">{{order.desc}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">工单信息</view>
+      <view class="card-extra">SLA 待确认</view>
+    </view>
+    <view class="field">
+      <view class="field-label">所属站点</view>
+      <view class="field-value">{{order.stationName}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">创建时间</view>
+      <view class="field-value">{{order.createdText}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">处理人</view>
+      <view class="field-value">{{order.handler || '未接单'}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">接单时间</view>
+      <view class="field-value">{{order.acceptedText || '—'}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">闭环时间</view>
+      <view class="field-value">{{order.closedText || '—'}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">通知状态</view>
+      <view class="field-value">已发送（与业务状态分列记录）</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{order.photos.length}}">
+    <view class="card-hd">
+      <view class="card-title">故障照片</view>
+      <view class="card-extra">只读</view>
+    </view>
+    <view class="photo-grid">
+      <view class="photo-cell" wx:for="{{order.photos}}" wx:key="id"
+            data-url="{{item.url}}" data-group="photos" bindtap="onPreviewProof">
+        <image wx:if="{{item.src || item.url}}" src="{{item.src || item.url}}" mode="aspectFill"></image>
+        <view wx:else class="ph-ph">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{order.status === '已闭环'}}">
+    <view class="card-hd">
+      <view class="card-title">回单结果</view>
+      <status-tag label="已闭环" tone="ok" size="sm"></status-tag>
+    </view>
+    <view class="t-sm" style="line-height:1.7">{{order.result}}</view>
+    <view class="photo-grid mt-16">
+      <view class="photo-cell" wx:for="{{order.proof}}" wx:key="id"
+            data-url="{{item.url}}" data-group="proof" bindtap="onPreviewProof">
+        <image wx:if="{{item.src || item.url}}" src="{{item.src || item.url}}" mode="aspectFill"></image>
+        <view wx:else class="ph-ph">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 回单表单 -->
+  <view class="card" wx:if="{{order.status !== '已闭环' && user.role === 'partner'}}">
+    <view class="card-hd">
+      <view class="card-title">回单</view>
+      <view class="card-extra">处理结果 + 凭证</view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">处理结果</view>
+      <textarea class="textarea" placeholder="说明故障原因与处理措施" placeholder-class="input-placeholder"
+                value="{{result}}" bindinput="onResult" maxlength="200"></textarea>
+    </view>
+
+    <photo-picker categories="{{categories}}" value="{{photos}}" max="6" bind:change="onPhotos"></photo-picker>
+
+    <view class="notice notice-danger mt-16" wx:if="{{proofError}}">
+      <text>{{proofError}}，工单保持「处理中」不闭环。</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">流转记录</view>
+    </view>
+    <view class="timeline">
+      <view class="tl-item {{item.done ? 'done' : ''}}" wx:for="{{timeline}}" wx:key="title">
+        <view class="tl-title">{{item.title}}</view>
+        <view class="tl-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice notice-info">
+    <text>通知发送失败不回滚已生效的业务状态；重复派单 / 重复回单至多生效一次。</text>
+  </view>
+</view>
+
+<view class="page" wx:elif="{{error}}">
+  <view class="card">
+    <empty-state glyph="!" title="{{error}}" desc="请返回列表重新选择"></empty-state>
+  </view>
+</view>
+
+<view class="action-bar" wx:if="{{order && order.status !== '已闭环' && user.role === 'partner'}}">
+  <button class="btn btn-ghost" wx:if="{{order.status === '待接单'}}" bindtap="onAccept" disabled="{{submitting}}">接单</button>
+  <button class="btn btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交回单'}}
+  </button>
+</view>

@@ -1,0 +1,4 @@
+<view class="tag tag-{{tone}} {{size === 'sm' ? 'tag-sm' : ''}}">
+  <view class="dot" wx:if="{{dot}}"></view>
+  <text>{{label}}</text>
+</view>

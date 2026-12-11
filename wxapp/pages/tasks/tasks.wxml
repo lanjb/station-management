@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="notice notice-info">
+    <text>建设中的站点都在这里：先核对 PC 端下达的方案，现场具备条件就采集照片与电表首读、提交验收；条件不满足就申请挂起，等平台处理后恢复，别自行按原方案硬上。</text>
+  </view>
+
+  <view wx:if="{{list.length === 0 && !loading}}">
+    <view class="card">
+      <empty-state glyph="○" title="暂无建设任务" desc="规划结论为「建设」并下达方案后会出现在这里"></empty-state>
+    </view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:key="key" wx:for-item="group">
+    <view class="group-head">
+      <view class="row">
+        <text class="group-title">{{group.title}}</text>
+        <text class="group-num">{{group.items.length}}</text>
+      </view>
+      <view class="t-xs faint">{{group.desc}}</view>
+    </view>
+
+    <view class="task-card" wx:for="{{group.items}}" wx:key="id" wx:for-item="item">
+      <view class="row-between" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="flex-1">
+          <view class="t-md strong">{{item.name}}</view>
+          <view class="t-xs faint mt-8">{{item.code}} · {{item.address}}</view>
+        </view>
+        <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" dot="{{true}}"></status-tag>
+      </view>
+
+      <view class="task-grid" wx:if="{{item.task}}">
+        <view class="task-cell">
+          <view class="task-k">方案版本</view>
+          <view class="task-v">{{item.task.planVersion}}</view>
+        </view>
+        <view class="task-cell">
+          <view class="task-k">柜位数 N</view>
+          <view class="task-v num">{{item.task.cabinetCount}}</view>
+        </view>
+        <view class="task-cell">
+          <view class="task-k">任务状态</view>
+          <view class="task-v">{{item.task.status}}</view>
+        </view>
+      </view>
+
+      <view class="task-note" wx:if="{{item.task}}">
+        <text class="t-xs faint">供电条件：</text>
+        <text class="t-xs">{{item.task.powerCondition}}</text>
+      </view>
+
+      <!-- 挂起原因直接摆在卡片上，不用点进去才知道停在哪 -->
+      <view class="task-hold" wx:if="{{item.holdInfo}}">
+        <text class="t-xs strong">已挂起 · {{item.holdInfo.reason}}</text>
+        <text class="t-xs faint">{{item.holdInfo.note}}</text>
+      </view>
+
+      <!-- 验收合格：说清谁判的、第几轮，现场才知道这条线已经走完 -->
+      <view class="task-pass" wx:if="{{item.acceptedInfo}}">
+        <text class="t-xs strong">已验收合格 · 第 {{item.acceptedInfo.round}} 轮</text>
+        <text class="t-xs">{{item.acceptedInfo.by}} · {{item.acceptedInfo.atText}}</text>
+        <text class="t-xs faint">下一步由平台启用站点，启用后柜位才可租</text>
+      </view>
+
+      <view class="task-actions">
+        <view class="btn btn-ghost btn-sm flex-1" data-id="{{item.id}}" bindtap="goDetail">查看方案</view>
+
+        <!-- 建设入口：进去先看方案，再选「可以建设」还是「无法建设（挂起）」 -->
+        <view class="btn btn-primary btn-sm flex-1"
+              wx:if="{{item.stage === '建设' && !item.holdInfo}}"
+              data-id="{{item.id}}" bindtap="goConstruction">
+          {{item.statusKey === 'RECTIFY' ? '整改后重传' : '建设 / 挂起'}}
+        </view>
+        <view class="btn btn-ghost btn-sm flex-1" wx:if="{{item.holdInfo}}"
+              data-id="{{item.id}}" bindtap="goConstruction">查看挂起</view>
+
+        <!-- 已验收只读：这一轮已结案，现场不需要再点任何提交 -->
+        <view class="btn btn-ghost btn-sm flex-1" wx:if="{{item.stage === '验收' && item.acceptPassed}}"
+              data-id="{{item.id}}" bindtap="goDetail">查看验收结果</view>
+        <view class="btn btn-primary btn-sm flex-1" wx:if="{{item.stage === '验收' && !item.acceptPassed}}"
+              data-id="{{item.id}}" bindtap="goConstruction">查看建设结果</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 已启用等不在建设/验收环节的点位，仅列出便于核对 -->
+  <view class="card card-flat" wx:if="{{others.length}}">
+    <view class="t-sm strong">其他状态（{{others.length}}）</view>
+    <view class="t-xs faint mt-8">规划中、已启用等不在此页处理；若已经有建设方案却出现在这里，说明点位还没推进到建设态，请联系平台确认。</view>
+    <view class="t-xs muted mt-8" wx:for="{{others}}" wx:key="id">{{item.name}}（{{item.statusLabel}}）</view>
+  </view>
+
+  <view class="notice notice-warn mt-12" wx:if="{{user.role === 'our'}}">
+    <text>我方人员可代现场反馈建设结果或申请挂起；验收判定、启用仍由我方对应岗位在 PC 端完成。</text>
+  </view>
+</view>

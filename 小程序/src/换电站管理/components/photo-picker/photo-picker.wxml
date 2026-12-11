@@ -1,0 +1,70 @@
+<view class="pp">
+  <view class="pp-group" wx:for="{{groups}}" wx:key="key">
+    <view class="pp-hd">
+      <view class="pp-title">
+        {{item.label}}
+        <text class="req" wx:if="{{item.required}}">*</text>
+      </view>
+      <view class="pp-state {{item.ready ? 'ok' : 'miss'}}">{{item.ready ? '已具备' : '缺项'}}</view>
+    </view>
+
+    <view class="pp-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+
+    <view class="pp-grid">
+      <view class="pp-cell" wx:for="{{item.urls}}" wx:for-item="ph" wx:for-index="pi" wx:key="pi">
+        <!-- src 是拼好 apiBase 的完整地址；url 只是短地址，直接给 image 用会显示空白 -->
+        <image wx:if="{{ph.src || ph.url}}" class="pp-img" src="{{ph.src || ph.url}}" mode="aspectFill"
+               data-key="{{item.key}}" data-index="{{pi}}" bindtap="onPreview" binderror="onImgError"></image>
+        <view wx:else class="pp-ph" data-key="{{item.key}}" data-index="{{pi}}" bindtap="onPreview">
+          <text class="pp-ph-label">{{ph.label}}</text>
+          <text class="pp-ph-tip">演示占位</text>
+        </view>
+
+        <!-- 降级浮层：水印已画进图片时不显示；画布不可用时兜底显示，保证信息不丢 -->
+        <view class="pp-shot" wx:if="{{ph.url && !ph.wmDone}}" data-key="{{item.key}}" data-index="{{pi}}" catchtap="onPreview">
+          <view class="pp-shot-row">
+            <text class="pp-shot-k">拍摄时间</text>
+            <text class="pp-shot-v">{{ph.shotClock || '未记录'}}</text>
+          </view>
+          <view class="pp-shot-row">
+            <text class="pp-shot-k">拍摄地点</text>
+            <text class="pp-shot-v {{ph.hasLoc ? '' : 'miss'}}">{{ph.placeText}}</text>
+          </view>
+        </view>
+
+        <!-- 文件已丢失：拍完太久、系统清了临时文件，这张永远传不上去了，只能删掉重拍 -->
+        <view class="pp-broken" wx:if="{{ph.broken}}">文件已丢失·请删除重拍</view>
+
+        <view class="pp-del" wx:if="{{editable}}" catchtap="onDelete"
+              data-key="{{item.key}}" data-index="{{pi}}">×</view>
+
+        <!-- 涂鸦：拍完发现要圈一下「这就是供电箱」「门朝这边」时用 -->
+        <view class="pp-edit" wx:if="{{editable && ph.url}}" catchtap="onEdit"
+              data-key="{{item.key}}" data-index="{{pi}}">✎</view>
+      </view>
+
+      <view class="pp-add" wx:if="{{editable && item.urls.length < max}}"
+            bindtap="onAdd" data-key="{{item.key}}">
+        <text class="pp-plus">+</text>
+        <text class="pp-add-text">拍照</text>
+      </view>
+    </view>
+
+    <!-- 附加定位条：供电照片只说明「箱子长什么样」，说不清「在哪条巷子」，
+         单独采一次接入点坐标，后续施工/抢修按坐标导航 -->
+    <view class="pp-loc {{locSlot.ok ? 'on' : ''}} {{locSlot.locating ? 'busy' : ''}}"
+          wx:if="{{locSlot && locSlot.key === item.key}}" bindtap="onLocSlot">
+      <view class="pp-loc-ico">◎</view>
+      <view class="pp-loc-main">
+        <view class="pp-loc-t">{{locSlot.title || '采集定位'}}</view>
+        <view class="pp-loc-v" wx:if="{{locSlot.ok}}">{{locSlot.coordText}}</view>
+        <view class="pp-loc-v miss" wx:else>{{locSlot.locating ? '正在采集…' : (locSlot.hint || '点此采集坐标')}}</view>
+        <view class="pp-loc-time" wx:if="{{locSlot.ok && locSlot.time}}">{{locSlot.time}}</view>
+      </view>
+      <view class="pp-loc-chip">{{locSlot.ok ? '重新采集' : '采集'}}</view>
+    </view>
+  </view>
+
+  <!-- 离屏画布：把拍摄时间/地点画进照片，不可见、不参与布局 -->
+  <canvas type="2d" id="{{canvasId}}" class="pp-canvas" style="width:300px;height:300px;"></canvas>
+</view>

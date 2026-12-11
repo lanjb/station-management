@@ -1,0 +1,21 @@
+.msg-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.msg-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2733;
+  line-height: 1.45;
+}
+
+.msg-body {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #5B6675;
+  line-height: 1.65;
+}

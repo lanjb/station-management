@@ -1,0 +1,80 @@
+<view class="pe">
+  <!-- 拍完即标注：这张还没保存，先画、再存 -->
+  <view class="pe-queue" wx:if="{{mode === 'capture'}}">
+    <view class="pe-queue-l">
+      <text class="pe-queue-t">拍完先标注，保存后才上传</text>
+      <text class="pe-queue-n" wx:if="{{total > 1}}">本次 {{total}} 张 · 第 {{idx}} 张</text>
+    </view>
+    <text class="pe-giveup" catchtap="onCancel">放弃</text>
+  </view>
+
+  <view class="pe-stage">
+    <!--
+      底图一律交给 <image>：微信自己的图片管线，刚拍的临时文件也从没失手。
+      画布只做**透明笔迹层**，不加载原图、不导出图片 —— 合成在 photo-picker 里做。
+    -->
+    <image wx:if="{{imgSrc}}"
+           class="pe-base" src="{{imgSrc}}" mode="scaleToFill"
+           style="width:{{cssW}}px;height:{{cssH}}px"
+           bindload="onBaseLoad" binderror="onBaseFail"></image>
+
+    <canvas wx:if="{{!noDraw}}" type="2d" id="editCanvas"
+            class="pe-canvas"
+            style="width:{{cssW}}px;height:{{cssH}}px"
+            disable-scroll="true"
+            bindtouchstart="onTouchStart"
+            bindtouchmove="onTouchMove"
+            bindtouchend="onTouchEnd"
+            bindtouchcancel="onTouchEnd"></canvas>
+
+    <!-- 画布取不到节点时才出现的降级笔迹：用 view 拼线段，自己接触摸，不依赖画布 -->
+    <view wx:if="{{noDraw}}" class="pe-ink"
+          style="width:{{cssW}}px;height:{{cssH}}px"
+          catchtouchstart="onTouchStart"
+          catchtouchmove="onTouchMove"
+          catchtouchend="onTouchEnd"
+          catchtouchcancel="onTouchEnd">
+      <view wx:for="{{segs}}" wx:key="index" class="pe-seg" style="{{item}}"></view>
+    </view>
+
+    <view class="pe-loading" wx:if="{{!loaded}}">
+      <text wx:if="{{err}}">{{err}}</text>
+      <text wx:else>{{label ? label + '照片' : '照片'}}载入中…</text>
+      <view class="pe-back" wx:if="{{err && mode === 'capture'}}" bindtap="onSave">不标注，直接保存</view>
+      <view class="pe-back" wx:if="{{err}}" bindtap="onCancel">返回</view>
+    </view>
+  </view>
+
+  <view class="pe-hint">{{noDraw ? '当前微信版本不支持涂鸦，照片可直接保存' : (mode === 'capture' ? '可直接在照片上画圈或写字；不画就点保存，直接用原图' : '在照片上画圈或写字，保存后替换原图并重新上传')}}</view>
+
+  <view class="pe-tools">
+    <view class="pe-row">
+      <text class="pe-lab">颜色</text>
+      <view class="pe-colors">
+        <view wx:for="{{colors}}" wx:key="v"
+              class="pe-dot {{color === item.v ? 'on' : ''}}"
+              style="background:{{item.v}}"
+              data-v="{{item.v}}" bindtap="onColor"></view>
+      </view>
+    </view>
+    <view class="pe-row">
+      <text class="pe-lab">笔粗</text>
+      <view class="pe-sizes">
+        <view wx:for="{{sizes}}" wx:key="v"
+              class="pe-size {{size === item.v ? 'on' : ''}}"
+              data-v="{{item.v}}" bindtap="onSize">
+          <view class="pe-line" style="height:{{item.v + 1}}px"></view>
+        </view>
+      </view>
+      <view class="pe-sp"></view>
+      <view class="pe-act {{canUndo ? '' : 'off'}}" bindtap="onUndo">撤销</view>
+      <view class="pe-act {{canUndo ? '' : 'off'}}" bindtap="onClear">清空</view>
+    </view>
+  </view>
+
+  <view class="pe-ft">
+    <button class="pe-btn-ghost" wx:if="{{mode === 'capture'}}" bindtap="onRetake">重拍</button>
+    <button class="pe-btn-ghost" wx:else bindtap="onCancel">取消</button>
+    <button class="pe-btn-pri" bindtap="onSave" loading="{{saving}}" disabled="{{!loaded && mode !== 'capture'}}">{{mode === 'capture' && !loaded ? '不标注，直接保存' : saveText}}</button>
+  </view>
+</view>

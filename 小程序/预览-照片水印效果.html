@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>水印效果预览</title>
+<style>
+  body { margin: 0; background: #0f141b; font-family: "Microsoft YaHei", sans-serif; padding: 20px; }
+  h3 { color: #cfe0f5; font-size: 13px; margin: 6px 0 8px; font-weight: 500; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .cell { width: 316px; }
+  canvas { width: 316px; height: 236px; border-radius: 8px; display: block; }
+  canvas.v { height: 420px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="cell"><h3>长地址（折两行）</h3><canvas id="a" width="316" height="236"></canvas></div>
+  <div class="cell"><h3>坐标（无地址）</h3><canvas id="b" width="316" height="236"></canvas></div>
+  <div class="cell"><h3>未记录</h3><canvas id="c" width="316" height="236"></canvas></div>
+</div>
+<div class="row">
+  <div class="cell"><h3>竖图</h3><canvas id="d" class="v" width="316" height="420"></canvas></div>
+  <div class="cell"><h3>浅色背景（白墙）</h3><canvas id="e" width="316" height="236"></canvas></div>
+  <div class="cell"><h3>真实分辨率 1080×810</h3><canvas id="f" width="1080" height="810"></canvas></div>
+</div>
+<script>
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.arc(x + w - rr, y + rr, rr, -Math.PI / 2, 0);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.arc(x + w - rr, y + h - rr, rr, 0, Math.PI / 2);
+  ctx.lineTo(x + rr, y + h);
+  ctx.arc(x + rr, y + h - rr, rr, Math.PI / 2, Math.PI);
+  ctx.lineTo(x, y + rr);
+  ctx.arc(x + rr, y + rr, rr, Math.PI, Math.PI * 1.5);
+  ctx.closePath();
+}
+
+function fit(ctx, text, maxW) {
+  let s = String(text || '');
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function wrap(ctx, text, maxW, maxLines) {
+  const s = String(text || '');
+  const lines = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    const t = cur + s[i];
+    if (ctx.measureText(t).width > maxW && cur) {
+      lines.push(cur);
+      if (lines.length >= maxLines - 1) { cur = s.slice(i); break; }
+      cur = s[i];
+    } else {
+      cur = t;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) lines.length = maxLines;
+  if (lines.join('').length < s.length) {
+    const last = lines[lines.length - 1] || '';
+    lines[lines.length - 1] = fit(ctx, last, maxW).replace(/…$/, '') + '…';
+  }
+  return lines.length ? lines : [''];
+}
+
+function paintWatermark(ctx, w, h, timeText, placeName) {
+  const fs = Math.round(Math.min(Math.max(w * 0.032, 13), 48));
+  const lineH = Math.round(fs * 1.62);
+  const padX = Math.round(fs * 0.9);
+  const padY = Math.round(fs * 0.72);
+  const gap = Math.round(fs * 0.8);
+  const margin = Math.round(Math.max(12, w * 0.028));
+
+  const label1 = '拍摄时间';
+  const label2 = '拍摄地点';
+
+  ctx.font = fs + 'px sans-serif';
+  const colW = Math.max(ctx.measureText(label1).width, ctx.measureText(label2).width);
+  const maxValW = w - margin * 2 - padX * 2 - colW - gap;
+
+  const val1 = fit(ctx, timeText || '未记录', maxValW);
+
+  ctx.font = 'bold ' + fs + 'px sans-serif';
+  const val2Lines = wrap(ctx, placeName || '未记录', maxValW, 2);
+
+  const allLines = [val1].concat(val2Lines);
+  ctx.font = 'bold ' + fs + 'px sans-serif';
+  const valW = allLines.reduce((mx, t) => Math.max(mx, ctx.measureText(t).width), 0);
+
+  const boxW = padX * 2 + colW + gap + valW;
+  const boxH = padY * 2 + lineH * allLines.length;
+  const boxX = margin;
+  const boxY = h - margin - boxH;
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+  roundRect(ctx, boxX, boxY, boxW, boxH, Math.round(fs * 0.5));
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  roundRect(ctx, boxX, boxY + padY * 0.6, Math.max(2, Math.round(fs * 0.14)), boxH - padY * 1.2, Math.round(fs * 0.07));
+  ctx.fill();
+
+  const textX = boxX + padX + Math.round(fs * 0.2);
+  const labels = [label1, label2];
+
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = Math.round(fs * 0.3);
+  ctx.shadowOffsetY = 1;
+
+  allLines.forEach((val, i) => {
+    const cy = boxY + padY + lineH * i + lineH / 2;
+    if (labels[i]) {
+      ctx.font = fs + 'px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.fillText(labels[i], textX, cy);
+    }
+    ctx.font = 'bold ' + fs + 'px sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(val, textX + colW + gap, cy);
+  });
+
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+}
+
+function scene(cv, light) {
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  if (light) { g.addColorStop(0, '#f2f5f8'); g.addColorStop(0.55, '#e6ebf0'); g.addColorStop(1, '#d8dee5'); }
+  else { g.addColorStop(0, '#8fb6e0'); g.addColorStop(0.5, '#c9d9e8'); g.addColorStop(1, '#8a8f96'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  if (!light) {
+    ctx.fillStyle = '#6f7a86';
+    for (let i = 0; i < 6; i++) {
+      const bw = w * (0.08 + Math.random() * 0.06), bh = h * (0.2 + Math.random() * 0.3);
+      ctx.fillRect(w * 0.03 + i * w * 0.16, h * 0.62 - bh, bw, bh);
+    }
+    ctx.fillStyle = '#5d666f';
+    ctx.fillRect(0, h * 0.62, w, h * 0.38);
+    ctx.fillStyle = '#e8b23c';
+    ctx.fillRect(w * 0.55, h * 0.72, w * 0.1, h * 0.07);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, h * 0.25, w, h * 0.75);
+    ctx.strokeStyle = '#e2e7ec';
+    for (let y = h * 0.3; y < h; y += h * 0.14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+  return ctx;
+}
+
+const cases = [
+  ['a', false, '2026-11-26 15:13', '杭州市萧山区宁围街道市心北路 168 号东侧非机动车停车位'],
+  ['b', false, '2026-11-26 15:13', '坐标 120.268512, 30.184236'],
+  ['c', false, '2026-11-26 15:13', '未记录'],
+  ['e', true, '2026-11-26 15:13', '杭州市萧山区宁围街道市心北路 168 号'],
+  ['f', false, '2026-11-26 15:13', '杭州市萧山区宁围街道市心北路 168 号东侧非机动车停车位']
+];
+cases.forEach(([id, light, t, p]) => {
+  const cv = document.getElementById(id);
+  paintWatermark(scene(cv, light), cv.width, cv.height, t, p);
+});
+
+(function () {
+  const cv = document.getElementById('d');
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, '#7d93a8'); g.addColorStop(0.6, '#a7b6c4'); g.addColorStop(1, '#5f6a74');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#4b5560';
+  ctx.fillRect(cv.width * 0.3, cv.height * 0.3, cv.width * 0.4, cv.height * 0.5);
+  paintWatermark(ctx, cv.width, cv.height, '2026-11-26 09:41', '杭州市萧山区北干街道金城路 77 号');
+})();
+</script>
+</body>
+</html>

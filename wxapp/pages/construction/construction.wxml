@@ -1,0 +1,280 @@
+<view class="page action-bar-offset" wx:if="{{point}}">
+  <!-- 站点抬头 -->
+  <view class="card">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="t-md strong">{{point.name}}</view>
+        <view class="t-xs faint mt-8">{{point.code}} · {{point.address}}</view>
+      </view>
+      <status-tag label="{{point.statusLabel}}" tone="{{point.statusTone}}" dot="{{true}}"></status-tag>
+    </view>
+    <view class="build-meta" wx:if="{{point.buildInfo}}">
+      <text class="t-xs faint">已提交建设结果 · 电表首读 {{point.buildInfo.meterReading}} kWh</text>
+    </view>
+  </view>
+
+  <!-- 挂起中：说清为什么挂着、谁挂的，别让现场反复猜 -->
+  <view class="notice notice-warn" wx:if="{{point.holdInfo}}">
+    <text class="strong">站点已挂起，暂不建设</text>
+    <text>\n原因：{{point.holdInfo.reason}}\n说明：{{point.holdInfo.note}}\n申请：{{point.holdInfo.by}} · {{point.holdAtText}}\n等待我方平台恢复建设后，本页才能继续提交建设结果。</text>
+  </view>
+
+  <view class="notice notice-warn" wx:if="{{!point.holdInfo && point.stage !== '建设' && point.stage !== '验收'}}">
+    <text>当前点位状态为「{{point.statusLabel}}」，不在建设阶段，仅可查看方案与资料。</text>
+  </view>
+
+  <view class="notice notice-danger" wx:if="{{point.statusKey === 'RECTIFY'}}">
+    <text>验收不合格：{{rejectReason}}。请按整改要求修复后，重新采集照片与读数提交复验。</text>
+  </view>
+
+  <!-- 建设方案（PC 端下达，小程序只读） -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">建设方案</view>
+      <view class="card-extra" wx:if="{{point.task}}">{{point.task.planVersion}} · {{point.task.status}}</view>
+    </view>
+
+    <block wx:if="{{point.task}}">
+      <view class="field">
+        <view class="field-label">柜位数 N</view>
+        <view class="field-value num">{{point.task.cabinetCount}} 个柜位</view>
+      </view>
+      <view class="field">
+        <view class="field-label">供电条件</view>
+        <view class="field-value left">{{point.task.powerCondition || '未填写'}}</view>
+      </view>
+      <view class="field column">
+        <view class="field-label">施工要求</view>
+        <view class="t-sm muted plan-spec">{{point.task.requirement || '未填写'}}</view>
+      </view>
+
+      <!-- 方案附件：图片直接出缩略图，点开看大图；PDF 走文档预览 -->
+      <view class="attach" wx:if="{{files.length}}">
+        <view class="attach-hd">方案附件 · {{files.length}} 份</view>
+        <view class="att-row" wx:for="{{files}}" wx:key="i" data-i="{{index}}" bindtap="onFile">
+          <!-- 图片：缩略图本身就是「能不能打开」的答案，比一个「图」字有用得多。
+               加载中/失败时退回方块占位，点击仍可走一遍完整取图。 -->
+          <block wx:if="{{item.img}}">
+            <image class="att-thumb" wx:if="{{item.thumb}}" src="{{item.thumb}}" mode="aspectFill" lazy-load="{{true}}" />
+            <view class="att-ico img" wx:else>{{item.thumbTried ? '图' : '…'}}</view>
+          </block>
+          <view class="att-ico pdf" wx:else>PDF</view>
+          <view class="flex-1">
+            <view class="att-name">{{item.name}}</view>
+            <view class="t-xs faint">{{item.hasUrl ? (item.type === 'PDF' ? '点击打开 PDF' : '点击查看大图') : '仅登记文件名，请在 PC 端方案详情查看'}}</view>
+          </view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+      <view class="t-xs faint mt-12" wx:else>本方案未上传附件。</view>
+    </block>
+
+    <view class="notice notice-warn mt-12" wx:else>
+      <text>建设方案尚未下达，先不要动工。方案下达后本页会自动出现柜位数、供电条件与施工要求。</text>
+    </view>
+  </view>
+
+  <!-- 可建设才出表单；验收中/挂起中只读 -->
+  <block wx:if="{{canBuild}}">
+    <view class="choose-tip">
+      <view class="ct-title">请确认现场情况</view>
+      <view class="ct-desc">能建就反馈建设结果并申请验收；建不了就挂起该站点，等平台处理后再动工。</view>
+    </view>
+
+    <view class="mode-switch">
+      <view class="mode-btn {{mode === 'build' ? 'on' : ''}}" data-m="build" bindtap="onMode">
+        <view class="m-t">可以建设</view>
+        <view class="m-d">采集完工资料，提交验收</view>
+      </view>
+      <view class="mode-btn {{mode === 'hold' ? 'on danger' : ''}}" data-m="hold" bindtap="onMode">
+        <view class="m-t">无法建设</view>
+        <view class="m-d">现场条件不满足，申请挂起</view>
+      </view>
+    </view>
+
+    <!-- 完工资料 -->
+    <block wx:if="{{mode === 'build'}}">
+      <view class="card">
+        <view class="card-hd">
+          <view class="card-title">现场建设资料</view>
+          <view class="card-extra">{{ready.have}} / {{ready.total}} 项齐备</view>
+        </view>
+
+        <view class="bar mb-20">
+          <view class="bar-in {{ready.have === ready.total ? 'teal' : 'warn'}}"
+                style="width:{{ready.have * 100 / ready.total}}%"></view>
+        </view>
+
+        <photo-picker categories="{{categories}}" value="{{photos}}" max="6"
+                      place-label="{{point.address}}" bind:change="onPhotos"></photo-picker>
+
+        <view class="notice notice-warn mt-20" wx:if="{{missing.length}}">
+          <text>缺少：{{missingText}}。</text>
+        </view>
+
+        <!-- 实际用料：已带出上报计划值，现场按实际改；验收岗拿这三项与方案、计划对 -->
+        <view class="form-item mt-20">
+          <view class="form-label">实际线材<text class="req-star">*</text></view>
+          <picker range="{{cableOptions}}" value="{{cableIndex}}" bindchange="onCable">
+            <view class="picker-box {{cableIndex < 0 ? 'empty' : ''}}">
+              <text>{{cableIndex < 0 ? '请选择实际使用的线材' : cableOptions[cableIndex]}}</text>
+              <view class="arrow"></view>
+            </view>
+          </picker>
+          <view class="t-xs faint mt-8">默认带出上报时填的计划值；现场换了线就改这里</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">线缆长度（米）<text class="req-star">*</text></view>
+          <input class="input" type="digit" placeholder="实际走线长度，如 30"
+                 placeholder-class="input-placeholder" value="{{cableLen}}" bindinput="onCableLen" />
+          <view class="t-xs faint mt-8">从供电接入点到柜体的实际长度，可带一位小数</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">混凝土基座（个）<text class="req-star">*</text></view>
+          <input class="input" type="number" placeholder="实际现浇数量；挂墙或利用既有基座填 0"
+                 placeholder-class="input-placeholder" value="{{baseCount}}" bindinput="onBaseCount" />
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">电表度数（kWh）<text class="opt-tag">选填</text></view>
+          <input class="input" type="digit" placeholder="照抄电表当前读数，没有读数可留空"
+                 placeholder-class="input-placeholder" value="{{meterReading}}" bindinput="onMeter" />
+          <view class="t-xs faint mt-8">抄到就填，并网前没有读数可以留空；这是后续电费结算的起始读数。</view>
+        </view>
+
+        <!-- 电表照片：必拍，紧跟在读数后面。
+             现场的动作顺序就是「看表 → 抄数 → 拍表」，放在顶部照片区会让人抄完就往下划，
+             走到提交才发现漏了这张，又得回头滚上去 -->
+        <view class="meter-photo">
+          <photo-picker categories="{{meterCategories}}" value="{{photos}}" max="3"
+                        place-label="{{point.address}}" bind:change="onMeterPhotos"></photo-picker>
+          <view class="t-xs faint meter-hint">表号与当前读数一起进画面，数字要拍清；验收判定与电费结算都看这张。</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">电表编号</view>
+          <input class="input" placeholder="电表上的表号，选填" placeholder-class="input-placeholder"
+                 value="{{meterNo}}" bindinput="onMeterNo" />
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">柜体数量 / 编号</view>
+          <view class="inline-two">
+            <input class="input flex-1" type="number" placeholder="数量" placeholder-class="input-placeholder"
+                   value="{{deviceCount}}" bindinput="onDeviceCount" />
+            <input class="input flex-1" placeholder="编号，如 GB-001、GB-002"
+                   placeholder-class="input-placeholder" value="{{deviceNos}}" bindinput="onDeviceNos" />
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">完工备注</view>
+          <textarea class="textarea" placeholder="实际施工与方案的差异、遗留问题等（选填，会同步到 PC 端验收页）"
+                    placeholder-class="input-placeholder" value="{{note}}" bindinput="onInput"
+                    maxlength="200"></textarea>
+        </view>
+      </view>
+
+      <view class="card card-flat">
+        <view class="t-sm strong">提交后的流转</view>
+        <view class="t-xs faint mt-12 step-line">1. 站点状态转为「待验收」，本页变为只读</view>
+        <view class="t-xs faint step-line">2. 我方验收岗在 PC 端依据照片与读数判定合格 / 不合格</view>
+        <view class="t-xs faint step-line">3. 不合格：回到建设态整改，复验次数不限</view>
+      </view>
+    </block>
+
+    <!-- 挂起申请 -->
+    <block wx:else>
+      <view class="card">
+        <view class="card-hd">
+          <view class="card-title">申请挂起</view>
+          <view class="card-extra">暂不建设</view>
+        </view>
+
+        <view class="notice notice-warn">
+          <text>挂起后本站点停在建设阶段不再推进，等平台确认条件（增容、换点或改方案）后恢复。请如实说明，运营会据此处理。</text>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">无法建设的原因<text class="req-star">*</text></view>
+          <picker range="{{reasons}}" value="{{reasonIndex}}" bindchange="onReason">
+            <view class="picker-box {{reasonIndex < 0 ? 'empty' : ''}}">
+              <text>{{reasonIndex < 0 ? '请选择原因' : reasons[reasonIndex]}}</text>
+              <view class="arrow"></view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">现场情况说明<text class="req-star">*</text></view>
+          <textarea class="textarea" placeholder="例：配电箱只有单相 220V，方案要求 380V 60kW，需先向供电所申请增容"
+                    placeholder-class="input-placeholder" value="{{holdNote}}" bindinput="onHoldNote"
+                    maxlength="200"></textarea>
+          <view class="t-xs faint mt-8">{{holdNote.length}} / 200，至少 5 个字</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="card card-flat" wx:if="{{mode === 'hold'}}">
+      <view class="t-sm strong">挂起不是结案</view>
+      <view class="t-xs faint mt-12 step-line">1. 平台在 PC 端看到挂起原因与我方备注</view>
+      <view class="t-xs faint step-line">2. 条件消除后由平台「恢复建设」，本页重新可提交</view>
+      <view class="t-xs faint step-line">3. 长期无法解决的点位，由平台改规划结论（替补 / 无效）</view>
+    </view>
+  </block>
+
+  <!-- 已提交 / 已挂起时展示只读结果 -->
+  <view class="card" wx:if="{{point.stage === '验收'}}">
+    <view class="card-hd">
+      <view class="card-title">{{point.acceptPassed ? '已通过验收' : '已提交的建设结果'}}</view>
+      <view class="card-extra">{{point.statusLabel}}</view>
+    </view>
+    <view class="field" wx:if="{{point.buildInfo}}">
+      <view class="field-label">电表首读</view>
+      <view class="field-value num">{{point.buildInfo.meterReading}} kWh</view>
+    </view>
+    <view class="field" wx:if="{{point.meterPhotoCount}}">
+      <view class="field-label">电表照片</view>
+      <view class="field-value">{{point.meterPhotoCount}} 张（读数与表号）</view>
+    </view>
+    <view class="field" wx:if="{{point.buildSpecText}}">
+      <view class="field-label">实际用料</view>
+      <view class="field-value num">{{point.buildSpecText}} · 基座 {{point.buildBaseText}}</view>
+    </view>
+    <view class="field" wx:if="{{point.buildInfo && point.buildInfo.meterNo}}">
+      <view class="field-label">电表编号</view>
+      <view class="field-value left">{{point.buildInfo.meterNo}}</view>
+    </view>
+    <view class="field" wx:if="{{point.buildInfo && point.buildInfo.deviceNos}}">
+      <view class="field-label">柜体编号</view>
+      <view class="field-value left">{{point.buildInfo.deviceNos}}</view>
+    </view>
+    <view class="field column" wx:if="{{point.buildRemark}}">
+      <view class="field-label">完工备注</view>
+      <view class="field-value left">{{point.buildRemark}}</view>
+    </view>
+    <view class="notice notice-ok mt-12" wx:if="{{point.acceptPassed}}">
+      <text>我方已判定验收合格（第 {{point.acceptedInfo.round}} 轮，{{point.acceptedInfo.by}} · {{point.acceptedInfo.atText}}）。接下来由平台启用站点，现场不需要再操作。</text>
+    </view>
+    <view class="notice notice-info mt-12" wx:else>
+      <text>等待我方验收岗在 PC 端判定结论，本页资料不可再修改。</text>
+    </view>
+  </view>
+</view>
+
+<view class="page" wx:elif="{{error}}">
+  <view class="card">
+    <empty-state glyph="!" title="{{error}}" desc="请返回上一页重新进入"></empty-state>
+  </view>
+</view>
+
+<view class="action-bar" wx:if="{{canBuild}}">
+  <button class="btn btn-primary" wx:if="{{mode === 'build'}}" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交验收申请'}}
+  </button>
+  <button class="btn btn-danger" wx:else bindtap="onHold" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交挂起申请'}}
+  </button>
+</view>

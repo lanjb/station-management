@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的柜位与账单",
+  "usingComponents": {
+    "status-tag": "/components/status-tag/status-tag",
+    "photo-picker": "/components/photo-picker/photo-picker",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

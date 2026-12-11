@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>登录预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #EEF3FA;
+    display: flex; justify-content: center; padding: 28px 0;
+    color: #1B2430;
+  }
+  .phone {
+    width: 390px; background: #fff; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(25, 55, 95, .16);
+  }
+  .hero {
+    background: linear-gradient(150deg, #1565C0 0%, #2E86DE 55%, #4C9BE8 100%);
+    padding: 34px 26px 30px; color: #fff;
+  }
+  .mark {
+    width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; border: 1px solid rgba(255,255,255,.35);
+  }
+  .brand { margin-top: 16px; font-size: 24px; font-weight: 700; letter-spacing: .5px; }
+  .brand-sub { margin-top: 6px; font-size: 13px; opacity: .82; }
+  .line { margin: 16px 0 12px; height: 1px; background: rgba(255,255,255,.28); }
+  .desc { font-size: 12px; opacity: .8; letter-spacing: .3px; }
+  .body { padding: 18px 18px 26px; }
+  .card { border: 1px solid #E6EDF7; border-radius: 16px; padding: 16px 16px 18px; }
+  .card-hd { display: flex; align-items: center; margin-bottom: 12px; }
+  .card-t { font-size: 16px; font-weight: 700; }
+  .card-x { margin-left: auto; font-size: 11px; color: #8A94A6; }
+  .tip { font-size: 12.5px; line-height: 1.75; color: #5A6779; margin-bottom: 14px; }
+  .first {
+    background: #F5F9FF; border: 1px solid #DCE9F8; border-radius: 14px; padding: 14px;
+  }
+  .first-hd { font-size: 12.5px; color: #35506B; font-weight: 600; margin-bottom: 10px; }
+  .input {
+    height: 44px; border-radius: 10px; background: #fff; border: 1px solid #D9E3F1;
+    display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #1B2430;
+    letter-spacing: 1px;
+  }
+  .input .ph { color: #A9B4C4; letter-spacing: 0; font-size: 13.5px; }
+  .btn {
+    margin-top: 10px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #1565C0, #2E86DE);
+    color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(21,101,192,.24);
+  }
+  .hint { margin-top: 10px; font-size: 11.5px; line-height: 1.7; color: #8A94A6; }
+  .split { display: flex; align-items: center; margin: 16px 0 12px; color: #A8B3C2; font-size: 11.5px; }
+  .split::before, .split::after { content: ""; flex: 1; height: 1px; background: #E6EBF3; }
+  .split span { padding: 0 10px; }
+  .wxbtn {
+    height: 44px; border-radius: 10px; border: 1px solid #CFE8DA; background: #F4FBF7;
+    color: #0A8A4F; font-size: 14.5px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .wxico { width: 20px; height: 20px; border-radius: 6px; background: #07C160; color: #fff; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; }
+  .notice {
+    margin-top: 14px; background: #F2F7FD; border: 1px solid #DDE9F7; border-radius: 12px;
+    padding: 11px 12px; font-size: 11.5px; line-height: 1.75; color: #4E607A;
+  }
+  .foot { text-align: center; font-size: 11.5px; color: #9AA6B6; margin-top: 14px; }
+  .tagline {
+    width: 390px; margin-left: 24px; align-self: flex-start;
+    background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: 0 18px 44px rgba(25,55,95,.10);
+    font-size: 12.5px; line-height: 1.9; color: #3C4B60;
+  }
+  .tagline h3 { font-size: 14px; color: #1565C0; margin-bottom: 10px; }
+  .tagline b { color: #1B2430; }
+  .k { display: flex; gap: 8px; margin-bottom: 8px; }
+  .k i { width: 18px; height: 18px; border-radius: 6px; background: #E8F1FC; color: #1565C0;
+    font-size: 11px; font-style: normal; display: flex; align-items: center; justify-content: center; flex: none; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="hero">
+      <div class="mark">换</div>
+      <div class="brand">换电站管理</div>
+      <div class="brand-sub">现场作业端 · 合作方 / 我方 / 租户</div>
+      <div class="line"></div>
+      <div class="desc">初选上报 · 建设资料 · 验收配合 · 巡检打卡 · 工单回单</div>
+    </div>
+    <div class="body">
+      <div class="card">
+        <div class="card-hd"><div class="card-t">登录</div><div class="card-x">F-101</div></div>
+        <div class="tip">账号由管理员在 PC 端「用户 · 权限 · 日志」注册。首次登录填一次手机号即可：与库里账号的手机号一致就直接进入，系统会把当前微信记在该账号上，以后打开小程序自动登录。</div>
+
+        <div class="first">
+          <div class="first-hd">手机号登录</div>
+          <div class="input"><span class="ph">管理员为你开通的手机号</span></div>
+          <div class="btn">进入系统</div>
+          <div class="hint">填错或未开通会提示「该手机号还没有开通账号」，请联系管理员在 PC 端注册后再登。</div>
+        </div>
+
+        <div class="split"><span>或</span></div>
+        <div class="wxbtn"><span class="wxico">微</span>用微信手机号一键登录</div>
+        <div class="hint">需小程序已认证（非个人主体）。未认证时微信会拒绝（errno 102），用上面的手机号登录即可。</div>
+
+        <div class="notice">账号只在 PC 端注册，两端同一份数据。登录后可见的点位、站点、柜位与账单，与 PC 端完全一致。换手机或换人使用时，请管理员在「用户 · 权限 · 日志」解绑微信，再用手机号重新登录。</div>
+        <div class="foot">定位与相机使用说明</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tagline">
+    <h3>这次改了什么</h3>
+    <div class="k"><i>1</i><div><b>不再有绑定码</b>：管理员不用先绑一次，用户也不用把码发给谁。</div></div>
+    <div class="k"><i>2</i><div><b>填一次手机号</b>：与账号手机号一致即登录，服务端顺手记住这个微信。</div></div>
+    <div class="k"><i>3</i><div><b>打开即进</b>：进页面时已在后台静默登录，已登录过的微信根本看不到这一页。</div></div>
+    <div class="k"><i>4</i><div><b>一个手机号对一个微信</b>：被别的微信占住时拒绝并提示，不会顶掉原来的人。</div></div>
+    <div class="k"><i>5</i><div><b>换手机</b>：管理员在 PC 端点「解绑微信」，对方用手机号重新登录即自动绑回。</div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<view class="page">
+  <view class="notice notice-info">
+    <text>本主体人员名单对合作方所有账号可见。每个人的可见数据 = 所属主体 + 数据区域（上级区域含下级，下级看不到上级）；「参与站点」只影响派单与巡检分派。新增、停用与重置密码仍只有合作方管理员可操作。</text>
+  </view>
+
+  <view class="card team-hero" wx:if="{{partner}}">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="t-md strong">{{partner.name}}</view>
+        <view class="t-xs faint mt-8">{{partner.id}} · 合作起始 {{partner.since}}</view>
+      </view>
+      <status-tag label="{{partner.status}}" tone="{{partner.status === '合作中' ? 'ok' : 'warn'}}" dot="{{true}}"></status-tag>
+    </view>
+    <view class="team-stats">
+      <view class="team-cell">
+        <view class="team-k">本主体人员</view>
+        <view class="team-v num">{{staff.length}}</view>
+      </view>
+      <view class="team-cell">
+        <view class="team-k">启用</view>
+        <view class="team-v num">{{activeCount}}</view>
+      </view>
+      <view class="team-cell">
+        <view class="team-k">参与站点可选</view>
+        <view class="team-v num">{{stations.length}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice notice-warn" wx:if="{{err}}">
+    <text>{{err}}</text>
+  </view>
+
+  <view class="card" wx:if="{{loading}}">
+    <view class="t-sm muted">正在读取本主体人员…</view>
+  </view>
+
+  <block wx:if="{{!loading && !err}}">
+    <view class="staff-card" wx:for="{{staff}}" wx:key="id">
+      <view class="row-between">
+        <view class="flex-1">
+          <view class="row gap-12">
+            <text class="t-md strong">{{item.name}}</text>
+            <status-tag label="{{item.partnerRole === 'admin' ? '管理员' : '现场人员'}}" tone="{{item.partnerRole === 'admin' ? 'blue' : 'gray'}}" size="sm"></status-tag>
+            <status-tag label="{{item.title}}" tone="teal" size="sm"></status-tag>
+          </view>
+          <view class="t-xs faint mt-8">数据区域：{{item.regionText}}</view>
+          <view class="t-xs faint">参与站点：{{item.scopeText}}</view>
+          <view class="t-xs faint">手机 {{item.phone}} · 最近登录 {{item.last}}</view>
+        </view>
+        <status-tag label="{{item.status}}" tone="{{item.status === '停用' ? 'gray' : 'ok'}}" dot="{{true}}"></status-tag>
+      </view>
+
+      <view class="staff-actions" wx:if="{{canManage && item.id !== user.uid}}">
+        <view class="btn btn-ghost btn-sm" data-id="{{item.id}}" data-status="{{item.status}}" data-name="{{item.name}}" bindtap="onToggleStatus">
+          {{item.status === '停用' ? '重新启用' : '停用账号'}}
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{canManage && !formOpen}}">
+      <view class="btn btn-primary" bindtap="onToggleForm">+ 新增人员</view>
+      <view class="t-xs faint mt-12">新增后该人员即可用手机号登录小程序；不选数据区域 = 看本主体全部，选了就只看那些区域（含下级）。</view>
+    </view>
+
+    <view class="card" wx:if="{{canManage && formOpen}}">
+      <view class="card-hd">
+        <view class="card-title">新增人员</view>
+        <view class="card-extra">本主体</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-lab">姓名<text class="req">*</text></view>
+        <input class="form-inp" data-k="name" value="{{form.name}}" bindinput="onInput" placeholder="如：孙磊" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-lab">手机号<text class="req">*</text></view>
+        <input class="form-inp" data-k="phone" value="{{form.phone}}" bindinput="onInput" type="number" placeholder="用于登录与接收通知" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-lab">岗位</view>
+        <picker mode="selector" range="{{titles}}" bindchange="onPickTitle">
+          <view class="form-picker">{{form.title}}<text class="picker-arrow">▾</text></view>
+        </picker>
+      </view>
+
+      <view class="form-row">
+        <view class="form-lab">数据区域</view>
+        <view class="chips">
+          <view class="chip {{form.countyIds.indexOf(item.id) > -1 ? 'on' : ''}}"
+                wx:for="{{counties}}" wx:key="id" data-id="{{item.id}}" bindtap="onToggleCounty">
+            {{item.label}}
+          </view>
+        </view>
+        <view class="t-xs faint mt-8">不选 = 本主体全部区域；选了就只看这些区域，上级区域自动含下级</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-lab">参与站点</view>
+        <view class="chips">
+          <view class="chip {{form.stationIds.indexOf(item.id) > -1 ? 'on' : ''}}"
+                wx:for="{{stations}}" wx:key="id" data-id="{{item.id}}" bindtap="onToggleStation">
+            {{item.name}}
+          </view>
+        </view>
+        <view class="t-xs faint mt-8">不选 = 全部站点（{{stations.length}} 个）；只影响派单</view>
+      </view>
+
+      <view class="form-actions">
+        <view class="btn btn-ghost flex-1" bindtap="onToggleForm">取消</view>
+        <view class="btn btn-primary flex-1 {{saving ? 'btn-disabled' : ''}}" bindtap="onSubmit">{{saving ? '提交中…' : '开通账号'}}</view>
+      </view>
+    </view>
+  </block>
+</view>

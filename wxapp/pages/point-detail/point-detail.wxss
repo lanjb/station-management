@@ -1,0 +1,114 @@
+.page {
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
+}
+
+.pd-head {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+  border-left: 6rpx solid #1565C0;
+}
+
+.pd-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1F2733;
+  line-height: 1.4;
+}
+
+.pd-meta {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.pd-status-desc {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #E6EAF0;
+  font-size: 24rpx;
+  color: #5B6675;
+  line-height: 1.6;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 20rpx;
+  margin-top: 12rpx;
+  border-radius: 12rpx;
+  background: #F7F9FC;
+}
+
+.file-ico {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 10rpx;
+  flex: none;
+  background: #E8F1FC;
+  color: #1565C0;
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 图纸/图片与 PDF 用两种色块区分：现场一眼分得出「能直接看图」还是「要开文档」 */
+.file-ico.pdf {
+  background: #FDECEC;
+  color: #C62828;
+}
+
+.file-row-hover {
+  background: #EAF2FD;
+}
+
+.file-name {
+  word-break: break-all;
+}
+
+.file-go {
+  flex: none;
+  font-size: 22rpx;
+  color: #1565C0;
+  padding-left: 8rpx;
+}
+
+/* 坐标行可点：现场要拿坐标核「是不是这个配电箱」，点一下就落到地图上 */
+.field-tap {
+  border-radius: 10rpx;
+  margin: 0 -10rpx;
+  padding-left: 10rpx;
+  padding-right: 10rpx;
+}
+
+.field-hover {
+  background: #F2F7FE;
+}
+
+.map-go {
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: #1565C0;
+}
+
+/* 老记录没有完工实际值时回退到上报计划值，必须标明来源，别让验收把它当实测 */
+.plan-flag {
+  margin-left: 10rpx;
+  font-size: 20rpx;
+  color: #B26A00;
+  background: #FFF3E0;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+}
+
+/* 完工备注：整段铺开，行高放宽，别挤成一行看不清 */
+.build-remark {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #1F2733;
+  white-space: pre-wrap;
+}

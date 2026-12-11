@@ -1,0 +1,228 @@
+<view class="page" wx:if="{{point}}">
+  <!-- 头部 -->
+  <view class="pd-head">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="pd-name">{{point.name}}</view>
+        <view class="pd-meta mt-8">{{point.code}} · {{point.county}} · {{point.partnerName}}</view>
+      </view>
+      <status-tag label="{{point.statusLabel}}" tone="{{point.statusTone}}" dot="{{true}}"></status-tag>
+    </view>
+    <view class="pd-status-desc">{{point.statusDesc}}</view>
+  </view>
+
+  <!-- 位置 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">位置与坐标</view>
+      <view class="card-extra" bindtap="onCopyCoord">复制坐标</view>
+    </view>
+    <view class="field">
+      <view class="field-label">详细地址</view>
+      <view class="field-value">{{point.address}}</view>
+    </view>
+    <!-- 坐标本身就是给人看的「在哪」：点一下直接开内置地图，不用先复制再去别处粘 -->
+    <view class="field field-tap" wx:if="{{point.coordText}}" bindtap="onOpenMap" hover-class="field-hover">
+      <view class="field-label">坐标</view>
+      <view class="field-value num">{{point.coordText}}<text class="map-go">地图 ›</text></view>
+    </view>
+    <view class="field" wx:else>
+      <view class="field-label">坐标</view>
+      <view class="field-value num">—</view>
+    </view>
+    <view class="field">
+      <view class="field-label">坐标系</view>
+      <view class="field-value">GCJ-02（现场取点）</view>
+    </view>
+    <view class="field" wx:if="{{point.specText}}">
+      <view class="field-label">施工规格</view>
+      <view class="field-value left">{{point.specText}}</view>
+    </view>
+    <!-- 供电接入点常在巷子或围墙后，地址说不清；点坐标直接落到配电箱那一格 -->
+    <view class="field field-tap" wx:if="{{point.powerCoordText}}" bindtap="onOpenPowerMap" hover-class="field-hover">
+      <view class="field-label">供电接入点</view>
+      <view class="field-value num">{{point.powerCoordText}}<text class="map-go">地图 ›</text></view>
+    </view>
+    <view class="field" wx:if="{{point.remark}}">
+      <view class="field-label">现场备注</view>
+      <view class="field-value left">{{point.remark}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">上报</view>
+      <view class="field-value">{{point.reporter}} · {{point.createdText}}</view>
+    </view>
+    <view class="btn btn-ghost btn-sm mt-12" wx:if="{{point.coordText}}" bindtap="onOpenMap">在地图中打开点位</view>
+  </view>
+
+  <!-- 初选三类照片 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">初选资料</view>
+      <view class="card-extra" wx:if="{{canRevise}}" bindtap="goEdit">编辑并重新拍照 ›</view>
+      <view class="card-extra" wx:else>三类照片 · 只读</view>
+    </view>
+    <view class="notice notice-info" wx:if="{{canRevise}}">
+      <text>还没开始规划，资料可以改：名称、地址、备注、坐标和三类照片都能重新填。PC 端一旦接收并进入规划，这里会自动锁定。</text>
+    </view>
+    <photo-picker categories="{{selectCategories}}" value="{{selectPhotos}}" place-label="{{point.address}}" editable="{{false}}"></photo-picker>
+    <view class="field" wx:if="{{point.revisedCount}}">
+      <view class="field-label">现场修订</view>
+      <view class="field-value left">第 {{point.revisedCount}} 次 · {{point.revisedBy}} · {{point.revisedAtText}}</view>
+    </view>
+    <view class="btn btn-ghost btn-sm mt-12" wx:if="{{canRevise}}" bindtap="goEdit">编辑资料 / 重新拍照</view>
+  </view>
+
+  <!-- 建设方案 -->
+  <view class="card" wx:if="{{task}}">
+    <view class="card-hd">
+      <view class="card-title">建设任务</view>
+      <view class="card-extra" bindtap="goTask">查看详情 ›</view>
+    </view>
+    <view class="field">
+      <view class="field-label">方案版本</view>
+      <view class="field-value">{{task.planVersion}} · 下达 {{task.issuedAt}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">柜位数 N</view>
+      <view class="field-value num">{{task.cabinetCount}} 个</view>
+    </view>
+    <view class="field">
+      <view class="field-label">供电条件</view>
+      <view class="field-value left">{{task.powerCondition}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">施工要求</view>
+      <view class="field-value left">{{task.requirement}}</view>
+    </view>
+    <view class="file-row" wx:for="{{task.files}}" wx:key="name" data-idx="{{index}}"
+          bindtap="onOpenFile" hover-class="file-row-hover">
+      <view class="file-ico {{item.type === 'PDF' ? 'pdf' : 'img'}}">{{item.type === 'PDF' ? 'PDF' : '图'}}</view>
+      <view class="flex-1">
+        <view class="t-sm file-name">{{item.name}}</view>
+        <view class="t-xs faint">{{item.url ? (item.type === 'PDF' ? '点击打开 PDF' : '点击查看大图') : '仅登记文件名，实际未上传'}}</view>
+      </view>
+      <view class="file-go" wx:if="{{item.url}}">查看 ›</view>
+    </view>
+  </view>
+
+  <!-- 挂起状态：现场已反馈条件不满足，等平台恢复 -->
+  <view class="card" wx:if="{{point.holdInfo}}">
+    <view class="card-hd">
+      <view class="card-title">站点已挂起</view>
+      <view class="card-extra">{{point.holdAtText}}</view>
+    </view>
+    <view class="notice notice-warn">
+      <text>原因：{{point.holdInfo.reason}}\n说明：{{point.holdInfo.note}}\n申请：{{point.holdInfo.by}}\n等待我方平台恢复建设后，可继续提交建设结果。</text>
+    </view>
+  </view>
+
+  <!-- 完工资料：柜位 / 供电 / 现场 / 电表 / 设备 -->
+  <view class="card" wx:if="{{buildPhotos}}">
+    <view class="card-hd">
+      <view class="card-title">完工资料</view>
+      <view class="card-extra">柜位 / 供电 / 现场 / 电表</view>
+    </view>
+    <!-- 实际用料：照片只说明「装完了」，用了多少线、浇了几个基座得看数；
+         验收岗要拿它跟方案要求和上报计划对，所以摆在照片前面 -->
+    <view class="field" wx:if="{{point.buildSpecText}}">
+      <view class="field-label">线材</view>
+      <view class="field-value num">{{point.buildSpecText}}<text class="plan-flag" wx:if="{{point.buildSpecFromPlan}}">按上报计划</text></view>
+    </view>
+    <view class="field" wx:if="{{point.buildBaseText}}">
+      <view class="field-label">基座</view>
+      <view class="field-value num">{{point.buildBaseText}}<text class="plan-flag" wx:if="{{point.buildSpecFromPlan}}">按上报计划</text></view>
+    </view>
+    <photo-picker categories="{{buildCategories}}" value="{{buildPhotos}}" place-label="{{point.address}}" editable="{{false}}"></photo-picker>
+    <view class="field" wx:if="{{point.buildInfo}}">
+      <view class="field-label">电表首读</view>
+      <view class="field-value num">{{point.buildInfo.meterReading}} kWh</view>
+    </view>
+    <view class="field" wx:if="{{point.buildInfo && point.buildInfo.meterNo}}">
+      <view class="field-label">电表编号</view>
+      <view class="field-value left">{{point.buildInfo.meterNo}}</view>
+    </view>
+    <view class="field" wx:if="{{point.buildInfo && point.buildInfo.deviceNos}}">
+      <view class="field-label">柜体编号</view>
+      <view class="field-value left">{{point.buildInfo.deviceNos}}</view>
+    </view>
+    <view class="field" wx:if="{{point.stage === '验收'}}">
+      <view class="field-label">当前状态</view>
+      <view class="field-value">已提交，等待我方验收岗判定</view>
+    </view>
+    <!-- 完工备注：现场写下的差异与遗留问题，卡片底部给全文，不折行不省略 -->
+    <view class="field column" wx:if="{{point.buildRemark}}">
+      <view class="field-label">备注</view>
+      <view class="field-value left build-remark">{{point.buildRemark}}</view>
+    </view>
+  </view>
+
+  <!-- 验收记录 -->
+  <view class="card" wx:if="{{acceptances.length}}">
+    <view class="card-hd">
+      <view class="card-title">验收记录</view>
+      <view class="card-extra">PC 端判定结论</view>
+    </view>
+    <view class="list-item" wx:for="{{acceptances}}" wx:key="id">
+      <view class="row-between">
+        <status-tag label="{{item.result}}" tone="{{item.tone}}" size="sm"></status-tag>
+        <text class="t-xs faint">{{item.timeText}}</text>
+      </view>
+      <view class="t-sm mt-12">{{item.reason}}</view>
+      <view class="t-xs faint mt-8">判定：{{item.by}}</view>
+    </view>
+    <view class="notice notice-ok" wx:if="{{point.acceptPassed}}">
+      <text>验收合格（第 {{point.acceptedInfo.round}} 轮，{{point.acceptedInfo.by}} · {{point.acceptedInfo.atText}}）。下一步由我方平台启用站点，启用后柜位才可租；现场这条线已走完，无需再提交资料。</text>
+    </view>
+    <view class="notice notice-warn" wx:if="{{point.statusKey === 'RECTIFY'}}">
+      <text>验收不合格需整改：按驳回原因整改后，重新上传完工照片（柜位 / 供电 / 现场）再提交复验。</text>
+    </view>
+  </view>
+
+  <!-- 状态轨迹 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">状态轨迹</view>
+      <view class="card-extra">最后更新 {{point.updatedText}}</view>
+    </view>
+    <view class="timeline">
+      <view class="tl-item {{item.last ? 'active' : 'done'}}" wx:for="{{logs}}" wx:key="time">
+        <view class="tl-title">{{item.text}}</view>
+        <view class="tl-desc">{{item.timeText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 删点位：只给「还没开始规划」的初选点；进规划后这条线就没有了，只能走不建设归档 -->
+  <view class="card" wx:if="{{canDelete}}">
+    <view class="card-hd">
+      <view class="card-title">点位报错了？</view>
+      <view class="card-extra">仅在规划前可删</view>
+    </view>
+    <view class="notice notice-danger">
+      <text>位置飘了、或者同一处被报了两次，可以直接删掉这条记录。\n删除后：点位列表与工作台待办不再显示，不能恢复；现场照片留档，同一个位置还能重新上报。\n我方一旦接收进入规划，这条就不能删了——那时请让规划岗出「不建设」结论归档。</text>
+    </view>
+    <view class="btn btn-danger btn-sm mt-12" bindtap="onDelete">删除这个点位</view>
+  </view>
+
+  <view class="notice notice-info">
+    <text>小程序侧状态只读：规划结论、验收结论、柜位状态均由 PC 端回写，小程序不得改写。</text>
+  </view>
+</view>
+
+<view class="page" wx:elif="{{loading}}">
+  <view class="card"><view class="t-sm muted center" style="padding:60rpx 0">加载中…</view></view>
+</view>
+
+<view class="page" wx:else>
+  <view class="card">
+    <empty-state glyph="!" title="{{error || '点位不存在'}}" desc="请返回列表重新选择"></empty-state>
+  </view>
+</view>
+
+<view class="action-bar" wx:if="{{point && (canBuild || canAccept || canRevise)}}">
+  <button class="btn btn-ghost" wx:if="{{canAccept}}" bindtap="goAcceptance">验收现场配合</button>
+  <button class="btn btn-ghost" wx:if="{{canRevise}}" bindtap="goEdit">编辑资料</button>
+  <button class="btn btn-primary" wx:if="{{canBuild}}" bindtap="goConstruction">
+    {{point.statusKey === 'RECTIFY' ? '整改后重传' : '建设 / 挂起'}}
+  </button>
+</view>

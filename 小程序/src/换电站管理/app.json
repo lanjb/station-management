@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/points/points",
+    "pages/stations/stations",
+    "pages/workorders/workorders",
+    "pages/mine/mine",
+    "pages/report/report",
+    "pages/report-help/report-help",
+    "pages/point-detail/point-detail",
+    "pages/photo-edit/photo-edit",
+    "pages/tasks/tasks",
+    "pages/construction/construction",
+    "pages/acceptance/acceptance",
+    "pages/inspection-form/inspection-form",
+    "pages/workorder-detail/workorder-detail",
+    "pages/messages/messages",
+    "pages/tenant/tenant",
+    "pages/team/team",
+    "pages/forbidden/forbidden"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0F4C9A",
+    "navigationBarTitleText": "换电站管理",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F3F5F9",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A94A6",
+    "selectedColor": "#1565C0",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "工作台" },
+      { "pagePath": "pages/points/points", "text": "点位" },
+      { "pagePath": "pages/stations/stations", "text": "站点" },
+      { "pagePath": "pages/workorders/workorders", "text": "工单" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于记录换电站点位的现场坐标，作为初选点位上报的地理依据"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

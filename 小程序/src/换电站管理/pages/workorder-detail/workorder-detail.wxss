@@ -1,0 +1,12 @@
+.ph-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #E8EEF7, #DEE7F3);
+  color: #5B6675;
+  font-size: 20rpx;
+  text-align: center;
+  padding: 8rpx;
+}

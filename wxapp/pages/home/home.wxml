@@ -1,0 +1,163 @@
+<view class="page">
+  <view class="hero">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="hero-title">工作台</view>
+        <view class="hero-sub">{{user.name}} · {{user.org}}</view>
+      </view>
+      <view class="hero-avatar" bindtap="goMine">{{user.initials}}</view>
+    </view>
+    <view class="hero-meta">
+      <view class="hero-chip">{{scope}}</view>
+      <view class="hero-chip">{{linkText}}</view>
+    </view>
+  </view>
+
+  <view class="hero-body">
+    <!-- 待办统计 -->
+    <view class="card" wx:if="{{dash}}">
+      <view class="card-hd">
+        <view class="card-title">我的待办</view>
+        <view class="card-extra" bindtap="goPoints">全部点位 ›</view>
+      </view>
+
+      <view class="stat-grid">
+        <view class="stat" bindtap="goPoints">
+          <view class="stat-num warn">{{dash.pendingPlan}}</view>
+          <view class="stat-label">待规划</view>
+        </view>
+        <view class="stat" bindtap="goPoints">
+          <view class="stat-num">{{dash.planning}}</view>
+          <view class="stat-label">规划中</view>
+        </view>
+        <view class="stat" bindtap="goTasks">
+          <view class="stat-num ok">{{dash.building}}</view>
+          <view class="stat-label">建设中</view>
+        </view>
+        <view class="stat" bindtap="goPoints">
+          <view class="stat-num danger">{{dash.toAccept}}</view>
+          <view class="stat-label">待验收</view>
+        </view>
+      </view>
+
+      <view class="notice notice-info mt-16" wx:if="{{dash.needActionPoints > 0}}" bindtap="goBuild">
+        <text>有 {{dash.needActionPoints}} 个点位需要现场配合（整改 / 待验收 / 已批准待施工），可在「站点建设」中处理 ›</text>
+      </view>
+    </view>
+
+    <!-- 快捷入口 -->
+    <view class="entry-grid">
+      <view class="entry" wx:for="{{entries}}" wx:key="key"
+            data-url="{{item.url}}" data-tab="{{item.tab}}" bindtap="goEntry">
+        <view class="entry-help" wx:if="{{item.key === 'report'}}" catchtap="goHelp">❓ 怎么填</view>
+        <view class="entry-ico {{item.tone}}">{{item.initial}}</view>
+        <view class="entry-title">{{item.title}}</view>
+        <view class="entry-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <!-- 站点概览 -->
+    <view class="card" wx:if="{{dash}}">
+      <view class="card-hd">
+        <view class="card-title">站点与柜位</view>
+        <view class="card-extra">只读 · PC 回写</view>
+      </view>
+
+      <view class="row-between mb-20">
+        <view>
+          <text class="t-lg num">{{dash.stations}}</text>
+          <text class="t-sm muted"> 个站点</text>
+        </view>
+        <view class="row gap-20">
+          <view class="center">
+            <view class="t-lg num" style="color:#0F8B8D">{{dash.rentable}}</view>
+            <view class="t-xs faint">可租赁</view>
+          </view>
+          <view class="center">
+            <view class="t-lg num" style="color:#C77700">{{dash.idle}}</view>
+            <view class="t-xs faint">空置</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="bar">
+        <view class="bar-in teal" style="width:{{dash.rentable + dash.idle > 0 ? (dash.rentable * 100 / (dash.rentable + dash.idle)) : 0}}%"></view>
+      </view>
+      <view class="row-between mt-12">
+        <text class="t-xs faint">启用柜位中：可租赁 {{dash.rentable}} / 空置 {{dash.idle}}</text>
+      </view>
+
+      <view class="notice notice-warn mt-16">
+        <text>空置柜位为刚性成本：合作方按落柜数 N × R_in 无条件收租，空置成本单列核算，金额参数 R_in 待确认。</text>
+      </view>
+    </view>
+
+    <!-- 待处理工单 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">待处理工单</view>
+        <view class="card-extra" bindtap="goOrders">全部 ›</view>
+      </view>
+
+      <view wx:if="{{orders.length === 0}}">
+        <empty-state glyph="✓" title="暂无待处理工单" desc="派单后会出现在这里"></empty-state>
+      </view>
+
+      <view class="list-item" wx:for="{{orders}}" wx:key="id" data-id="{{item.id}}" bindtap="goOrder">
+        <view class="row-between">
+          <view class="flex-1">
+            <view class="row gap-8">
+              <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" size="sm"></status-tag>
+              <text class="t-xs faint">{{item.code}}</text>
+            </view>
+            <view class="t-md strong mt-8 ellipsis">{{item.title}}</view>
+            <view class="t-xs faint mt-8">{{item.stationName}} · {{item.createdText}}</view>
+          </view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 巡检提醒 -->
+    <view class="card" wx:if="{{undone.length > 0}}">
+      <view class="card-hd">
+        <view class="card-title">本月巡检未完成</view>
+        <view class="card-extra">{{undone.length}} 个站点</view>
+      </view>
+      <view class="list-item" wx:for="{{undone}}" wx:key="stationId" data-id="{{item.stationId}}" bindtap="goInspect">
+        <view class="row-between">
+          <view class="flex-1">
+            <view class="t-md strong">{{item.stationName}}</view>
+            <view class="t-xs faint mt-8">{{item.month}} 巡检计划已生成 · 尚未打卡</view>
+          </view>
+          <view class="chip chip-warn">去打卡</view>
+        </view>
+      </view>
+      <view class="notice notice-warn mt-12">
+        <text>检查项清单、频次、合格标准与 SLA 由平台配置，当前取值待确认。</text>
+      </view>
+    </view>
+
+    <!-- 消息 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">最近通知</view>
+        <view class="card-extra" bindtap="goMessages">全部 ›</view>
+      </view>
+      <view class="list-item" wx:for="{{messages}}" wx:key="id">
+        <view class="row-between">
+          <view class="flex-1">
+            <view class="t-md strong ellipsis">{{item.title}}</view>
+            <view class="t-xs faint mt-8">{{item.type}} · {{item.timeText}}</view>
+          </view>
+          <view class="chip {{item.failed ? 'chip-danger' : 'chip-ok'}}">{{item.sendStatus}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-foot">
+      <text>{{linkOn ? '数据来自统一库（与 PC 端同一份）' : '统一库未连接，当前为本机缓存'}} · 业务口径以《换电站管理-需求文档》v0.3.1 为准</text>
+      <text class="home-reset" bindtap="onReset">重置本机缓存</text>
+    </view>
+  </view>
+</view>

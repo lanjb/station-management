@@ -1,0 +1,126 @@
+.team-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FE 100%);
+}
+
+.team-stats {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 24rpx;
+}
+
+.team-cell {
+  flex: 1;
+  background: #F7F9FC;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.team-k {
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+.team-v {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1B2B44;
+  margin-top: 4rpx;
+}
+
+.staff-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.staff-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #EEF2F7;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.gap-12 {
+  gap: 12rpx;
+}
+
+/* 表单 */
+.form-row {
+  padding: 18rpx 0;
+  border-bottom: 1rpx dashed #EEF2F7;
+}
+
+.form-lab {
+  font-size: 24rpx;
+  color: #4A5568;
+  margin-bottom: 12rpx;
+}
+
+.req {
+  color: #C62828;
+  margin-left: 4rpx;
+}
+
+.form-inp {
+  background: #F7F9FC;
+  border-radius: 10rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+  color: #1B2B44;
+}
+
+.form-picker {
+  background: #F7F9FC;
+  border-radius: 10rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+  color: #1B2B44;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-arrow {
+  color: #8A94A6;
+  font-size: 20rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.chip {
+  border: 1rpx solid #DDE5EF;
+  border-radius: 10rpx;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  color: #4A5568;
+  background: #fff;
+}
+
+.chip.on {
+  background: #E8F1FC;
+  border-color: #8DBCF0;
+  color: #12508F;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.btn-disabled {
+  opacity: .6;
+}

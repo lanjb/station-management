@@ -1,0 +1,55 @@
+<view class="page">
+  <view class="pts-head">
+    <view class="row-between">
+      <view>
+        <view class="t-lg">我的初选点位</view>
+        <view class="t-xs faint mt-8">{{user.scope.desc}} · 状态由 PC 回写，小程序只读</view>
+      </view>
+      <view class="chip chip-blue" wx:if="{{canReport}}" bindtap="goReport">+ 上报</view>
+    </view>
+  </view>
+
+  <scroll-view scroll-x class="segment" enable-flex>
+    <view class="segment-item {{filter === item.key ? 'on' : ''}}"
+          wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="onFilter">
+      {{item.label}}{{item.key === 'all' ? ' ' + all.length : (counts[item.key] ? ' ' + counts[item.key] : '')}}
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{list.length === 0 && !loading}}">
+    <view class="card">
+      <empty-state glyph="○"
+                  title="{{filter === 'all' ? '还没有初选点位' : '该状态下暂无点位'}}"
+                  desc="{{filter === 'all' ? '现场取点并上传三类照片即可上报' : '切换其他状态查看'}}"
+                  actionText="{{canReport && filter === 'all' ? '去上报初选点位' : ''}}"
+                  bind:action="goReport"></empty-state>
+    </view>
+  </view>
+
+  <view class="pt-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="pt-name">{{item.name}}</view>
+        <view class="pt-meta mt-8">{{item.code}} · {{item.partnerName}}</view>
+      </view>
+      <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" dot="{{true}}"></status-tag>
+    </view>
+
+    <view class="pt-addr mt-12">{{item.address}}</view>
+
+    <view class="pt-foot">
+      <view class="pt-coord">{{item.coordText}}</view>
+      <view class="t-xs faint">更新 {{item.updatedText}}</view>
+    </view>
+
+    <view class="pt-tag-row" wx:if="{{item.statusKey === 'RECTIFY' || item.statusKey === 'TO_ACCEPT' || item.statusKey === 'APPROVED'}}">
+      <view class="chip chip-danger" wx:if="{{item.statusKey === 'RECTIFY'}}">需整改复拍</view>
+      <view class="chip chip-warn" wx:if="{{item.statusKey === 'TO_ACCEPT'}}">等待我方验收</view>
+      <view class="chip chip-blue" wx:if="{{item.statusKey === 'APPROVED'}}">方案已下达</view>
+    </view>
+  </view>
+
+  <view class="notice notice-info mt-24">
+    <text>状态值说明：待规划＝初选；规划中＝PC 评估中；已批准建设＝规划结论为「建设」；替补 / 无效＝「不建设」结论下的归档值，可再激活。</text>
+  </view>
+</view>

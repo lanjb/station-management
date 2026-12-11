@@ -1,0 +1,108 @@
+.task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4rpx 16rpx;
+}
+
+/* 分组抬头：待建设 / 待验收，带条数与一句处理口径 */
+.group-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 8rpx 8rpx 14rpx;
+}
+
+.group-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2733;
+}
+
+.group-num {
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 10rpx;
+  margin-left: 10rpx;
+  border-radius: 18rpx;
+  background: #E8F1FE;
+  color: #1565C0;
+  font-size: 22rpx;
+  font-weight: 600;
+  text-align: center;
+  line-height: 36rpx;
+}
+
+.task-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.task-grid {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.task-cell {
+  flex: 1;
+  background: #F7F9FC;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.task-k {
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+.task-v {
+  margin-top: 4rpx;
+  font-size: 26rpx;
+  color: #1F2733;
+  font-weight: 500;
+}
+
+.task-note {
+  margin-top: 16rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 10rpx;
+  background: #FBFCFE;
+  border: 1rpx dashed #E6EAF0;
+  line-height: 1.6;
+}
+
+.task-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+/* 挂起原因：黄底一条，扫一眼就知道这个站点为什么停着 */
+.task-hold {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 10rpx;
+  background: var(--c-warn-light);
+  color: #8a5a00;
+  line-height: 1.6;
+}
+
+/* 验收合格：和挂起同一种信息条，换绿色，避免现场把「等启用」误读成「还差资料」 */
+.task-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 10rpx;
+  background: var(--c-ok-light);
+  color: #245c28;
+  line-height: 1.6;
+}

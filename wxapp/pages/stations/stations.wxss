@@ -1,0 +1,123 @@
+.st-summary {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.st-sum-grid {
+  display: flex;
+  margin-top: 24rpx;
+  background: #F7F9FC;
+  border-radius: 14rpx;
+  padding: 20rpx 0;
+}
+
+.st-sum-cell {
+  flex: 1;
+  text-align: center;
+  border-right: 1rpx solid #E6EAF0;
+}
+
+.st-sum-cell:last-child { border-right: none; }
+
+.st-sum-num {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #0F4C9A;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-sum-num.ok { color: #2E7D32; }
+.st-sum-num.warn { color: #C77700; }
+
+.st-sum-label {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+.search-bar {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 76rpx;
+  padding: 0 24rpx;
+  border-radius: 14rpx;
+  background: #fff;
+  font-size: 26rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.search-btn {
+  width: 120rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #E8F1FC;
+  color: #1565C0;
+  font-size: 26rpx;
+}
+
+.st-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.st-addr {
+  font-size: 24rpx;
+  color: #5B6675;
+}
+
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.st-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #E6EAF0;
+}
+
+.cab-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #EEF2F8;
+}
+
+.cab-item:last-child { border-bottom: none; }
+
+.cab-code {
+  width: 96rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border-radius: 10rpx;
+  background: #F2F5FA;
+  color: #5B6675;
+  font-size: 22rpx;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cab-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}

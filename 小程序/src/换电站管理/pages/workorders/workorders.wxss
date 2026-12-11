@@ -1,0 +1,35 @@
+.wo-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.wo-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2733;
+  line-height: 1.45;
+}
+
+.wo-desc {
+  font-size: 24rpx;
+  color: #5B6675;
+  line-height: 1.6;
+}
+
+.wo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed #E6EAF0;
+}
+
+.wo-foot + .wo-foot {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 8rpx;
+}

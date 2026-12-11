@@ -1,0 +1,41 @@
+.empty {
+  padding: 90rpx 40rpx;
+  text-align: center;
+}
+
+.empty-ico {
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto 24rpx;
+  border-radius: 50%;
+  background: #EEF2F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  color: #B3BCC9;
+}
+
+.empty-title {
+  font-size: 28rpx;
+  color: #5B6675;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #8A94A6;
+  margin-top: 10rpx;
+  line-height: 1.6;
+}
+
+.emp-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 68rpx;
+  margin-top: 28rpx;
+  padding: 0 32rpx;
+  border-radius: 12rpx;
+  background: #E8F1FC;
+  color: #1565C0;
+  font-size: 26rpx;
+}

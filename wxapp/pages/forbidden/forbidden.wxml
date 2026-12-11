@@ -1,0 +1,14 @@
+<view class="page-plain fb-page">
+  <view class="fb-card">
+    <view class="fb-ico">!</view>
+    <view class="fb-title">无权访问</view>
+    <view class="fb-desc">{{tip}}</view>
+    <view class="fb-reason">
+      <view class="t-xs faint">系统按「角色 × 数据范围 × 操作 × 状态」校验权限。若确需访问，请联系管理员调整授权；本次访问未返回任何对象详情。</view>
+    </view>
+    <view class="fb-actions">
+      <view class="btn btn-ghost" bindtap="goBack">返回上一页</view>
+      <view class="btn btn-primary" bindtap="goHome">回到工作台</view>
+    </view>
+  </view>
+</view>

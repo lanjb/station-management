@@ -1,0 +1,252 @@
+.hr-page {
+  min-height: 100vh;
+  padding: 0 24rpx calc(60rpx + env(safe-area-inset-bottom));
+  background: var(--c-bg);
+}
+
+/* ---------- 顶部 ---------- */
+.hr-hero {
+  position: relative;
+  margin: 0 -24rpx 0;
+  padding: 36rpx 32rpx 72rpx;
+  background: linear-gradient(135deg, #0f4c9a 0%, #1565c0 55%, #2a86d8 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.hr-hero::after {
+  content: '';
+  position: absolute;
+  right: -70rpx;
+  top: -70rpx;
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hr-kicker {
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hr-title {
+  margin-top: 10rpx;
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.hr-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- 三条硬要求 ---------- */
+.hr-rules {
+  position: relative;
+  margin: -52rpx 0 0;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 8rpx 24rpx;
+  box-shadow: 0 6rpx 24rpx rgba(23, 43, 77, 0.08);
+}
+
+.hr-rule {
+  display: flex;
+  gap: 18rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx dashed var(--c-line);
+}
+
+.hr-rule:last-child {
+  border-bottom: none;
+}
+
+.hr-no {
+  flex: 0 0 40rpx;
+  height: 40rpx;
+  margin-top: 2rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #1565c0, #2a86d8);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-rule-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hr-rule-t {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.hr-rule-d {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--c-text-2);
+}
+
+/* ---------- 提醒条 ---------- */
+.hr-warn {
+  margin-top: 20rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  background: var(--c-warn-light);
+  border: 1rpx solid #f2dfc2;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #8a5a00;
+}
+
+/* ---------- 红线 ---------- */
+.hr-red {
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 14rpx;
+  background: var(--c-danger-light);
+  border: 1rpx solid #f3cfcc;
+}
+
+.hr-red-t {
+  display: inline-block;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  background: var(--c-danger);
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.hr-red-d {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #9b1c1c;
+}
+
+/* ---------- 卡片 ---------- */
+.hr-card {
+  margin-top: 20rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.hr-card-hd {
+  position: relative;
+  padding-left: 18rpx;
+  margin-bottom: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.hr-card-hd::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8rpx;
+  width: 6rpx;
+  height: 24rpx;
+  border-radius: 3rpx;
+  background: var(--c-primary);
+}
+
+/* 自检 */
+.hr-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx dashed var(--c-line);
+}
+
+.hr-check:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.hr-dot {
+  flex: 0 0 22rpx;
+  height: 22rpx;
+  margin-top: 10rpx;
+  border-radius: 6rpx;
+  border: 2rpx solid #b9c8dc;
+  background: #f7fafd;
+}
+
+.hr-check-t {
+  flex: 1;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--c-text-2);
+}
+
+/* 常见问题 */
+.hr-faq {
+  padding: 20rpx 0;
+  border-bottom: 1rpx dashed var(--c-line);
+}
+
+.hr-faq:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.hr-q {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.hr-q-t {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--c-text);
+}
+
+.hr-q-i {
+  flex: 0 0 auto;
+  width: 36rpx;
+  text-align: center;
+  font-size: 30rpx;
+  line-height: 1.4;
+  color: var(--c-text-3);
+}
+
+.hr-a {
+  margin-top: 12rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 12rpx;
+  background: #f5f8fc;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: var(--c-text-2);
+}
+
+/* ---------- 底部 ---------- */
+.hr-go {
+  margin-top: 32rpx;
+}
+
+.hr-foot {
+  margin-top: 20rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--c-text-3);
+}

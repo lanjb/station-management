@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>预览 · 删除初选点位</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E9EDF3;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 26px 22px 30px;
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+  }
+  .wrap { width: 340px; }
+  .cap {
+    font-size: 12.5px; color: #6B7787; margin: 0 0 10px 2px;
+    letter-spacing: .2px;
+  }
+  .cap b { color: #1565C0; font-weight: 600; }
+  .phone {
+    width: 340px; height: 648px; background: #F3F5F9;
+    border-radius: 30px; overflow: hidden; position: relative;
+    box-shadow: 0 12px 34px rgba(23, 43, 77, .14);
+    border: 1px solid #DCE3EC;
+  }
+  .nav {
+    height: 46px; background: #0F4C9A; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600; position: relative;
+  }
+  .nav::before {
+    content: "‹"; position: absolute; left: 14px; top: 8px;
+    font-size: 22px; color: #fff; opacity: .9;
+  }
+  .body { padding: 12px 12px 12px; height: calc(100% - 46px); overflow: hidden; }
+  .card {
+    background: #fff; border-radius: 12px; padding: 14px;
+    margin-bottom: 10px; box-shadow: 0 2px 8px rgba(23, 43, 77, .05);
+  }
+  .hd-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .name { font-size: 17px; font-weight: 600; color: #1F2733; line-height: 1.4; }
+  .meta { font-size: 11.5px; color: #8A94A6; margin-top: 5px; }
+  .tag {
+    flex: none; font-size: 11px; color: #1565C0; background: #E8F1FC;
+    border-radius: 20px; padding: 3px 9px; font-weight: 600;
+  }
+  .desc {
+    margin-top: 9px; padding-top: 9px; border-top: 1px dashed #E6EAF0;
+    font-size: 12px; color: #5B6675; line-height: 1.6;
+  }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .card-title { font-size: 14.5px; font-weight: 600; color: #1F2733; }
+  .card-extra { font-size: 11px; color: #8A94A6; }
+  .notice {
+    border-radius: 8px; padding: 10px 11px; font-size: 12.2px;
+    line-height: 1.75; color: #9B1C1C; background: #FDECEC;
+  }
+  .notice b { color: #C62828; }
+  .btn {
+    margin-top: 12px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13.5px; font-weight: 600; background: #FDECEC; color: #C62828;
+  }
+  .mask {
+    position: absolute; inset: 0; background: rgba(17, 24, 39, .48);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal {
+    width: 100%; background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .22);
+  }
+  .modal .t { padding: 20px 18px 0; font-size: 15.5px; font-weight: 600; color: #1F2733; text-align: center; }
+  .modal .c {
+    padding: 12px 15px 18px; font-size: 12.4px; color: #5B6675;
+    line-height: 1.8; text-align: center; white-space: pre-line;
+  }
+  .modal .c b { color: #1F2733; font-weight: 600; }
+  .modal .acts { display: flex; border-top: 1px solid #EDF0F5; }
+  .modal .acts div {
+    flex: 1; height: 46px; display: flex; align-items: center; justify-content: center;
+    font-size: 14.5px;
+  }
+  .modal .acts .cancel { color: #5B6675; border-right: 1px solid #EDF0F5; }
+  .modal .acts .ok { color: #C62828; font-weight: 600; }
+  .tip {
+    margin-top: 8px; font-size: 11.5px; color: #8A94A6; line-height: 1.6;
+  }
+  .hint {
+    margin-top: 10px; font-size: 12px; color: #5B6675; line-height: 1.7;
+    background: #fff; border-radius: 10px; padding: 10px 12px;
+    border-left: 3px solid #1565C0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="cap">① 待规划 · 我方未接收 → <b>多出「点位报错了？」卡片</b></div>
+    <div class="phone">
+      <div class="nav">点位详情</div>
+      <div class="body">
+        <div class="card">
+          <div class="hd-row">
+            <div>
+              <div class="name">织里镇</div>
+              <div class="meta">XJ-2026-0002 · 吴兴区 · 巧储</div>
+            </div>
+            <div class="tag">● 待规划</div>
+          </div>
+          <div class="desc">已上报，等待我方接收后进入规划评估。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">位置与坐标</div>
+            <div class="card-extra">复制坐标</div>
+          </div>
+          <div class="meta" style="color:#1F2733;font-size:12.5px;line-height:1.9">
+            详细地址　吴兴区织里镇富民路 128 号<br>
+            坐　　标　120.2161, 30.3507<br>
+            上　　报　汪洋 · 12-02 17:12
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">点位报错了？</div>
+            <div class="card-extra">仅在规划前可删</div>
+          </div>
+          <div class="notice">
+            位置飘了、或者同一处被报了两次，可以直接删掉这条记录。<br>
+            <b>删除后：</b>点位列表与工作台待办不再显示，不能恢复；现场照片留档，同一个位置还能重新上报。<br>
+            我方一旦接收进入规划，这条就不能删了——那时请让规划岗出「不建设」结论归档。
+          </div>
+          <div class="btn">删除这个点位</div>
+        </div>
+      </div>
+    </div>
+    <div class="hint">删点位的条件与「编辑资料」完全一致：<b>待规划 + 我方未接收 + 没有规划结论</b>。进入规划后同一个位置只能看到提示，没有按钮。</div>
+  </div>
+
+  <div class="wrap">
+    <div class="cap">② 点删除 → <b>二次确认，说明不可恢复</b></div>
+    <div class="phone">
+      <div class="nav">点位详情</div>
+      <div class="body">
+        <div class="card">
+          <div class="hd-row">
+            <div>
+              <div class="name">织里镇</div>
+              <div class="meta">XJ-2026-0002 · 吴兴区 · 巧储</div>
+            </div>
+            <div class="tag">● 待规划</div>
+          </div>
+          <div class="desc">已上报，等待我方接收后进入规划评估。</div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">位置与坐标</div>
+            <div class="card-extra">复制坐标</div>
+          </div>
+          <div class="meta" style="color:#1F2733;font-size:12.5px;line-height:1.9">
+            详细地址　吴兴区织里镇富民路 128 号<br>
+            坐　　标　120.2161, 30.3507
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">点位报错了？</div>
+            <div class="card-extra">仅在规划前可删</div>
+          </div>
+          <div class="btn">删除这个点位</div>
+        </div>
+      </div>
+      <div class="mask">
+        <div class="modal">
+          <div class="t">删除这个点位？</div>
+          <div class="c">织里镇（XJ-2026-0002）
+删除后会从点位列表和工作台待办里消失，不能恢复。
+现场照片留档；同一个位置以后还能重新上报。</div>
+          <div class="acts">
+            <div class="cancel">不删了</div>
+            <div class="ok">删除</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hint">删成功 → toast「已删除」→ 自动回到点位列表；删不掉时弹服务端原话（例如「已进入规划评估，不能删除；确实不建的请让我方规划岗在 PC 端出「不建设」结论归档」）。</div>
+  </div>
+
+</body>
+</html>

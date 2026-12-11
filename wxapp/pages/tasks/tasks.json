@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "站点建设",
+  "usingComponents": {
+    "status-tag": "/components/status-tag/status-tag",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

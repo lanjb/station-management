@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>换电站管理 · 现场操作一页纸</title>
+<style>
+  :root{
+    --blue:#1565C0; --blue-d:#0F4C9A; --blue-l:#E9F1FB;
+    --ink:#1C2530; --ink2:#45525F; --ink3:#6E7A88;
+    --line:#DDE4EE;
+    --warn:#A85F00; --warn-bg:#FFF5E5;
+    --danger:#BE2323; --danger-bg:#FDEDED;
+    --ok:#17795A; --ok-bg:#E8F6F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:#EDF1F6;color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif;
+    font-size:8.9pt;line-height:1.56;-webkit-font-smoothing:antialiased;
+  }
+  .sheet{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:9mm 9mm 7mm;
+    box-shadow:0 6px 26px rgba(20,40,70,.14);display:flex;flex-direction:column;gap:2.3mm;}
+
+  /* 抬头 */
+  .hd{background:linear-gradient(120deg,#0F4C9A,#1565C0 60%,#1E7FD4);color:#fff;
+    border-radius:6px;padding:4.4mm 4.5mm;display:flex;align-items:center;gap:4mm;}
+  .hd .mk{width:9mm;height:9mm;border-radius:2.4mm;background:#fff;color:var(--blue-d);
+    font-weight:700;font-size:12pt;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .hd .tt{font-size:16.5pt;font-weight:700;letter-spacing:.5px;line-height:1.2;}
+  .hd .ss{font-size:8.6pt;opacity:.9;margin-top:.8mm;}
+  .hd .rt{margin-left:auto;text-align:right;font-size:8pt;opacity:.92;line-height:1.5;}
+
+  /* 登录条 */
+  .login{display:flex;align-items:center;gap:3mm;border:1px solid var(--line);border-radius:6px;
+    padding:2.8mm 3.4mm;background:var(--blue-l);}
+  .login .lb{font-weight:700;color:var(--blue-d);font-size:10pt;flex:0 0 auto;}
+  .login .st{display:flex;align-items:center;gap:1.6mm;flex:1;}
+  .login .s{font-size:8.6pt;color:var(--ink2);background:#fff;border:1px solid #C9D8EC;border-radius:20px;padding:.4mm 2.4mm;}
+  .login .ar{color:#9FB2CB;font-size:9pt;}
+  .login .nt{font-size:8pt;color:var(--ink3);flex:0 0 auto;}
+
+  /* 五件事 */
+  .sec{font-size:10.6pt;font-weight:700;color:var(--blue-d);display:flex;align-items:center;gap:2mm;margin-top:.6mm;}
+  .sec::before{content:"";width:3px;height:3.6mm;background:var(--blue);border-radius:2px;}
+  .sec em{font-style:normal;font-weight:400;font-size:8.2pt;color:var(--ink3);margin-left:auto;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:2.8mm;}
+  .card{border:1px solid var(--line);border-radius:6px;padding:3mm 3.2mm;background:#FCFDFF;display:flex;flex-direction:column;gap:1.4mm;}
+  .card.wide{grid-column:1 / -1;}
+  .ch{display:flex;align-items:center;gap:1.8mm;}
+  .ch .no{width:5.2mm;height:5.2mm;border-radius:1.4mm;background:var(--blue);color:#fff;font-size:8.4pt;
+    font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .ch .nm{font-size:10.2pt;font-weight:700;color:var(--ink);}
+  .ch .tg{margin-left:auto;font-size:7.6pt;padding:.4mm 2mm;border-radius:3px;background:#EDF2F9;color:#5A6A7C;}
+  .stp{display:flex;gap:1.4mm;align-items:flex-start;}
+  .stp .n{flex:0 0 auto;color:var(--blue);font-weight:700;font-size:8.4pt;width:3mm;}
+  .stp .x{flex:1;font-size:8.6pt;color:var(--ink2);line-height:1.56;}
+  .stp .x b{color:var(--ink);}
+  .key{margin-top:1mm;font-size:8.2pt;background:var(--warn-bg);color:var(--warn);
+    border-radius:4px;padding:1.4mm 2.2mm;line-height:1.6;}
+  .key.ok{background:var(--ok-bg);color:var(--ok);}
+  .key.bd{background:var(--danger-bg);color:var(--danger);}
+
+  /* 底部 */
+  .bot{display:grid;grid-template-columns:1.15fr 1fr;gap:2.8mm;margin-top:.6mm;}
+  .bx{border:1px solid var(--line);border-radius:6px;padding:2.8mm 3.2mm;}
+  .bx .bt{font-size:9.6pt;font-weight:700;color:var(--blue-d);margin-bottom:1.2mm;}
+  .bx ol{padding-left:4.2mm;}
+  .bx li{font-size:8.5pt;line-height:1.6;margin:.7mm 0;color:var(--ink2);}
+  .bx li b{color:var(--ink);}
+  .bx td{font-size:8.2pt;padding:1.1mm 1.6mm;border-bottom:1px solid #EEF1F6;color:var(--ink2);vertical-align:top;}
+  .bx table{width:100%;border-collapse:collapse;}
+  .bx tr:last-child td{border-bottom:none;}
+  .bx td:first-child{color:var(--ink);font-weight:600;width:37%;}
+  .ft{display:flex;justify-content:space-between;font-size:7.4pt;color:#95A2B1;margin-top:auto;padding-top:1.4mm;border-top:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;font-size:8.9pt;}
+    .sheet{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none;}
+    .hd{border-radius:0;}
+  }
+  @page{size:A4;margin:7mm 9mm;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="hd">
+    <div class="mk">换</div>
+    <div>
+      <div class="tt">现场操作一页纸</div>
+      <div class="ss">换电站管理 · 微信小程序 · 打印后随身带，遇到什么翻对应格子</div>
+    </div>
+    <div class="rt">初选上报 · 建设反馈 · 验收配合<br>巡检打卡 · 工单回单</div>
+  </div>
+
+  <div class="login">
+    <div class="lb">登录</div>
+    <div class="st">
+      <div class="s">打开小程序</div><div class="ar">›</div>
+      <div class="s">输入管理员开通的手机号</div><div class="ar">›</div>
+      <div class="s">进入系统</div>
+    </div>
+    <div class="nt">不需要密码 / 验证码 / 绑定码，之后打开自动登录</div>
+  </div>
+
+  <div class="sec">五件事 <em>照着格子里的顺序做，做完再点提交</em></div>
+
+  <div class="grid">
+    <!-- 1 报点 -->
+    <div class="card">
+      <div class="ch"><div class="no">1</div><div class="nm">初选上报</div><div class="tg">最常用</div></div>
+      <div class="stp"><div class="n">①</div><div class="x"><b>站到现场再打开页面</b>，自动取点；偏差大点「重新取点」</div></div>
+      <div class="stp"><div class="n">②</div><div class="x">点「在地图上核对位置」→ <b>把图钉拖到落柜位置</b>，补门牌/参照物</div></div>
+      <div class="stp"><div class="n">③</div><div class="x">填名称（在哪+什么位置）、地址、<b>备注</b>（人流/竞品/配电箱/能不能接 380V）</div></div>
+      <div class="stp"><div class="n">④</div><div class="x"><b>确认所属区县</b>——选错对方看不到、你也算不到</div></div>
+      <div class="stp"><div class="n">⑤</div><div class="x">拍三类：<b>现场</b>（全景）/ <b>周边</b>（人流道路业态）/ <b>供电</b>（配电箱接入点）</div></div>
+      <div class="stp"><div class="n">⑥</div><div class="x">提交，<b>记下点位编号</b>，后续沟通都用它</div></div>
+      <div class="key bd">三类必须现拍，缺一不可；别用相册旧图、别拿微信转图代替</div>
+    </div>
+
+    <!-- 2 建站 -->
+    <div class="card">
+      <div class="ch"><div class="no">2</div><div class="nm">建设反馈</div><div class="tg">施工队</div></div>
+      <div class="stp"><div class="n">①</div><div class="x">先看方案：柜位数 N、供电条件、施工要求、<b>附件图纸</b>（图片/PDF 都能直接打开）</div></div>
+      <div class="stp"><div class="n">②</div><div class="x">现场核对：落点够不够、<b>电源容量</b>、承重消防、施工车能不能进</div></div>
+      <div class="stp"><div class="n">③</div><div class="x"><b>能建</b>→ 拍 4 类：柜位 / 供电 / 现场 / <b>电表</b>；抄电表首读、表号、柜体编号</div></div>
+      <div class="stp"><div class="n">④</div><div class="x">点「提交验收申请」→ 状态转「待验收」，页面变只读</div></div>
+      <div class="key">建不了别硬上：选「无法建设」→ 选原因 + 写清现场情况（≥5 字）→ 提交挂起</div>
+    </div>
+
+    <!-- 3 验收 -->
+    <div class="card">
+      <div class="ch"><div class="no">3</div><div class="nm">验收配合</div><div class="tg">不合格时用</div></div>
+      <div class="stp"><div class="n">①</div><div class="x">看红字<b>驳回原因</b>，逐条对应整改（结论由我方 PC 端判，小程序判不了）</div></div>
+      <div class="stp"><div class="n">②</div><div class="x">点位详情底部点「验收现场配合」→ 选方式 → 拍照（≥1 张）</div></div>
+      <div class="stp"><div class="n">③</div><div class="x">写「已怎么改」，提交；<b>复验次数不限</b>，历史记录都留着</div></div>
+      <div class="key ok">看到「验收合格」就结束了，等我方启用站点，<b>不要再点提交</b></div>
+    </div>
+
+    <!-- 4 巡检 -->
+    <div class="card">
+      <div class="ch"><div class="no">4</div><div class="nm">巡检打卡</div><div class="tg">按月</div></div>
+      <div class="stp"><div class="n">①</div><div class="x">工作台「本月巡检未完成」→ 点站点直接去打卡</div></div>
+      <div class="stp"><div class="n">②</div><div class="x">填真实执行人，逐项选 正常 / 异常 / 不适用（异常写现象）</div></div>
+      <div class="stp"><div class="n">③</div><div class="x">拍柜体与周边实拍 → 提交；同月重提是更新，不重复计数</div></div>
+      <div class="key">柜位状态：未启用＝不可签合同、不产生租金；可租赁；已租</div>
+    </div>
+
+    <!-- 5 工单 -->
+    <div class="card wide">
+      <div class="ch"><div class="no">5</div><div class="nm">工单回单</div><div class="tg">仅合作方账号</div></div>
+      <div class="stp"><div class="n">①</div><div class="x">点开看故障描述与照片 → 「待接单」时点<b>接单</b>（接了就开始计 SLA）</div></div>
+      <div class="stp"><div class="n">②</div><div class="x">处理完填<b>处理结果</b>（原因 + 措施），例：柜门锁扣断裂，已换锁扣并测试正常</div></div>
+      <div class="stp"><div class="n">③</div><div class="x">上传<b>修复后照片/凭证</b> → 提交回单。<b>缺凭证不闭环</b>，工单一直挂「处理中」</div></div>
+    </div>
+  </div>
+
+  <div class="bot">
+    <div class="bx">
+      <div class="bt">六条铁律</div>
+      <ol>
+        <li><b>到现场才报点</b>，坐标只取不填，不在办公室估点</li>
+        <li><b>三类照片缺一不交</b>，必须现拍</li>
+        <li><b>方案没下达不动工</b>，柜位数以方案为准</li>
+        <li><b>建不了就挂起</b>写清原因，硬上必返工</li>
+        <li><b>验收结论等 PC</b>，小程序只配合</li>
+        <li><b>手机号就是账号</b>，一人一号不共用</li>
+      </ol>
+    </div>
+    <div class="bx">
+      <div class="bt">出问题先看这几行</div>
+      <table>
+        <tr><td>没开通账号</td><td>号码错，或找管理员在 PC 端注册</td></tr>
+        <tr><td>已绑定其他微信</td><td>管理员解绑后再登录</td></tr>
+        <tr><td>取不到坐标</td><td>允许位置权限，到门口重试</td></tr>
+        <tr><td>数据是旧的</td><td>列表下拉刷新；「我的」看是否离线缓存</td></tr>
+        <tr><td>没有编辑按钮</td><td>点位已被接收，资料锁定，找规划岗</td></tr>
+        <tr><td>列表是空的</td><td>不在你负责范围，找管理员加站点</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>换电站管理 · 现场操作一页纸 V1.0</span>
+    <span>2026-12-02 · 详细说明见《小程序用户手册》</span>
+  </div>
+</div>
+</body>
+</html>

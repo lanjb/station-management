@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的初选点位",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "status-tag": "/components/status-tag/status-tag",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

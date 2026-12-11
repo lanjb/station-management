@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="segment">
+    <view class="segment-item {{tab === item.key ? 'on' : ''}}"
+          wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">
+      {{item.label}} {{counts[item.key] ? counts[item.key] : ''}}
+    </view>
+  </view>
+
+  <view wx:if="{{list.length === 0 && !loading}}">
+    <view class="card">
+      <empty-state glyph="○" title="{{tab === 'closed' ? '暂无已闭环工单' : '暂无待处理工单'}}"
+                  desc="平台派单或租户报修后会出现在这里"></empty-state>
+    </view>
+  </view>
+
+  <view class="wo-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+    <view class="row-between">
+      <view class="row gap-8">
+        <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" size="sm"></status-tag>
+        <view class="chip {{item.source === '租户直报' ? 'chip-warn' : 'chip-gray'}}">{{item.source}}</view>
+        <view class="chip chip-gray">{{item.type}}</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+
+    <view class="wo-title mt-12">{{item.title}}</view>
+    <view class="wo-desc mt-8">{{item.desc}}</view>
+
+    <view class="wo-foot">
+      <view class="t-xs faint">{{item.stationName}}</view>
+      <view class="t-xs faint">{{item.createdText}}</view>
+    </view>
+
+    <view class="wo-foot" wx:if="{{item.handler}}">
+      <view class="t-xs faint">处理人：{{item.handler}}</view>
+      <view class="t-xs faint">SLA：{{item.slaText}}</view>
+    </view>
+  </view>
+
+  <view class="notice notice-warn mt-24">
+    <text>回单必须填写处理结果并上传凭证（修复后照片），缺任一项不闭环；SLA 取值与派单发起方由平台配置，当前待确认。</text>
+  </view>
+</view>

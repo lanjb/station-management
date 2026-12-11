@@ -1,0 +1,160 @@
+.loc-box {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 26rpx 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed #C3CBD8;
+  background: #FAFBFD;
+}
+
+.loc-box.on {
+  border: 1rpx solid #B9D4F2;
+  background: #F4F9FF;
+}
+
+.loc-ico {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  flex: none;
+  background: #E8F1FC;
+  color: #1565C0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.loc-coord {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #0F4C9A;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5rpx;
+}
+
+.step-line {
+  line-height: 1.9;
+}
+
+/* 提交结果卡：成功后页面内留痕 */
+.result-card {
+  border: 1rpx solid #BFE3C8;
+  background: linear-gradient(180deg, #F2FBF4, #FFFFFF 62%);
+}
+
+.result-hd {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.result-ico {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  flex: none;
+  background: #2E7D32;
+  color: #fff;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2733;
+}
+
+.result-sub {
+  font-size: 22rpx;
+  color: #6B7686;
+  margin-top: 4rpx;
+}
+
+.result-tag {
+  display: inline-block;
+  padding: 2rpx 14rpx;
+  border-radius: 6rpx;
+  background: #E8F1FC;
+  color: #1565C0;
+  font-size: 22rpx;
+}
+
+.result-acts {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+
+/* 所属区县：无固定管辖范围时可选，未选要显眼 */
+.field-value.miss {
+  color: #D97706;
+}
+
+.field-edit {
+  margin-left: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  background: #E8F1FC;
+  color: #1565C0;
+  font-size: 22rpx;
+}
+
+/* ---------- 施工规格：线材二选一 + 数字输入 ---------- */
+.spec-seg {
+  display: flex;
+  gap: 16rpx;
+}
+
+.spec-i {
+  flex: 1;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  border: 1rpx solid #E6EAF0;
+  background: #F7F9FC;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  transition: all .12s;
+}
+
+.spec-i.on {
+  border-color: #1565C0;
+  background: #E8F1FC;
+  box-shadow: 0 0 0 2rpx rgba(21, 101, 192, .12);
+}
+
+.spec-n {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2733;
+}
+
+.spec-i.on .spec-n { color: #0F4C9A; }
+
+.spec-s {
+  font-size: 21rpx;
+  color: #8A94A6;
+}
+
+.spec-i.on .spec-s { color: #1565C0; }
+
+.num-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.num-unit {
+  flex: none;
+  width: 56rpx;
+  font-size: 26rpx;
+  color: #5B6675;
+  text-align: center;
+}

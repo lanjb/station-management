@@ -1,0 +1,13 @@
+{
+  "name": "station-management-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "换电站管理统一后端：PC 端与小程序共用同一数据库与业务规则",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "merge": "node tools/merge-seed.js",
+    "test": "node tests/api.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

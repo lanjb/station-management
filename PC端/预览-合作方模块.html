@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>合作方与人员 · 版式预览</title>
+<style>
+/* ============ 基础 ============ */
+* { box-sizing: border-box; }
+:root {
+  --pri: #1565C0;
+  --pri-d: #0F4C9A;
+  --pri-l: #E8F1FC;
+  --ink: #1B2430;
+  --ink-2: #4A5768;
+  --ink-3: #7A8798;
+  --ink-4: #A7B2C0;
+  --line: #E3E9F0;
+  --line-2: #EFF3F8;
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --ok: #2E7D32;
+  --ok-bg: #EAF5EA;
+  --warn: #B26A00;
+  --warn-bg: #FDF3E2;
+  --bad: #C62828;
+  --bad-bg: #FDECEC;
+  --info-bg: #EAF2FE;
+  --side-1: #0B2338;
+  --side-2: #11395C;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(21, 45, 74, .05), 0 8px 24px rgba(21, 45, 74, .06);
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
+a { color: var(--pri); text-decoration: none; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #C9D4E1; border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #A9B8C9; background-clip: content-box; }
+
+/* ============ 布局 ============ */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+.side {
+  width: 236px;
+  flex: none;
+  background: linear-gradient(180deg, var(--side-1), var(--side-2));
+  color: #C6D7E8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.brand {
+  padding: 20px 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 9px; flex: none;
+  background: linear-gradient(135deg, #2E90FA, #62D0A6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #06202F; font-size: 15px;
+}
+.brand-t { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: .3px; }
+.brand-s { font-size: 11px; color: #7E9BB8; margin-top: 1px; }
+
+.nav { flex: 1; overflow-y: auto; padding: 10px 0 24px; }
+.nav::-webkit-scrollbar { width: 6px; }
+.nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border: none; }
+.nav-group { padding: 14px 18px 6px; font-size: 11px; color: #6E8CAB; letter-spacing: .8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 18px; cursor: pointer;
+  font-size: 13.5px; color: #C6D7E8;
+  border-left: 3px solid transparent;
+  transition: background .15s, color .15s;
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.on {
+  background: linear-gradient(90deg, rgba(46,144,250,.24), rgba(46,144,250,0));
+  border-left-color: #46A0FF; color: #fff; font-weight: 500;
+}
+.nav-item .ico { width: 16px; text-align: center; opacity: .85; font-size: 13px; }
+.nav-item .badge {
+  margin-left: auto; background: #D93F3F; color: #fff;
+  font-size: 10px; min-width: 17px; height: 17px; line-height: 17px;
+  border-radius: 9px; text-align: center; padding: 0 5px;
+}
+.side-foot {
+  padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.07);
+  font-size: 11px; color: #6E8CAB; line-height: 1.5;
+}
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.top {
+  height: 58px; flex: none;
+  background: #fff; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 16px; padding: 0 22px;
+}
+.crumb { font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 7px; }
+.crumb b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.top-sp { flex: 1; }
+
+/* 顶部多页签：点左侧功能不再覆盖当前页，而是新开一个页签，可并行切换 / 关闭 */
+.tabbar {
+  flex: 0 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; overflow-y: hidden; padding: 2px 1px;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.tabbar::-webkit-scrollbar { height: 0; width: 0; }
+/* 页签溢出时右侧渐隐，提示还能横向滚动 */
+.tabbar.overflow { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+.tab {
+  display: flex; align-items: center; gap: 7px; flex: none;
+  height: 32px; max-width: 196px; padding: 0 6px 0 11px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: #F6F9FD; color: var(--ink-2); font-size: 12.5px; cursor: pointer;
+  white-space: nowrap; transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.tab:hover { background: #EDF4FD; border-color: #C6DCF4; color: var(--pri); }
+.tab.on {
+  background: linear-gradient(135deg, #1565C0, #2E7BD1); border-color: #1565C0; color: #fff;
+  box-shadow: 0 3px 10px rgba(21,101,192,.22);
+}
+.tab.home { padding-right: 11px; }
+.tab .t-ico { display: flex; opacity: .78; }
+.tab.on .t-ico { opacity: .95; }
+.tab .t-t { overflow: hidden; text-overflow: ellipsis; }
+.tab .t-x {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; opacity: .42; transition: .12s;
+}
+.tab:hover .t-x { opacity: .8; }
+.tab .t-x:hover { background: rgba(21,101,192,.13); opacity: 1; }
+.tab.on .t-x:hover { background: rgba(255,255,255,.26); }
+.tab-tools { flex: none; display: flex; align-items: center; }
+.top .tab-tools { margin-left: -12px; }
+.tab-tools button {
+  width: 26px; height: 26px; border: 1px solid transparent; border-radius: 7px; background: transparent;
+  color: var(--ink-3); cursor: pointer; font-size: 12px; line-height: 1;
+}
+.tab-tools button:hover { background: #EDF4FD; border-color: #D8E6F6; color: var(--pri); }
+@media (max-width: 1500px) { .tab { max-width: 150px; } .top-search { width: 190px; } }
+.top-search {
+  width: 240px; height: 34px; border: 1px solid var(--line); border-radius: 8px;
+  padding: 0 12px; background: #FAFCFE; outline: none; transition: border .15s, box-shadow .15s;
+}
+.top-search:focus { border-color: #9BC2EE; box-shadow: 0 0 0 3px rgba(21,101,192,.08); background: #fff; }
+.role-box { display: flex; align-items: center; gap: 8px; }
+.role-sel {
+  height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  padding: 0 8px; outline: none; color: var(--ink-2); cursor: pointer;
+}
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; position: relative; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.icon-btn:hover { border-color: #B7CEE9; color: var(--pri); }
+.icon-btn .dot {
+  position: absolute; top: 6px; right: 7px; width: 6px; height: 6px;
+  background: #D93F3F; border-radius: 50%; border: 1px solid #fff;
+}
+.who { display: flex; align-items: center; gap: 9px; padding-left: 12px; border-left: 1px solid var(--line); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, #2E90FA, #7CC7F5); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+}
+.who-n { font-size: 13px; font-weight: 500; }
+.who-r { font-size: 11px; color: var(--ink-3); }
+
+.view { flex: 1; overflow-y: auto; padding: 20px 22px 40px; }
+
+/* ============ 通用块 ============ */
+.page-hd { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.page-t { font-size: 19px; font-weight: 600; letter-spacing: .2px; }
+.page-d { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; max-width: 900px; }
+.page-hd .sp { flex: 1; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 16px; }
+.card-hd {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid var(--line-2);
+}
+.card-t { font-size: 14.5px; font-weight: 600; }
+.card-t .sub { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
+.card-hd .sp { flex: 1; }
+.card-bd { padding: 16px 18px; }
+.card-bd.tight { padding: 0; }
+
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g-2-1 { grid-template-columns: 2fr 1fr; }
+.g-1-2 { grid-template-columns: 1fr 2fr; }
+/* 规划工作台：地图吃满剩余宽度（选址看的是路网与周边，图小等于白画），右栏固定可读宽度 */
+.g-plan { grid-template-columns: minmax(0, 1fr) 372px; align-items: start; }
+@media (max-width: 1500px) { .g-plan { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (max-width: 1280px) {
+  .g4 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(2, 1fr); }
+  .g2, .g-2-1, .g-1-2, .g-plan { grid-template-columns: 1fr; }
+}
+
+.kpi { padding: 16px 18px; position: relative; overflow: hidden; }
+.kpi-k { font-size: 12.5px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.kpi-v { font-size: 26px; font-weight: 600; margin-top: 6px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.kpi-v small { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 5px; }
+.kpi-x { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.kpi-x b { color: var(--ink-2); font-weight: 500; }
+.kpi-ico {
+  position: absolute; right: 14px; top: 14px; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--pri-l); color: var(--pri); display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+
+/* 按钮 */
+.btn {
+  height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink-2); cursor: pointer; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px; transition: all .15s; white-space: nowrap;
+}
+.btn:hover { border-color: #B7CEE9; color: var(--pri); background: #FBFDFF; }
+.btn-pri { background: var(--pri); border-color: var(--pri); color: #fff; }
+.btn-pri:hover { background: var(--pri-d); border-color: var(--pri-d); color: #fff; }
+.btn-ghost { background: transparent; }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 7px; }
+.btn-danger { color: var(--bad); border-color: #F3C9C9; }
+.btn-danger:hover { background: var(--bad-bg); color: var(--bad); border-color: #E9AFAF; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.link-btn { background: none; border: none; color: var(--pri); cursor: pointer; padding: 0; font-size: 13px; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn.danger { color: var(--bad); }
+.link-btn.mute { color: var(--ink-3); }
+
+/* 筛选条 */
+.filters {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 18px; border-bottom: 1px solid var(--line-2); background: #FBFCFE;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.filters .sp { flex: 1; }
+.field-inline { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); }
+.sel, .inp {
+  height: 32px; border: 1px solid var(--line); border-radius: 7px; background: #fff;
+  padding: 0 9px; outline: none; color: var(--ink); min-width: 112px;
+}
+.sel:focus, .inp:focus { border-color: #9BC2EE; box-shadow: 0 0 0 3px rgba(21,101,192,.07); }
+.inp.wide { min-width: 220px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.seg button {
+  height: 30px; padding: 0 12px; border: none; background: #fff; cursor: pointer;
+  font-size: 12.5px; color: var(--ink-2); border-right: 1px solid var(--line);
+}
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--pri); color: #fff; }
+
+/* 表格 */
+.tbl-wrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th {
+  text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12.5px;
+  background: #FBFCFE; padding: 11px 14px; border-bottom: 1px solid var(--line);
+  white-space: nowrap; position: sticky; top: 0; z-index: 1;
+}
+.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.tbl tbody tr:hover { background: #F8FBFF; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl .num { font-variant-numeric: tabular-nums; }
+.tbl .right { text-align: right; }
+.tbl .nowrap { white-space: nowrap; }
+.tbl .strong { font-weight: 500; }
+.tbl .mut { color: var(--ink-3); }
+.tbl .ops { white-space: nowrap; display: flex; gap: 12px; }
+.tt-s { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+/* 现场备注：列表里只留一行，完整内容去详情看 */
+.tt-s.ellip { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-s.note { color: var(--ink-2); }
+/* 详情里的现场备注：按现场写的分行原样展示，长文本换行不撑破表格 */
+.dl dd.remark-text { white-space: normal; line-height: 1.7; }
+
+/* 状态标签 */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 20px; font-size: 12px; line-height: 1.7; white-space: nowrap;
+}
+.pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .75; }
+.pill.plain::before { display: none; }
+.p-blue { background: var(--info-bg); color: #14539B; }
+.p-green { background: var(--ok-bg); color: var(--ok); }
+.p-amber { background: var(--warn-bg); color: var(--warn); }
+.p-red { background: var(--bad-bg); color: var(--bad); }
+.p-grey { background: #F1F4F8; color: #5C6B7D; }
+.p-navy { background: #E9EEF6; color: #2B4A6F; }
+
+.chip {
+  display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 11.5px;
+  background: #F1F4F8; color: var(--ink-2); border: 1px solid transparent;
+}
+.chip.blue { background: var(--pri-l); color: var(--pri-d); }
+/* 资料链里可点开的角标：照片 / 方案，点一下就能看到内容，不用再翻别的页面 */
+.chip.act { cursor: pointer; border-color: rgba(21,101,192,.28); color: var(--pri-d); }
+.chip.act:hover { background: var(--pri-l); border-color: var(--pri); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.todo { background: #FDF1F1; color: var(--bad); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 表单多选（区域 / 负责站点） */
+.chk-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chk {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  border-radius: 8px; padding: 7px 13px; font-size: 13px; cursor: pointer; font-family: inherit;
+  transition: .16s;
+}
+.chk:hover { border-color: #B9CEE6; color: var(--ink); }
+.chk.on { background: #EAF3FE; border-color: #8DBCF0; color: #12508F; font-weight: 600; }
+.chk-group.err { outline: 2px solid #F2C0C0; outline-offset: 3px; border-radius: 10px; }
+
+/* 空态 */
+.empty { padding: 46px 20px; text-align: center; color: var(--ink-3); }
+.empty .e-ico {
+  width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 12px;
+  background: var(--line-2); color: var(--ink-4); display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.empty .e-t { font-size: 13.5px; color: var(--ink-2); }
+.empty .e-d { font-size: 12px; margin-top: 4px; }
+
+/* 提示条 */
+.note {
+  display: flex; gap: 9px; padding: 11px 14px; border-radius: 9px;
+  font-size: 12.5px; line-height: 1.65; border: 1px solid transparent;
+}
+.note .n-ico { flex: none; font-size: 13px; margin-top: 1px; }
+.note.info { background: var(--info-bg); color: #17518F; border-color: #D5E4F8; }
+.note.warn { background: var(--warn-bg); color: #8A5300; border-color: #F5E2C0; }
+.note.ok { background: var(--ok-bg); color: #22662A; border-color: #CDE7CF; }
+.note.bad { background: var(--bad-bg); color: #9E2A2A; border-color: #F6D3D3; }
+.note b { font-weight: 600; }
+
+/* 进度条 */
+.bar { height: 6px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 4px; background: var(--pri); }
+.bar > i.green { background: #35A45B; }
+.bar > i.amber { background: #E0A32E; }
+
+/* 描述列表 */
+.dl { display: grid; grid-template-columns: 96px 1fr; gap: 9px 12px; font-size: 13px; }
+.dl dt { color: var(--ink-3); font-size: 12.5px; }
+.dl dd { margin: 0; color: var(--ink); word-break: break-all; }
+
+/* 方案附件展示：图片直接看图，PDF 给「预览 / 下载」两个动作 */
+.att-wrap { display: grid; gap: 10px; }
+.att-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.att-img { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.att-img img { width: 100%; height: 92px; object-fit: cover; display: block; background: #EEF3F9; }
+.att-img .nm {
+  font-size: 11px; color: var(--ink-3); padding: 5px 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.att-docs { display: grid; gap: 8px; }
+.att-doc {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff;
+}
+.att-doc .ico {
+  width: 34px; height: 34px; border-radius: 7px; flex: 0 0 34px; display: flex;
+  align-items: center; justify-content: center; background: #FDECEC; color: #C0392B;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .5px;
+}
+.att-doc .m { flex: 1; min-width: 0; }
+.att-doc .m .t { font-size: 12.8px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-doc .m .s { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.att-doc .a { display: flex; gap: 6px; flex: 0 0 auto; }
+.att-doc .a button { font-size: 12px; padding: 5px 10px; }
+.att-none {
+  font-size: 12.5px; color: var(--ink-3); padding: 14px; text-align: center;
+  border: 1px dashed var(--line); border-radius: 9px; background: #FAFCFE;
+}
+.att-legacy { font-size: 12px; color: var(--ink-3); }
+.att-legacy b { color: var(--ink-2); font-weight: 500; }
+
+/* 时间线 */
+.tl { position: relative; padding-left: 18px; }
+.tl::before { content: ''; position: absolute; left: 4px; top: 5px; bottom: 5px; width: 1px; background: var(--line); }
+.tl-i { position: relative; padding: 0 0 14px 0; font-size: 13px; }
+.tl-i::before {
+  content: ''; position: absolute; left: -18px; top: 6px; width: 7px; height: 7px;
+  border-radius: 50%; background: #fff; border: 2px solid #B9C9DC;
+}
+.tl-i.hi::before { border-color: var(--pri); background: var(--pri); }
+.tl-t { font-size: 11.5px; color: var(--ink-3); }
+.tl-x { color: var(--ink-2); }
+
+/* 树 */
+.tree { font-size: 13px; }
+.tree-node { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.tree-node:hover { background: #F5F9FF; }
+.tree-node.on { background: var(--pri-l); color: var(--pri-d); font-weight: 500; }
+.tree-node .tw { width: 12px; color: var(--ink-4); font-size: 10px; }
+.tree-ind { padding-left: 18px; }
+
+/* 地图 */
+/* 高度跟着视口走：1080p 下能到 800 多像素，小窗口退到 520 不挤压下面的标注图层 */
+.map-wrap {
+  position: relative; border-radius: 10px; overflow: hidden; background: #EDF3F9;
+  height: clamp(520px, calc(100vh - 236px), 900px);
+}
+.map-wrap svg { width: 100%; height: 100%; display: block; }
+.map-legend {
+  position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.94);
+  border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 11.5px;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow);
+}
+.map-legend .lg { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.map-legend .lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.map-layers {
+  position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,.95);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 12px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 5px;
+}
+.map-layers label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink-2); }
+.map-tip {
+  position: absolute; pointer-events: none; background: #0F2337; color: #fff;
+  font-size: 12px; padding: 6px 9px; border-radius: 7px; transform: translate(-50%, -130%);
+  white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 3;
+}
+.map-tip.on { opacity: .96; }
+
+/* 真实底图：瓦片层 + 标记覆盖层（自研，不引第三方库，离线也不白屏） */
+.map-canvas { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background: #E8EFF6; }
+.map-canvas.grabbing { cursor: grabbing; }
+.map-tiles { position: absolute; inset: 0; will-change: transform; }
+.map-tile {
+  position: absolute; width: 256px; height: 256px; user-select: none;
+  -webkit-user-drag: none; pointer-events: none; display: block;
+}
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-ctl { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
+.map-ctl button {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink-2); font-size: 16px; line-height: 1; cursor: pointer; box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.map-ctl button:hover { color: var(--pri); border-color: var(--pri-l2, #BBD4F2); }
+.map-ctl button.sp { width: auto; min-width: 30px; padding: 0 8px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.map-base { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.map-base button {
+  border: none; background: #fff; color: var(--ink-3); font-size: 11.5px; padding: 3px 8px;
+  cursor: pointer; box-shadow: none; width: auto; height: 22px;
+}
+.map-base button.on { background: var(--pri); color: #fff; }
+.map-zoom-tip {
+  position: absolute; left: 12px; top: 12px; z-index: 4; background: rgba(255,255,255,.94);
+  border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 11.5px;
+  color: var(--ink-3); box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px;
+}
+.map-zoom-tip b { color: var(--ink-2); font-weight: 600; }
+.map-fail {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  text-align: center; font-size: 12.5px; color: var(--ink-3); pointer-events: none; padding: 20px;
+}
+.map-fail.on { display: flex; }
+
+/* 地图标记：水滴点位 + 选中红旗（小圆点在高分屏上根本看不清，改带白边和投影的实心标记） */
+.map-svg .mk-pin { filter: drop-shadow(0 2px 3px rgba(16,42,67,.38)); }
+.map-svg .mk-pin:hover { filter: drop-shadow(0 3px 6px rgba(16,42,67,.5)); }
+.map-svg .mk-hit { fill: transparent; }
+.map-svg .mk-flag { filter: drop-shadow(0 2px 4px rgba(16,42,67,.42)); }
+.map-svg .mk-lab { paint-order: stroke; }
+.map-svg .mk-flag-lab { filter: drop-shadow(0 3px 7px rgba(16,42,67,.3)); }
+
+/* 评估与结论：站点搜索 + 下拉切换（数据一多，靠点地图找点位等于摸黑） */
+.plan-pick { position: relative; margin-bottom: 12px; }
+.pp-bar { display: flex; align-items: center; gap: 8px; }
+.pp-search { position: relative; flex: 1; min-width: 0; }
+.pp-search input {
+  width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; padding: 0 10px 0 30px; font-size: 13px; outline: none; color: var(--ink);
+}
+.pp-search input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(21,101,192,.1); }
+.pp-search .ico { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--ink-4); display: flex; }
+.pp-tg {
+  height: 34px; flex: none; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink-2); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.pp-tg:hover { border-color: #B7CEE9; color: var(--pri); }
+.pp-drop {
+  position: absolute; left: 0; right: 0; top: 40px; z-index: 30; display: none;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(16,42,67,.16); max-height: 316px; overflow: auto; padding: 6px;
+}
+.pp-drop.on { display: block; }
+.pp-i {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  border: none; background: transparent; border-radius: 7px; padding: 7px 8px; cursor: pointer;
+}
+.pp-i:hover { background: #F5F9FF; }
+.pp-i.on { background: var(--pri-l); }
+.pp-i .d { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #fff; }
+.pp-i .tx { min-width: 0; flex: 1; }
+.pp-i .tx b { display: block; font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-i .tx span { display: block; font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-i em { font-style: normal; font-size: 11px; color: var(--ink-3); flex: none; }
+.pp-empty { padding: 16px 10px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+/* 工作台「现场照片」行：点开就地展开缩略图 */
+.stat-line.act { cursor: pointer; border-radius: 6px; padding-left: 6px; padding-right: 6px; margin: 0 -6px; }
+.stat-line.act:hover { background: #F5F9FF; }
+.stat-line .v .link-btn { margin-left: 8px; font-size: 12px; }
+.plan-photos { display: flex; gap: 8px; padding: 10px 0 2px; }
+.plan-photos .pp {
+  flex: 1; position: relative; border-radius: 8px; overflow: hidden; background: #EDF2F8;
+  border: 1px solid var(--line); aspect-ratio: 4 / 3; cursor: pointer;
+}
+.plan-photos .pp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plan-photos .pp:hover { border-color: var(--pri); }
+.plan-photos .pp .lb {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: 10.5px;
+  color: #fff; background: linear-gradient(transparent, rgba(8, 22, 38, .72));
+}
+.plan-photos .pp.miss {
+  display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: #9AA9B9;
+  cursor: default; background: repeating-linear-gradient(45deg, #F2F6FB, #F2F6FB 8px, #E9F0F8 8px, #E9F0F8 16px);
+}
+.plan-photos .pp.miss:hover { border-color: var(--line); }
+
+/* 建设与验收 · 资料核对：方案要求与完工实测同屏对照 */
+.cmp-tbl { font-size: 12.5px; }
+.cmp-tbl th { white-space: nowrap; font-size: 12px; }
+.cmp-tbl td { vertical-align: top; line-height: 1.6; }
+.cmp-tbl td.strong { font-weight: 600; }
+.cmp-tbl .chip { margin: 0; }
+.cmp-blk { margin-top: 14px; }
+.cmp-hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.cmp-hd b { font-size: 12.5px; }
+/* 一张图时不要撑满整行：固定宽度才能和旁边几张并排比 */
+.cmp-blk .plan-photos { padding-top: 0; flex-wrap: wrap; }
+.cmp-blk .plan-photos .pp { flex: 0 0 128px; }
+
+/* 抽屉 */
+.mask {
+  position: fixed; inset: 0; background: rgba(14, 28, 45, .38);
+  opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 80;
+  backdrop-filter: blur(1.5px);
+}
+.mask.on { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 560px; max-width: 94vw;
+  background: #fff; box-shadow: -12px 0 40px rgba(12, 30, 50, .16);
+  transform: translateX(100%); transition: transform .24s cubic-bezier(.4,0,.2,1);
+  z-index: 90; display: flex; flex-direction: column;
+}
+.drawer.on { transform: none; }
+.drawer-hd {
+  padding: 16px 20px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+}
+.drawer-hd .t { font-size: 15.5px; font-weight: 600; }
+.drawer-hd .sp { flex: 1; }
+.drawer-bd { flex: 1; overflow-y: auto; padding: 18px 20px; }
+.drawer-ft { padding: 13px 20px; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* 详情侧滑面板（宽版，用于查看详情；与表单抽屉互斥） */
+.panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 1180px; max-width: 94vw;
+  background: #F4F7FB;
+  box-shadow: -14px 0 44px rgba(12, 30, 50, .18);
+  transform: translateX(100%); transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+  z-index: 90; display: flex; flex-direction: column;
+}
+.panel.on { transform: none; }
+.panel-hd {
+  padding: 15px 22px; background: #fff; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px; flex: none;
+}
+.panel-hd .t { font-size: 16px; font-weight: 600; color: var(--ink); }
+.panel-hd .s { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+.panel-hd .sp { flex: 1; }
+.panel-bd { flex: 1; overflow-y: auto; padding: 18px 22px 26px; }
+.panel-main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+.panel-col, .panel-side { min-width: 0; }
+.panel-ft {
+  padding: 12px 22px; background: #fff; border-top: 1px solid var(--line);
+  display: flex; gap: 10px; align-items: center; flex: none;
+}
+.panel-ft .sp { flex: 1; }
+.panel .card { box-shadow: 0 1px 2px rgba(16, 36, 60, .05); }
+@media (max-width: 1040px) {
+  .panel-main { grid-template-columns: 1fr; }
+  .panel { width: 96vw; }
+}
+
+/* 弹窗 */
+.modal {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -46%) scale(.98);
+  background: #fff; border-radius: 14px; width: 520px; max-width: 94vw;
+  box-shadow: 0 24px 60px rgba(10, 26, 44, .24); z-index: 95;
+  opacity: 0; pointer-events: none; transition: all .18s;
+  display: flex; flex-direction: column; max-height: 86vh;
+}
+.modal.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+.modal-hd { padding: 16px 20px 10px; font-size: 15.5px; font-weight: 600; }
+.modal-bd { padding: 0 20px 16px; overflow-y: auto; font-size: 13.5px; color: var(--ink-2); }
+.modal-ft { padding: 12px 20px 16px; display: flex; gap: 10px; justify-content: flex-end; }
+
+/* 表单 */
+.form { display: grid; gap: 14px; }
+.f-row { display: grid; gap: 6px; }
+.f-2 { grid-template-columns: 1fr 1fr; gap: 14px; }
+.f-lab { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 4px; }
+.f-lab .req { color: var(--bad); }
+.f-hint { font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+.f-inp, .f-sel, .f-ta {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  outline: none; background: #fff; transition: border .15s, box-shadow .15s;
+}
+.f-inp:focus, .f-sel:focus, .f-ta:focus { border-color: #9BC2EE; box-shadow: 0 0 0 3px rgba(21,101,192,.08); }
+.f-ta { min-height: 76px; resize: vertical; line-height: 1.6; }
+.f-inp.err, .f-sel.err, .f-ta.err { border-color: #E39B9B; background: #FFFBFB; }
+.f-err { font-size: 11.5px; color: var(--bad); }
+
+/* 附件字段：图片给缩略图，PDF 给红色图标；上传中/失败都在行内说清，不弹一堆 toast */
+.f-files { display: grid; gap: 8px; }
+.ff-list { display: grid; gap: 6px; }
+.ff-list:empty { display: none; }
+.ff-item {
+  display: flex; align-items: center; gap: 9px; padding: 7px 9px;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff;
+}
+.ff-item.bad { border-color: #E9C3C3; background: #FFFAFA; }
+.ff-thumb {
+  width: 34px; height: 34px; border-radius: 6px; flex: 0 0 34px; overflow: hidden;
+  background: #EEF3F9; display: flex; align-items: center; justify-content: center;
+}
+.ff-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ff-thumb.pdf { background: #FDECEC; color: #C0392B; font-size: 9.5px; font-weight: 700; letter-spacing: .5px; }
+.ff-thumb .sk { width: 16px; height: 16px; border: 2px solid #C9D8E8; border-top-color: var(--pri); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ff-main { flex: 1; min-width: 0; }
+.ff-nm { font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ff-meta { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.ff-item.bad .ff-meta { color: var(--bad); }
+.ff-x {
+  border: 0; background: transparent; color: var(--ink-3); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 4px 2px; border-radius: 5px;
+}
+.ff-x:hover { color: var(--bad); background: #FDF0F0; }
+.ff-add {
+  width: 100%; border: 1px dashed #B9CEE6; background: #F8FBFE; color: var(--pri-d); cursor: pointer;
+  border-radius: 9px; padding: 9px 10px; font-size: 12.5px; text-align: center;
+}
+.ff-add:hover { border-color: var(--pri); background: var(--pri-l); }
+.ff-add[disabled] { opacity: .55; cursor: default; }
+.radios { display: flex; gap: 8px; flex-wrap: wrap; }
+.radio {
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; cursor: pointer;
+  font-size: 13px; color: var(--ink-2); background: #fff; display: flex; align-items: center; gap: 6px;
+}
+.radio:hover { border-color: #B7CEE9; }
+.radio.on { border-color: var(--pri); background: var(--pri-l); color: var(--pri-d); font-weight: 500; }
+.radio.on.danger { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.radio.dis { opacity: .45; cursor: not-allowed; }
+
+/* toast */
+#toasts { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 120; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast {
+  background: #12283C; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 13px;
+  box-shadow: 0 10px 28px rgba(10,26,44,.22); display: flex; align-items: center; gap: 8px;
+  animation: tin .2s ease-out; max-width: 70vw;
+}
+.toast.ok { background: #1E6B3A; }
+.toast.bad { background: #8E2626; }
+.toast.warn { background: #7A4B00; }
+@keyframes tin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* 小工具 */
+.row { display: flex; align-items: center; gap: 9px; }
+.row.wrap { flex-wrap: wrap; }
+.sp { flex: 1; }
+.mut { color: var(--ink-3); }
+.dim { color: var(--ink-4); }
+.sm { font-size: 12.5px; }
+.xs { font-size: 11.5px; }
+.b { font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+.mt6 { margin-top: 6px; } .mt10 { margin-top: 10px; } .mt14 { margin-top: 14px; } .mt18 { margin-top: 18px; }
+.pend { color: var(--warn); background: var(--warn-bg); padding: 1px 6px; border-radius: 5px; font-size: 11.5px; }
+.tabbar { display: flex; gap: 2px; padding: 0 18px; border-bottom: 1px solid var(--line); background: #fff; }
+.tabbar button {
+  background: none; border: none; padding: 12px 14px; font-size: 13.5px; color: var(--ink-2);
+  cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabbar button:hover { color: var(--pri); }
+.tabbar button.on { color: var(--pri); border-bottom-color: var(--pri); font-weight: 500; }
+.split { height: 1px; background: var(--line-2); margin: 14px 0; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.photo { border-radius: 9px; overflow: hidden; border: 1px solid var(--line); background: #F7F9FC; }
+.photo .ph { height: 118px; position: relative; }
+.photo .ph .wm {
+  position: absolute; left: 5px; bottom: 5px; right: 5px;
+  background: rgba(0,0,0,.52); border-radius: 5px; padding: 4px 6px;
+  color: #fff; font-size: 10px; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.photo .ph .sim {
+  position: absolute; left: 5px; top: 5px; font-size: 9.5px;
+  background: rgba(255,255,255,.82); color: #4A5768;
+  border-radius: 4px; padding: 1px 5px;
+}
+/* 真实照片：等比裁切铺满，点开看原图 */
+.photo .ph.has-img { cursor: zoom-in; background: #0F172A; }
+.photo .ph.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lightbox {
+  position: fixed; inset: 0; background: rgba(12,18,28,.88); z-index: 9999;
+  display: flex; align-items: center; justify-content: center; cursor: zoom-out; padding: 30px;
+}
+.lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 6px; box-shadow: 0 18px 48px rgba(0,0,0,.55); }
+.lightbox .lb-cap { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: #E6EDF6; font-size: 12.5px; padding: 0 24px; }
+.photo .ph .wm b { font-weight: 500; opacity: .8; }
+.photo .cap { padding: 6px 8px; font-size: 11px; color: var(--ink-3); display: flex; justify-content: space-between; }
+.mini-hd { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; letter-spacing: .3px; }
+.stat-line { display: flex; align-items: baseline; gap: 8px; font-size: 13px; padding: 7px 0; border-bottom: 1px dashed var(--line-2); }
+.stat-line:last-child { border-bottom: none; }
+.stat-line .k { color: var(--ink-3); font-size: 12.5px; }
+.stat-line .v { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.deny { padding: 60px 20px; text-align: center; }
+.deny .d-t { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+/* ================= 登录层 ================= */
+.login-wrap{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 620px at 15% -10%,#E6F0FC 0%,#F5F8FC 46%,#EDF1F7 100%);}
+.login-wrap.on{display:flex}
+.login-card{width:384px;background:#fff;border:1px solid #E6EDF6;border-radius:18px;padding:34px 34px 26px;
+  box-shadow:0 26px 70px rgba(21,101,192,.15),0 2px 6px rgba(16,32,56,.04);animation:lgIn .28s ease-out}
+@keyframes lgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.login-logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1565C0,#3E8BE8);
+  color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(21,101,192,.28)}
+.login-t{font-size:17px;font-weight:700;color:#16233A;letter-spacing:.4px}
+.login-s{font-size:11px;color:#8A94A6;margin-top:3px;letter-spacing:.4px}
+.login-l{display:block;font-size:12px;color:#5A6779;margin:14px 0 6px}
+.login-i{width:100%;height:42px;border:1px solid #DDE5F0;border-radius:10px;padding:0 12px;font-size:14px;
+  color:#16233A;background:#FBFCFE;outline:none;transition:.15s;box-sizing:border-box}
+.login-i:focus{border-color:#1565C0;background:#fff;box-shadow:0 0 0 3px rgba(21,101,192,.1)}
+.login-e{min-height:18px;margin-top:10px;font-size:12px;color:#C62828;line-height:1.6}
+.login-b{width:100%;height:44px;border:0;border-radius:10px;margin-top:2px;cursor:pointer;
+  background:linear-gradient(135deg,#1565C0,#2F7FD4);color:#fff;font-size:15px;font-weight:600;letter-spacing:1px;
+  box-shadow:0 8px 20px rgba(21,101,192,.24)}
+.login-b:hover{filter:brightness(1.05)}
+.login-b:disabled{opacity:.62;cursor:default;box-shadow:none}
+.login-hint{margin-top:18px;font-size:11px;color:#93A0B4;line-height:1.9}
+@media (max-width:520px){.login-card{width:auto;margin:16px;padding:26px 22px 22px}}
+</style>
+<style>
+  body.pv { background: #EEF2F7; height: 100vh; overflow: hidden; }
+  .pv-wrap { padding: 18px 22px; height: 100vh; overflow-y: auto; }
+  .pv-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .pv-bar .t { font-size: 15px; font-weight: 600; margin-right: 8px; }
+  .pv-bar button {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 14px;
+    font-size: 13px; cursor: pointer; color: var(--ink-2); font-family: inherit;
+  }
+  .pv-bar button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .pv-note { margin: 10px 0 16px; font-size: 12.5px; color: var(--ink-3); }
+  #view .page-hd, #view .grid, #view .card { pointer-events: none; }
+  #panelStage .panel { position: static; transform: none; width: 100%; max-width: none; height: auto; min-height: 520px; box-shadow: 0 8px 28px rgba(12,30,50,.14); border-radius: 14px; overflow: hidden; }
+  #panelStage { margin-top: 18px; }
+  .pv-sub { font-size: 13px; font-weight: 600; margin: 22px 0 8px; color: var(--ink-2); }
+</style>
+</head>
+<body class="pv">
+  <div class="pv-wrap">
+    <div class="pv-bar">
+      <span class="t">合作方与人员</span>
+      <button class="on" data-k="list">合作方</button>
+      <button data-k="staff">人员</button>
+      <button data-k="rule">范围规则</button>
+    </div>
+    <div class="pv-note">按真实页面渲染的静态快照：顶部为统计卡与页签内容，下方为「合作方详情」侧滑面板（系统内点击「详情」从右侧滑出）。</div>
+    <div id="view"></div>
+    <div class="pv-sub">合作方详情面板（侧滑）</div>
+    <div id="panelStage"></div>
+  </div>
+<script>
+  var TABS = { list: "<div class=\"page-hd\"><div><div class=\"page-t\">合作方与人员</div><div class=\"page-d\">合作方是四级台账的第二级：一个区县唯一合作方（REQ-043）。建档即开通管理员账号；管理员只能管理本主体人员与数据范围，现场人员只看自己负责站点与自己上报的记录（REQ-038）。</div></div></div><div class=\"grid g4\"><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 家</div><div class=\"xs mut\">合作中 2 家</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">管辖区域</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 个区县</div><div class=\"xs mut\">一区县唯一合作方（REQ-043）</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方人员</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">6 / 6</div><div class=\"xs mut\">启用 / 在册，按主体隔离</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">接管站点</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">4 个</div><div class=\"xs mut\">柜位 8 个 · 已租 5 个</div></div></div></div><div class=\"card mt18\"><div class=\"tabbar\"><button class=\"on\" data-act=\"tab\" data-k=\"partner\" data-v=\"list\">合作方</button><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"staff\">人员</button><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"rule\">范围规则</button></div><div class=\"filters\"><div class=\"field-inline\">新增合作方时自动开通管理员，管理员再自行添加本主体人员</div><div class=\"sp\"></div><button class=\"btn btn-sm btn-pri\" data-act=\"newPartner\">新增合作方</button></div><div class=\"tbl-wrap\"><table class=\"tbl\"><thead><tr><th class=\"nowrap\">编码</th><th>合作方</th><th>管辖区域</th><th>联系人</th><th>管理员</th><th class=\"num\">站点 / 人员</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td class=\"nowrap\"><span class=\"num b\">PA-01</span></td><td><b>杭州巧储新能源科技有限公司</b><div class=\"tt-s\">杭州巧储 · 合作起始 2025-03-18</div></td><td><span class=\"chip blue\">萧山区</span></td><td>王海<div class=\"tt-s num\">135****3302</div></td><td><b>巧储 · 王海</b><div class=\"tt-s num\">135****3302</div></td><td class=\"num\">3 / 4</td><td><span class=\"pill p-green\">合作中</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"partnerDetail\" data-id=\"PA-01\">详情</button><button class=\"link-btn\" data-act=\"newStaff\" data-id=\"PA-01\">加人员</button><button class=\"link-btn mute\" data-act=\"togglePartner\" data-id=\"PA-01\">终止合作</button></div></td></tr><tr><td class=\"nowrap\"><span class=\"num b\">PA-02</span></td><td><b>群力资产管理有限公司</b><div class=\"tt-s\">群力资产 · 合作起始 2025-08-02</div></td><td><span class=\"chip blue\">余杭区</span></td><td>赵敏<div class=\"tt-s num\">133****5567</div></td><td><b>赵敏</b><div class=\"tt-s num\">133****5567</div></td><td class=\"num\">1 / 2</td><td><span class=\"pill p-green\">合作中</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"partnerDetail\" data-id=\"PA-02\">详情</button><button class=\"link-btn\" data-act=\"newStaff\" data-id=\"PA-02\">加人员</button><button class=\"link-btn mute\" data-act=\"togglePartner\" data-id=\"PA-02\">终止合作</button></div></td></tr></tbody></table></div></div>", staff: "<div class=\"page-hd\"><div><div class=\"page-t\">合作方与人员</div><div class=\"page-d\">合作方是四级台账的第二级：一个区县唯一合作方（REQ-043）。建档即开通管理员账号；管理员只能管理本主体人员与数据范围，现场人员只看自己负责站点与自己上报的记录（REQ-038）。</div></div></div><div class=\"grid g4\"><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 家</div><div class=\"xs mut\">合作中 2 家</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">管辖区域</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 个区县</div><div class=\"xs mut\">一区县唯一合作方（REQ-043）</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方人员</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">6 / 6</div><div class=\"xs mut\">启用 / 在册，按主体隔离</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">接管站点</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">4 个</div><div class=\"xs mut\">柜位 8 个 · 已租 5 个</div></div></div></div><div class=\"card mt18\"><div class=\"tabbar\"><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"list\">合作方</button><button class=\"on\" data-act=\"tab\" data-k=\"partner\" data-v=\"staff\">人员</button><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"rule\">范围规则</button></div><div class=\"filters\"><div class=\"field-inline\">按合作方隔离，可逐人分配负责站点</div><div class=\"sp\"></div><button class=\"btn btn-sm\" data-act=\"newStaff\" data-id=\"\">新增人员</button></div><div class=\"tbl-wrap\"><table class=\"tbl\"><thead><tr><th>姓名</th><th>岗位</th><th>所属合作方</th><th>内部角色</th><th>数据范围</th><th>手机</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead><tbody><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">巧</div><div><div class=\"b\">巧储 · 王海</div><div class=\"tt-s\">U04</div></div></div></td><td><span class=\"chip\">负责人</span></td><td>杭州巧储</td><td><span class=\"chip blue\">管理员</span></td><td><span class=\"sm\">本主体全部站点</span></td><td><span class=\"num sm\">135****3302</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-26 09:41</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U04\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U04\">停用</button></div></td></tr><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">张</div><div><div class=\"b\">张伟</div><div class=\"tt-s\">U06</div></div></div></td><td><span class=\"chip\">选址员</span></td><td>杭州巧储</td><td><span class=\"chip\">现场人员</span></td><td><span class=\"sm\">市心广场东侧站、北干金城路站</span></td><td><span class=\"num sm\">138****1102</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-26 08:35</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U06\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U06\">停用</button></div></td></tr><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">李</div><div><div class=\"b\">李强</div><div class=\"tt-s\">U07</div></div></div></td><td><span class=\"chip\">维保员</span></td><td>杭州巧储</td><td><span class=\"chip\">现场人员</span></td><td><span class=\"sm\">市心广场东侧站</span></td><td><span class=\"num sm\">138****1103</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-25 17:02</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U07\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U07\">停用</button></div></td></tr><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">赵</div><div><div class=\"b\">赵敏</div><div class=\"tt-s\">U08</div></div></div></td><td><span class=\"chip\">负责人</span></td><td>群力资产</td><td><span class=\"chip blue\">管理员</span></td><td><span class=\"sm\">本主体全部站点</span></td><td><span class=\"num sm\">133****5567</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-25 16:20</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U08\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U08\">停用</button></div></td></tr><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">刘</div><div><div class=\"b\">刘洋</div><div class=\"tt-s\">U09</div></div></div></td><td><span class=\"chip\">施工员</span></td><td>群力资产</td><td><span class=\"chip\">现场人员</span></td><td><span class=\"sm\">本主体全部站点</span></td><td><span class=\"num sm\">133****5568</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-24 11:08</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U09\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U09\">停用</button></div></td></tr><tr><td><div class=\"row\"><div class=\"avatar\" style=\"width:26px;height:26px;font-size:11px\">巧</div><div><div class=\"b\">巧储 · 周敏</div><div class=\"tt-s\">U10</div></div></div></td><td><span class=\"chip\">对账员</span></td><td>杭州巧储</td><td><span class=\"chip\">现场人员</span></td><td><span class=\"sm\">本主体全部站点</span></td><td><span class=\"num sm\">135****3303</span></td><td><span class=\"pill p-green\">启用</span></td><td><span class=\"num sm\">2026-11-23 09:12</span></td><td><div class=\"ops\"><button class=\"link-btn\" data-act=\"editStaff\" data-id=\"U10\">编辑</button><button class=\"link-btn mute\" data-act=\"toggleStaff\" data-id=\"U10\">停用</button></div></td></tr></tbody></table></div></div>", rule: "<div class=\"page-hd\"><div><div class=\"page-t\">合作方与人员</div><div class=\"page-d\">合作方是四级台账的第二级：一个区县唯一合作方（REQ-043）。建档即开通管理员账号；管理员只能管理本主体人员与数据范围，现场人员只看自己负责站点与自己上报的记录（REQ-038）。</div></div></div><div class=\"grid g4\"><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 家</div><div class=\"xs mut\">合作中 2 家</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">管辖区域</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">2 个区县</div><div class=\"xs mut\">一区县唯一合作方（REQ-043）</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">合作方人员</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">6 / 6</div><div class=\"xs mut\">启用 / 在册，按主体隔离</div></div></div><div class=\"card\"><div class=\"card-bd\"><div class=\"xs mut\">接管站点</div><div class=\"b\" style=\"font-size:21px;margin:5px 0 3px\">4 个</div><div class=\"xs mut\">柜位 8 个 · 已租 5 个</div></div></div></div><div class=\"card mt18\"><div class=\"tabbar\"><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"list\">合作方</button><button class=\"\" data-act=\"tab\" data-k=\"partner\" data-v=\"staff\">人员</button><button class=\"on\" data-act=\"tab\" data-k=\"partner\" data-v=\"rule\">范围规则</button></div><div class=\"card-bd\"><div class=\"note info\"><span class=\"n-ico\">i</span><div>数据范围由服务端按外键（partnerId / stationIds / tenantId）裁剪后下发，前端隐藏入口不算权限；直接请求未授权对象返回 403 且不返回任何字段（REQ-038 / SCN-097）。</div></div></div><div class=\"grid g3\" style=\"padding:0 18px 18px\"><div class=\"card\"><div class=\"card-hd\"><div class=\"card-t\">合作方 · 管理员</div></div><div class=\"card-bd\"><div class=\"stat-line\"><span class=\"k\">· 管本主体全部人员与站点</span></div><div class=\"stat-line\"><span class=\"k\">· 可新增 / 停用本主体人员</span></div><div class=\"stat-line\"><span class=\"k\">· 可调整人员的负责站点</span></div><div class=\"stat-line\"><span class=\"k\">· 不能跨主体建号或查看别家</span></div><div class=\"stat-line\"><span class=\"k\">· 不能接收点位、判定规划与验收（我方专属）</span></div></div></div><div class=\"card\"><div class=\"card-hd\"><div class=\"card-t\">合作方 · 现场人员</div></div><div class=\"card-bd\"><div class=\"stat-line\"><span class=\"k\">· 只看负责站点 + 本人上报的点位</span></div><div class=\"stat-line\"><span class=\"k\">· 只看负责站点的柜位、工单与巡检</span></div><div class=\"stat-line\"><span class=\"k\">· 可上报初选、提交施工、巡检、接单回单</span></div><div class=\"stat-line\"><span class=\"k\">· 不能管人，也不能改自己的范围</span></div><div class=\"stat-line\"><span class=\"k\">· 同主体其他人员的数据按站点隔离</span></div></div></div><div class=\"card\"><div class=\"card-hd\"><div class=\"card-t\">合作方 · 只读对账</div></div><div class=\"card-bd\"><div class=\"stat-line\"><span class=\"k\">· 本主体全部数据的只读视图</span></div><div class=\"stat-line\"><span class=\"k\">· 用于账单与抄表对账（REQ-054）</span></div><div class=\"stat-line\"><span class=\"k\">· 不能上报，不能提交现场作业</span></div><div class=\"stat-line\"><span class=\"k\">· 不能管理任何账号</span></div></div></div></div><div class=\"card\" style=\"margin:0 18px 18px\"><div class=\"card-hd\"><div class=\"card-t\">当前身份的数据范围</div></div><div class=\"card-bd\"><dl class=\"dl\"><dt>账号</dt><dd>沈立群（U01）</dd><dt>角色</dt><dd>我方 · 运营管理员</dd><dt>范围</dt><dd>我方 · 全部区县</dd><dt>能力</dt><dd><div class=\"chips\"><span class=\"chip\">全部权限</span></div></dd><dt>可见数据</dt><dd>点位 12 · 站点 4 · 柜位 8 · 人员 6 · 工单 5</dd></dl></div></div></div>" };
+  var view = document.getElementById('view');
+  function show(k) {
+    view.innerHTML = TABS[k];
+    document.querySelectorAll('.pv-bar button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.k === k);
+    });
+  }
+  document.querySelectorAll('.pv-bar button').forEach(function (b) {
+    b.onclick = function () { show(b.dataset.k); };
+  });
+  show('list');
+  document.getElementById('panelStage').innerHTML = '<div class="panel on">' + "<div class=\"panel-hd\"><div><div class=\"t\">合作方 · 杭州巧储</div><div class=\"s\">PA-01 · 杭州巧储新能源科技有限公司</div></div><div class=\"sp\"></div><span class=\"pill p-green\">合作中</span><button class=\"icon-btn\" data-close=\"1\" title=\"关闭\">✕</button></div><div class=\"panel-bd\"><div class=\"panel-main\"><div class=\"panel-col\"><div class=\"card\"><div class=\"card-hd\"><div class=\"card-t\">主体信息<span class=\"sub\">PA-01</span></div><div class=\"sp\"></div><span class=\"pill p-green\">合作中</span></div><div class=\"card-bd\"><dl class=\"dl\"><dt>合同主体</dt><dd>杭州巧储新能源科技有限公司</dd><dt>简称</dt><dd>杭州巧储</dd><dt>管辖区域</dt><dd><span class=\"chip blue\">萧山区</span></dd><dt>合作范围</dt><dd>萧山区全域（换电柜场地 / 供电）</dd><dt>联系人</dt><dd>王海　<span class=\"num\">135****3302</span></dd><dt>合作起始</dt><dd class=\"num\">2025-03-18</dd><dt>建档</dt><dd class=\"num\">2025-03-18 10:00</dd></dl></div></div><div class=\"card mt14\"><div class=\"card-hd\"><div class=\"card-t\">站点与柜位<span class=\"sub\">3 个站点 · 6 个柜位</span></div></div><div class=\"tbl-wrap\"><table class=\"tbl\"><thead><tr><th>站点</th><th>状态</th><th class=\"num\">N</th><th class=\"num\">可租 / 已租</th><th>绑定点位</th></tr></thead><tbody><tr><td><b>市心广场东侧站</b><div class=\"tt-s\">ST-XS-001</div></td><td><span class=\"pill p-green\">已启用</span></td><td class=\"num\">2</td><td class=\"num\">2 / 2</td><td><span class=\"mut\">—</span></td></tr><tr><td><b>北干金城路站</b><div class=\"tt-s\">ST-XS-002</div></td><td><span class=\"pill p-green\">已启用</span></td><td class=\"num\">2</td><td class=\"num\">2 / 1</td><td><span class=\"mut\">—</span></td></tr><tr><td><b>宁围市心北路站</b><div class=\"tt-s\">ST-XS-003</div></td><td><span class=\"pill p-grey\">未启用</span></td><td class=\"num\">2</td><td class=\"num\">0 / 0</td><td><span class=\"mut\">—</span></td></tr></tbody></table></div></div></div><div class=\"panel-side\"><div class=\"card\"><div class=\"card-hd\"><div class=\"card-t\">合作方管理员</div></div><div class=\"card-bd\"><div class=\"row\"><div class=\"avatar\">巧</div><div class=\"flex-1\"><div class=\"b\">巧储 · 王海</div><div class=\"xs mut\">U04 · 负责人</div></div></div><dl class=\"dl mt14\"><dt>手机</dt><dd class=\"num\">135****3302</dd><dt>状态</dt><dd><span class=\"pill p-green\">启用</span></dd><dt>最近登录</dt><dd class=\"num\">2026-11-26 09:41</dd><dt>数据范围</dt><dd>本主体全部站点</dd></dl><div class=\"note info mt14\"><span class=\"n-ico\">i</span><div>管理员可新增 / 停用本主体人员并分配负责站点；<b>不能跨主体</b>查看或建号。</div></div></div></div><div class=\"card mt14\"><div class=\"card-hd\"><div class=\"card-t\">团队人员<span class=\"sub\">4 人</span></div></div><div class=\"card-bd\"><div class=\"tl\"><div class=\"tl-i hi\"><div class=\"tl-x\">巧储 · 王海（负责人）</div><div class=\"tl-t\">本主体全部站点 · 启用</div></div><div class=\"tl-i hi\"><div class=\"tl-x\">张伟（选址员）</div><div class=\"tl-t\">市心广场东侧站、北干金城路站 · 启用</div></div><div class=\"tl-i hi\"><div class=\"tl-x\">李强（维保员）</div><div class=\"tl-t\">市心广场东侧站 · 启用</div></div><div class=\"tl-i hi\"><div class=\"tl-x\">巧储 · 周敏（对账员）</div><div class=\"tl-t\">本主体全部站点 · 启用</div></div></div><div class=\"row mt14\"><button class=\"btn btn-pri btn-sm\" data-act=\"newStaff\" data-id=\"PA-01\">新增人员</button><button class=\"btn btn-sm\" data-act=\"editPartner\" data-id=\"PA-01\">编辑主体</button></div></div></div><div class=\"card mt14\"><div class=\"card-hd\"><div class=\"card-t\">该主体的数据面</div></div><div class=\"card-bd\"><dl class=\"dl\"><dt>点位</dt><dd>10 个</dd><dt>站点</dt><dd>3 个（启用 2）</dd><dt>柜位</dt><dd>4 可租 / 3 已租</dd><dt>空置成本</dt><dd><span class=\"pend\">待确认</span></dd></dl></div></div></div></div></div>" + '</div>';
+</script>
+</body>
+</html>

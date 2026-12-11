@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="notice notice-info">
+    <text>通知状态（已发送 / 发送失败）单独记录，不代替验收、启用、账单等业务状态；发送失败不回滚已生效业务结论。</text>
+  </view>
+
+  <view class="segment">
+    <view class="segment-item {{tab === 'all' ? 'on' : ''}}" data-key="all" bindtap="onTab">全部</view>
+    <view class="segment-item {{tab === 'failed' ? 'on' : ''}}" data-key="failed" bindtap="onTab">发送失败</view>
+  </view>
+
+  <view wx:if="{{shown.length === 0 && !loading}}">
+    <view class="card">
+      <empty-state glyph="○" title="暂无通知" desc="规划下达、验收结论、派单、账单生成时会收到通知"></empty-state>
+    </view>
+  </view>
+
+  <view class="msg-card" wx:for="{{shown}}" wx:key="id"
+        data-reltype="{{item.relType}}" data-relid="{{item.relId}}" bindtap="goRelated">
+    <view class="row-between">
+      <view class="row gap-8">
+        <view class="chip chip-blue">{{item.type}}</view>
+        <view class="chip {{item.failed ? 'chip-danger' : 'chip-ok'}}">{{item.sendStatus}}</view>
+      </view>
+      <view class="t-xs faint">{{item.timeText}}</view>
+    </view>
+    <view class="msg-title mt-12">{{item.title}}</view>
+    <view class="msg-body">{{item.body}}</view>
+    <view class="t-xs faint mt-12">{{item.fullTime}}</view>
+  </view>
+</view>

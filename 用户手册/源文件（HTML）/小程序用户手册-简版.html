@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>换电站管理 · 现场作业端使用手册</title>
+<style>
+  @page { margin: 2.4cm 2.4cm 2.2cm 2.6cm; @bottom-center { content: counter(page); } }
+  body { font-family: "SimSun", "宋体", serif; font-size: 12pt; line-height: 1.75; color: #1A1A1A; }
+  h1 { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; font-size: 15pt; font-weight: bold;
+       color: #0F4C9A; margin: 18pt 0 8pt; }
+  h2 { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; font-size: 12.5pt; font-weight: bold;
+       color: #1565C0; margin: 12pt 0 6pt; }
+  p { text-indent: 2em; margin: 0 0 6pt; }
+  p.noindent { text-indent: 0; }
+  ul, ol { margin: 4pt 0 8pt; padding-left: 22pt; }
+  li { margin: 3pt 0; line-height: 1.7; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 10.5pt; }
+  th, td { border: 1px solid #B9C4D2; padding: 5pt 6pt; text-align: left; vertical-align: top; line-height: 1.5; }
+  th { background-color: #EDF3FB; font-family: "Microsoft YaHei", "微软雅黑", sans-serif; font-weight: bold; color: #0F4C9A; }
+  .title { text-indent: 0; font-family: "Microsoft YaHei", "微软雅黑", sans-serif; font-size: 22pt;
+           font-weight: bold; color: #0F4C9A; margin: 0 0 4pt; }
+  .subtitle { text-indent: 0; font-size: 10.5pt; color: #555555; margin: 0 0 3pt; }
+  .lead { text-indent: 2em; font-size: 11pt; color: #333333; }
+  .note { font-size: 10pt; color: #666666; text-indent: 0; }
+</style>
+</head>
+<body>
+<section role="body">
+
+  <p class="title">换电站管理 · 现场作业端使用手册</p>
+  <p class="subtitle">微信小程序 ｜ 初选上报 · 建设反馈 · 验收配合 · 巡检 · 工单</p>
+  <p class="subtitle">V1.0　2026 年 12 月　适用：合作方现场人员、合作方管理员、我方现场人员</p>
+
+  <p class="lead">小程序是现场的手，不是大脑。你能做的都写在按钮上；<strong>规划结论、验收结论、站点启用、柜位状态这四样只能由我方在 PC 端写回</strong>，小程序里看到的都是结果，改不了也不该改。</p>
+
+  <h1>一、登录</h1>
+  <p>登录只用手机号，没有密码、没有验证码。账号由我方在 PC 端「系统 → 用户与角色」注册，注册时填的手机号就是你的登录凭据。</p>
+  <ol>
+    <li>打开小程序，位置与相机权限都点「允许」；</li>
+    <li>输入管理员给你开通的手机号，点「进入系统」；</li>
+    <li>号码与库里账号一致即进入工作台，系统同时记住这个微信，<strong>以后打开自动登录</strong>。</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr><th style="width:38%">屏幕提示</th><th>原因</th><th style="width:30%">怎么办</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>该手机号还没有开通账号</td><td>号码输错，或管理员还没注册</td><td>核对号码，找管理员注册</td></tr>
+      <tr><td>该手机号已绑定其他微信</td><td>这个号被别的手机登录过</td><td>找管理员解绑后再登录</td></tr>
+      <tr><td>账号已停用</td><td>人员离场或岗位调整</td><td>联系管理员恢复</td></tr>
+      <tr><td>请求没有到达服务器</td><td>网络不通，或小程序域名未就绪</td><td>换网络重试，截图「登录诊断」给管理员</td></tr>
+    </tbody>
+  </table>
+
+  <p>换手机、换人使用：由管理员在 PC 端点「解绑微信」，新手机再用手机号登录即可。<strong>手机号就是身份，一人一号，不要共用、不要外借。</strong></p>
+
+  <h1>二、工作台</h1>
+  <p>底部五个页签：工作台、点位、站点、工单、我的。工作台一天开始看一次就够，重点看四块：</p>
+  <ul>
+    <li><strong>我的待办</strong>：待规划、规划中、建设中、待验收四个数字。「建设中」有数字，说明你手上有活没干。</li>
+    <li><strong>快捷入口</strong>：初选上报、站点建设、点位台账、站点柜位、工单。</li>
+    <li><strong>待处理工单与本月巡检</strong>：未打卡的站点会直接列出来，点一下就能去打卡。</li>
+    <li><strong>站点与柜位</strong>：站点数、可租赁、空置数与出租率，只读。</li>
+  </ul>
+  <p>顶部小字写着你的<strong>数据范围</strong>。看不到某个点位，多半不是没数据，而是它不在你的负责范围内——找管理员在「我的团队」里加站点。PC 端改完状态后，列表要<strong>下拉刷新</strong>才会更新。</p>
+
+  <h1>三、初选上报</h1>
+  <p>在现场看到能落柜的位置（店门口非机动车位、小区出入口、外卖站点旁、工地生活区），<strong>当场就报</strong>，不要回办公室再补。</p>
+  <ol>
+    <li>站到点位现场再打开「初选上报」，页面自动取点；偏差大就点「重新取点」。</li>
+    <li>点「在地图上核对位置」，把图钉拖到柜子实际要落的位置，顺手补上门牌或参照物。</li>
+    <li>填点位名称（在哪 + 什么位置）、地址、现场备注（周边人流、有无竞品、配电箱位置、能否接 380V、业主态度）。</li>
+    <li><strong>确认所属区县</strong>——区县决定这个点归哪个合作方、算谁的业绩，选错对方看不到、你也算不到。</li>
+    <li>拍三类照片后提交，页面会出现结果卡，<strong>把点位编号记下来</strong>，后续沟通都用它。</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr><th style="width:26%">照片类别</th><th>要拍到的内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>现场照片</td><td>点位现状全景：地面、可用宽度、背后墙面，退后 3～5 米横拍</td></tr>
+      <tr><td>周边照片</td><td>人流方向、道路、相邻业态（奶茶、餐饮、外卖站点）</td></tr>
+      <tr><td>供电照片</td><td>配电箱、空开、电表与接入位置，铭牌上的容量数字要清楚</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <tr><td style="border-left:3px solid #C62828;background-color:#FDECEC;padding:7pt 9pt">
+      <strong>三类照片必须现拍，缺一类不能提交。</strong>不要从相册选旧图（系统记录拍摄时间与位置，对不上会被退回）；也不要用微信转图给规划岗代替上报，微信里的照片不进系统，等于没报。
+    </td></tr>
+  </table>
+
+  <p>提交后状态为「待规划」，等我方评估，状态变化会在消息里通知。同一个位置重复提交，系统只保留一条。</p>
+  <p><strong>资料报错了可以改，但有窗口期：</strong>点位还没被我方接收、没开始规划前，详情页会出现「编辑并重新拍照」，名称、地址、备注、坐标、三类照片都能改，保存是原地更新、编号不变。一旦进入规划就锁定，要改只能联系规划岗。所属区县任何时候都不能自己改。</p>
+
+  <h1>四、建设反馈</h1>
+  <p>方案下达后，点位会出现在「站点建设」里。先看方案：柜位数 N、供电条件、施工要求、附件图纸（图片和 PDF 都能在手机上直接打开）。到现场核对落点够不够、电源容量够不够、承重与消防过不过、施工车能不能进，然后二选一。</p>
+
+  <h2>（一）可以建设：交完工资料，申请验收</h2>
+  <ol>
+    <li>拍四类照片：柜位（落地与固定）、供电（接线、空开、接地）、现场（完工整体环境）、电表（读数特写）。</li>
+    <li>抄<strong>电表首读</strong>（kWh）——这是后续电费结算的起始读数，抄错会一路错下去；并网前确实没读数可以留空。</li>
+    <li>填电表编号、柜体数量与编号（如 GB-001、GB-002），写施工说明（与方案的差异、遗留问题）。</li>
+    <li>点「提交验收申请」，状态转「待验收」，页面变只读。</li>
+  </ol>
+
+  <h2>（二）无法建设：申请挂起</h2>
+  <ol>
+    <li>选原因：供电容量不足 / 场地未落实 / 业主或物业不同意 / 承重或消防不满足 / 进场条件受限 / 现场条件与方案不一致 / 其他。</li>
+    <li>写清现场情况，至少 5 个字。例：配电箱只有单相 220V，方案要求 380V 60kW，需先向供电所申请增容。</li>
+    <li>提交挂起申请。我方在 PC 端看到原因与备注，条件具备后「恢复建设」，本页重新可提交。</li>
+  </ol>
+
+  <table>
+    <tr><td style="border-left:3px solid #B26A00;background-color:#FFF6E6;padding:7pt 9pt">
+      <strong>方案没下达不要动工；条件不满足就挂起，不要硬上。</strong>挂起不是结案，点位不会消失，只是停住等条件解决；硬建一定验收不合格，柜子搬一遍、钱赔一遍、时间再走一遍。
+    </td></tr>
+  </table>
+
+  <p>提交后等我方判定：合格会显示「已通过验收 · 第 N 轮」；不合格会写明驳回原因，按原因整改后重拍柜位、供电、现场三类照片重新提交，<strong>复验次数不限</strong>，历史记录都保留。</p>
+
+  <h1>五、验收现场配合</h1>
+  <p>验收结论只由我方验收岗在 PC 端判定，小程序没有「判定合格」这个按钮。现场只做配合：</p>
+  <ol>
+    <li>点位详情底部点「验收现场配合」，选配合方式（到场确认 / 整改复拍）；</li>
+    <li>拍整改完成后的实际状态，至少 1 张；</li>
+    <li>逐条对应驳回原因写「已怎么改」，提交。</li>
+  </ol>
+  <p>看到「验收合格」这条线就走完了。接下来由我方建站并启用，<strong>柜位启用后才能租</strong>，现场不需要再点任何提交。</p>
+
+  <h1>六、巡检与工单</h1>
+  <h2>（一）月度巡检打卡</h2>
+  <p>入口在工作台「本月巡检未完成」，或站点展开后的「本月巡检打卡」。选站点、填真实执行人，逐项判 正常 / 异常 / 不适用（异常要写现象），拍柜体与周边实拍后提交。同月对同一站点重复提交是更新记录，不重复计数。</p>
+
+  <h2>（二）工单接单与回单</h2>
+  <p>点开工单看故障描述与照片（可看大图），「待接单」时先点接单；处理完填处理结果，写清故障原因与措施，例：柜门锁扣断裂，已更换锁扣并测试正常；然后<strong>上传修复后照片或凭证</strong>，提交回单。缺凭证不闭环，工单会一直挂在「处理中」。回单只有合作方账号能做。</p>
+
+  <h1>七、常见问题</h1>
+  <table>
+    <thead>
+      <tr><th style="width:6%">#</th><th style="width:40%">现象</th><th>处理</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>以前打开就进去了，现在要输手机号</td><td>换微信、清缓存或管理员解绑过，输一次即自动重新绑定</td></tr>
+      <tr><td>2</td><td>取不到坐标</td><td>允许定位权限，到门口空旷处点取点框重试</td></tr>
+      <tr><td>3</td><td>地图上的点偏了几十米</td><td>进「在地图上核对位置」手动拖动图钉，上报前必须核一次</td></tr>
+      <tr><td>4</td><td>照片一直传不上去</td><td>网络弱或图片过大，切网络重传，或删掉重拍</td></tr>
+      <tr><td>5</td><td>提交了，PC 端说看不到</td><td>先看编辑页是否提示「旧照片未上传成功」，那几张当时没传上去，需重拍</td></tr>
+      <tr><td>6</td><td>点位没有编辑按钮</td><td>已被我方接收并进入规划，资料锁定，联系规划岗</td></tr>
+      <tr><td>7</td><td>站点页是空的</td><td>站点还没启用，或不在你的负责范围</td></tr>
+      <tr><td>8</td><td>数据看着是旧的</td><td>列表下拉刷新；「我的」里看是否「离线缓存」，点刷新重连</td></tr>
+    </tbody>
+  </table>
+  <p class="note">出问题先判断类型：登不上、看不到数据、账号停用找我方管理员；点位归属、区县错、要改规划结论找规划岗；验收被驳回找验收岗；工单改派找派单方。</p>
+
+  <h1>八、现场六条铁律</h1>
+  <ol>
+    <li><strong>到现场才报点</strong>，坐标只取不填，不在办公室估点。</li>
+    <li><strong>三类照片缺一不交</strong>，必须现拍，不用相册旧图。</li>
+    <li><strong>方案没下达不动工</strong>，柜位数与落点以方案为准。</li>
+    <li><strong>建不了就挂起</strong>，写清原因，硬上必返工。</li>
+    <li><strong>验收结论等 PC</strong>，小程序只配合，不自己判合格。</li>
+    <li><strong>手机号就是账号</strong>，一人一号，不共用不外借。</li>
+  </ol>
+
+  <p class="note">本手册与线上版本同步（2026-12-02）。系统若与本手册不一致，以小程序页面上的实际提示为准，并告知我方管理员更新手册。</p>
+
+</section>
+</body>
+</html>

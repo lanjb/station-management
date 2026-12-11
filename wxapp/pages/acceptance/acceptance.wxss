@@ -1,0 +1,31 @@
+.act-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.act-item {
+  flex: 1;
+  padding: 22rpx 20rpx;
+  border-radius: 14rpx;
+  border: 1rpx solid #E6EAF0;
+  background: #FBFCFE;
+}
+
+.act-item.on {
+  border-color: #1565C0;
+  background: #F2F7FD;
+}
+
+.act-label {
+  font-size: 26rpx;
+  color: #1F2733;
+  font-weight: 500;
+}
+
+.act-item.on .act-label { color: #1565C0; }
+
+.act-desc {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #8A94A6;
+}

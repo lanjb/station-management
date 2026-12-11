@@ -1,0 +1,223 @@
+.pe {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0E1420;
+}
+
+/* 拍完即标注的顶部条：说清「这张还没保存」，并留一个明确的放弃出口 */
+.pe-queue {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 18rpx 24rpx 10rpx;
+}
+
+.pe-queue-l {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pe-queue-t {
+  font-size: 26rpx;
+  color: #E8EEF7;
+}
+
+.pe-queue-n {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.pe-giveup {
+  flex: none;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 24rpx;
+}
+
+.pe-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  position: relative;
+}
+
+/* 底图：`<image>` 直接铺，中心对齐 */
+.pe-base {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  background: #1B2433;
+}
+
+/* 画布：透明笔迹层，盖在底图上；底图由 <image> 渲染，画布不载原图 */
+.pe-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: transparent;
+}
+
+/* 画布取不到节点时的降级笔迹层：自己接触摸，逐段画成旋转的细条 */
+.pe-ink {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.pe-seg {
+  position: absolute;
+  transform-origin: 0 50%;
+}
+
+.pe-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 26rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 84%;
+}
+
+/* 失败态：别让人对着一个转不完的圈，直接给「返回」 */
+.pe-loading .pe-back {
+  margin-top: 16rpx;
+  padding: 8rpx 32rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 24rpx;
+}
+
+.pe-hint {
+  padding: 0 24rpx 8rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.pe-tools {
+  background: #17202E;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+}
+
+.pe-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 10rpx 0;
+}
+
+.pe-lab {
+  width: 70rpx;
+  flex: none;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pe-colors {
+  display: flex;
+  gap: 18rpx;
+}
+
+.pe-dot {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(255, 255, 255, 0.28);
+}
+
+.pe-dot.on {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 4rpx rgba(255, 255, 255, 0.22);
+}
+
+.pe-sizes {
+  display: flex;
+  gap: 14rpx;
+}
+
+.pe-size {
+  width: 66rpx;
+  height: 54rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pe-size.on {
+  background: rgba(21, 101, 192, 0.55);
+  border: 2rpx solid #7FB3EE;
+}
+
+.pe-line {
+  width: 34rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+}
+
+.pe-sp { flex: 1; }
+
+.pe-act {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.1);
+  color: #E8EEF7;
+  font-size: 24rpx;
+}
+
+.pe-act.off { opacity: 0.35; }
+
+.pe-ft {
+  display: flex;
+  gap: 18rpx;
+  padding: 16rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: #17202E;
+}
+
+.pe-btn-ghost,
+.pe-btn-pri {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  text-align: center;
+  padding: 0;
+}
+
+.pe-btn-ghost {
+  background: rgba(255, 255, 255, 0.1);
+  color: #E8EEF7;
+}
+
+.pe-btn-pri {
+  background: #1565C0;
+  color: #FFFFFF;
+}
+
+.pe-btn-pri[disabled] {
+  background: rgba(21, 101, 192, 0.4);
+  color: rgba(255, 255, 255, 0.6);
+}

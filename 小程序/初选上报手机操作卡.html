@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b6e5f">
+<title>初选上报 · 手机操作卡</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#12211f;
+    --ink2:#3f5350;
+    --ink3:#728683;
+    --line:#e2eae8;
+    --bg:#f2f6f5;
+    --card:#ffffff;
+    --brand:#0b6e5f;
+    --brand2:#12a594;
+    --warn:#c2600b;
+    --warnbg:#fff6e9;
+    --ok:#0f8a52;
+    --okbg:#eaf8f0;
+    --red:#c0392b;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);
+    font-size:16px;line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding-bottom:40px;background:var(--bg);min-height:100vh;position:relative}
+
+  /* 顶部 */
+  .hero{
+    background:linear-gradient(140deg,#0b6e5f 0%,#0e8574 55%,#12a594 100%);
+    color:#fff;padding:26px 20px 22px;
+    border-radius:0 0 22px 22px;
+    box-shadow:0 8px 24px rgba(11,110,95,.20);
+    position:relative;overflow:hidden;
+  }
+  .hero:after{
+    content:"";position:absolute;right:-40px;top:-50px;
+    width:170px;height:170px;border-radius:50%;
+    background:rgba(255,255,255,.09);
+  }
+  .hero .kicker{font-size:12px;letter-spacing:2px;opacity:.82;font-weight:600}
+  .hero h1{font-size:23px;font-weight:700;margin:6px 0 8px;letter-spacing:.5px}
+  .hero p{font-size:14px;line-height:1.65;opacity:.92;position:relative;z-index:1}
+  .rules{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
+  .rule{
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;
+    backdrop-filter:blur(6px);
+  }
+
+  /* 通用卡片 */
+  .sec{padding:0 14px;margin-top:22px}
+  .sec-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:700;color:var(--ink3);
+    letter-spacing:1px;margin:0 4px 10px;
+  }
+  .sec-title:before{content:"";width:3px;height:13px;border-radius:2px;background:var(--brand2)}
+  .card{
+    background:var(--card);border-radius:15px;padding:16px 16px 15px;
+    box-shadow:0 2px 10px rgba(18,33,31,.05);
+    border:1px solid rgba(226,234,232,.9);
+  }
+
+  /* 步骤 */
+  .step{display:flex;gap:12px;margin-bottom:10px}
+  .step:last-child{margin-bottom:0}
+  .num{
+    flex:0 0 27px;height:27px;border-radius:9px;margin-top:2px;
+    background:linear-gradient(135deg,#0b6e5f,#12a594);color:#fff;
+    font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(18,165,148,.28);
+  }
+  .step h3{font-size:16px;font-weight:700;margin-bottom:3px;letter-spacing:.2px}
+  .step p{font-size:14.5px;color:var(--ink2);line-height:1.7}
+  .step p+p{margin-top:5px}
+  .hl{color:var(--brand);font-weight:700}
+  .warnline{color:var(--warn);font-weight:600}
+
+  /* 字段表 */
+  .kv{margin-top:8px;border-top:1px dashed var(--line)}
+  .kv-row{
+    display:flex;justify-content:space-between;gap:12px;
+    padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;
+  }
+  .kv-row:last-child{border-bottom:0}
+  .kv-row b{font-weight:600;color:var(--ink);flex:0 0 auto}
+  .kv-row span{color:var(--ink3);text-align:right;font-size:13.5px}
+
+  /* 照片三组 */
+  .shots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .shot{
+    background:linear-gradient(160deg,#f4faf9,#e9f5f2);
+    border:1px solid #d5e9e4;border-radius:12px;padding:10px 8px;text-align:center;
+  }
+  .shot .ic{font-size:18px;line-height:1}
+  .shot .nm{font-size:13.5px;font-weight:700;margin-top:4px;color:var(--brand)}
+  .shot .ds{font-size:11.5px;color:var(--ink3);line-height:1.5;margin-top:3px}
+
+  /* 提示块 */
+  .note{
+    border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.68;
+    display:flex;gap:9px;margin-top:10px;
+  }
+  .note .dot{flex:0 0 auto;font-size:15px;line-height:1.5}
+  .note.tip{background:var(--warnbg);color:#7a4a08;border:1px solid #f3dfc0}
+  .note.ok{background:var(--okbg);color:#0b5c37;border:1px solid #cbeada}
+  .note.plain{background:#f5f8f8;color:var(--ink2);border:1px solid var(--line)}
+
+  /* 自检清单 */
+  .check{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
+  .check:last-of-type{border-bottom:0}
+  .box{
+    flex:0 0 21px;height:21px;margin-top:1px;border-radius:6px;
+    border:1.8px solid #c3d4d0;background:#fff;position:relative;transition:.16s;
+  }
+  .box:after{
+    content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+    border-right:2.2px solid #fff;border-bottom:2.2px solid #fff;
+    transform:rotate(40deg) scale(0);transition:.16s;
+  }
+  .check.on .box{background:var(--ok);border-color:var(--ok)}
+  .check.on .box:after{transform:rotate(40deg) scale(1)}
+  .check .txt{font-size:14.5px;color:var(--ink2);line-height:1.62}
+  .check.on .txt{color:var(--ink3);text-decoration:line-through;text-decoration-color:#b9cdc9}
+  .bar{
+    margin-top:12px;border-radius:11px;padding:11px 14px;font-size:14px;font-weight:600;
+    background:#f0f4f3;color:var(--ink3);text-align:center;transition:.2s;
+  }
+  .bar.ready{background:linear-gradient(135deg,#0f8a52,#12a594);color:#fff;box-shadow:0 4px 14px rgba(15,138,82,.28)}
+
+  /* 折叠 */
+  details{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-bottom:9px}
+  details summary{
+    list-style:none;padding:14px 16px;font-size:15px;font-weight:600;
+    display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary:after{content:"＋";color:var(--ink3);font-weight:400;font-size:17px}
+  details[open] summary:after{content:"－"}
+  details .body{padding:0 16px 14px;font-size:14px;color:var(--ink2);line-height:1.75;border-top:1px dashed var(--line);padding-top:12px;margin-top:-2px}
+  .qa{margin-bottom:11px}
+  .qa:last-child{margin-bottom:0}
+  .qa b{color:var(--ink);font-weight:600;display:block;font-size:14px}
+  .qa span{color:var(--ink3);font-size:13.5px}
+
+  .foot{
+    text-align:center;font-size:12px;color:#9aaca9;padding:24px 24px 8px;line-height:1.7;
+  }
+  .toTop{
+    position:fixed;right:16px;bottom:24px;width:40px;height:40px;border-radius:50%;
+    background:rgba(11,110,95,.9);color:#fff;border:0;font-size:17px;
+    display:none;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(11,110,95,.3);z-index:20;
+  }
+  @media (min-width:561px){
+    body{background:linear-gradient(135deg,#e8f0ee,#f6f9f8 60%,#eaf3f1)}
+    .wrap{box-shadow:0 10px 44px rgba(18,33,31,.10);border-radius:0 0 22px 22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">换电站管理 · 现场操作卡</div>
+    <h1>初选上报 · 7 步走完</h1>
+    <p>把「这里能放换电柜」连同坐标、三类照片、施工条件报回平台，由规划岗评估给结论。</p>
+    <div class="rules">
+      <div class="rule">坐标现场取</div>
+      <div class="rule">三类照片齐</div>
+      <div class="rule">场地 1×4 m</div>
+      <div class="rule">消防 6 米</div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-title">操作七步</div>
+
+    <div class="card">
+      <div class="step">
+        <div class="num">1</div>
+        <div>
+          <h3>进页面，等自动定位</h3>
+          <p>打开即自动取一次现场坐标，看到「已取到现场坐标 + 精度 X 米」才算好。站到柜位中心打点，<b>误差控制在 20 米内</b>，不能用镇中心、村委代替。</p>
+          <p class="warnline">偏差大就点「重新取点」，别凑合提交。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">2</div>
+        <div>
+          <h3>核对位置，补全地址</h3>
+          <p>点「在地图上核对位置并补全地址」，选点后地址自动带入。系统不会自动获取地址，必须走这一步或手填。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">3</div>
+        <div>
+          <h3>填点位信息</h3>
+          <p>名称 ≤40 字，写到别人照着能找到；地址 ≤60 字，带门牌或参照物。</p>
+          <div class="kv">
+            <div class="kv-row"><b>线径</b><span>1–3 柜 6 方 / 4 柜以上 10 方</span></div>
+            <div class="kv-row"><b>线路长度</b><span>1–500 米（按走线实测，不是默认）</span></div>
+            <div class="kv-row"><b>柜体数量</b><span>1–20 个（默认 3）</span></div>
+            <div class="kv-row"><b>混凝土基座</b><span>0–20 个（挂墙填 0）</span></div>
+            <div class="kv-row"><b>所属区县</b><span>有范围账号自动锁定</span></div>
+          </div>
+          <div class="note tip">
+            <span class="dot">!</span>
+            <span>区县决定这条点位归哪个合作方，选错就归到别家名下；场地要留出 1×4 m 独立空间、柜前 ≥1.5 m，放得下 2–3 台柜。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">4</div>
+        <div>
+          <h3>拍三类照片</h3>
+          <div class="shots">
+            <div class="shot"><div class="ic">🏞</div><div class="nm">现场</div><div class="ds">柜子落地那块地</div></div>
+            <div class="shot"><div class="ic">🛣</div><div class="nm">周边</div><div class="ds">人流道路业态</div></div>
+            <div class="shot"><div class="ic">⚡</div><div class="nm">供电</div><div class="ds">配电箱与接线口</div></div>
+          </div>
+          <p style="margin-top:10px">每组 <b>2 张起、最多 6 张</b>，且必须<b>近景 + 远景</b>各一张。</p>
+          <p>点「+ 拍照」→ <span class="hl">拍完直接进标注页</span>，没保存就能画圈写字（四色 / 三档笔粗 / 撤销 / 清空 / 重拍），点「保存」才落库上传。</p>
+          <p>一次拍多张会逐张标：<b>保存，下一张</b> → 最后一张「保存并完成」；一笔不画直接存也行，用原图最快。</p>
+          <div class="note tip">
+            <span class="dot">!</span>
+            <span>第一次拍「现场」或「供电」会先弹「请拍摄近景和远景 2 张以上照片」，点「知道了」才开相机，各只弹一次。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">5</div>
+        <div>
+          <h3>采供电接入点坐标</h3>
+          <p>走到配电箱旁点「采集」。箱子就在点位旁、或信号差取不到，点「用现场坐标」沿用。</p>
+          <p>照片说不清在哪个箱子，坐标能让施工和抢修直接导航过去。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">6</div>
+        <div>
+          <h3>看齐备进度</h3>
+          <p>卡片右上角「X / 3 类齐备」：橙色缺项会列出「缺少：周边照片」，绿色才是「可以提交」。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">7</div>
+        <div>
+          <h3>提交，记下编号</h3>
+          <p>点底部「提交初选上报」，成功后显示<b>点位编号</b>（如 XJ-2026-0001）与状态「待规划」。</p>
+          <p>可点「继续上报下一条」（坐标清空重定位、保留区县与规格默认值），或「查看我的点位」。编号不能自选也不能改。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">提交前自检（逐条点掉）</div>
+    <div class="card">
+      <div class="check" data-c><div class="box"></div><div class="txt">站在柜位中心取点，误差 20 米内</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">所属区县正确，不是空</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">名称能认路，地址有门牌或参照物</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">场地 1×4 m、柜前 ≥1.5 m，非地下、不占消防车道</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">线径按柜数选，长度按实测，不是默认 30 米</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">供电接入点坐标已采（或已沿用现场坐标）</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">现场 / 周边 / 供电 各 2 张起，含近景 + 远景</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">照片全部上传成功，没有「PC 端看不到」</div></div>
+      <div class="check" data-c><div class="box"></div><div class="txt">备注写清权属、租金、供电容量与距离、有无争议</div></div>
+      <div class="bar" id="bar">0 / 8 项已确认</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">拍照要点（被退回最多）</div>
+    <div class="card">
+      <div class="note plain"><span class="dot">1</span><span>近景 + 远景各一张：远景说明位置，近景说明地面和空间。</span></div>
+      <div class="note plain"><span class="dot">2</span><span>白天顺光拍；夜间必须开手电补光，别拍出一片黑。</span></div>
+      <div class="note plain"><span class="dot">3</span><span>供电照片要拍到箱体 + 接线口 + 门牌或墙上标识。</span></div>
+      <div class="note plain"><span class="dot">4</span><span>顺手拍设备进场通道（门宽、台阶、限高），省一次回访。</span></div>
+      <div class="note ok"><span class="dot">✓</span><span>照片自动印「拍摄时间 + 地点」，是核对依据，别用旧图或修图冒充现场。</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">常见提示语</div>
+
+    <details>
+      <summary>红线：这几条命中就别报</summary>
+      <div class="body">
+        <div class="qa"><b>消防间距一律 6 米</b><span>与民用建筑门、窗、洞口、安全出口水平间距不足 6 m，且无 2 m 实体墙豁免 → 不立项。行业标准里「3 m」不适用，别拿它说服物业。</span></div>
+        <div class="qa"><b>地下室 / 半地下室</b><span>与民用建筑合建、贴邻外墙，同样不立项。</span></div>
+        <div class="qa"><b>占消防车道、登高场地、堵疏散通道</b><span>不立项。</span></div>
+        <div class="qa"><b>贴邻幼儿园、养老、医院病房楼</b><span>不立项。</span></div>
+        <div class="qa"><b>低洼积水、地下管线压占、堆易燃物</b><span>不报。</span></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>提交被拦住，看这几条</summary>
+      <div class="body">
+        <div class="qa"><b>请先获取现场坐标</b><span>点「现场取点」重试；仍失败查定位权限。坐标不能手填。</span></div>
+        <div class="qa"><b>请选择所属区县</b><span>账号无固定范围时必须手选一次，选定即定归属。</span></div>
+        <div class="qa"><b>还缺施工参数 / 还缺供电坐标</b><span>四个数与供电接入点都要有值。</span></div>
+        <div class="qa"><b>资料不齐备：缺少 XX 照片</b><span>补拍该类至少一张，三类都要有。</span></div>
+        <div class="qa"><b>每类最多 6 张</b><span>先删不要的再拍。</span></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>同上 / 照片没传上去</summary>
+      <div class="body">
+        <div class="qa"><b>N 张未上传，PC 端看不到</b><span>这张图只在你手机上，平台侧是空白。联网后删掉重拍，或进编辑页重新保存。</span></div>
+        <div class="qa"><b>同一现场已有点位：XXX</b><span>100 米内且名称相似，系统按原点位处理，新照片补进去，点「看该点位」核对。</span></div>
+        <div class="qa"><b>附近 XX 米已有「YYY」，按新点位收录</b><span>正常建新点，仅提醒；确属同一点请联系规划岗合并。</span></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>提交后要改 / 要撤</summary>
+      <div class="body">
+        <div class="qa"><b>改资料</b><span>点位详情 →「编辑初选资料」。前提：还是「初选」、我方未接收、无规划结论。区县改不了，编号不变，进页面不会自动定位。</span></div>
+        <div class="qa"><b>删点位</b><span>点位详情 →「删除这个点位」，只能删未接收的，删了不可恢复。接收后请规划岗出「不建设」归档。</span></div>
+        <div class="qa"><b>状态流转</b><span>待规划 → 规划中 → 建设 / 不建设，小程序侧只读，现场能看不能改。</span></div>
+      </div>
+    </details>
+  </section>
+
+  <p class="foot">本卡与小程序当前实现一致 · 页面文案有出入时以小程序内提示为准<br>完整版见《初选上报使用说明》</p>
+
+  <button class="toTop" id="toTop" aria-label="回到顶部">↑</button>
+</div>
+
+<script>
+(function(){
+  var checks = [].slice.call(document.querySelectorAll('.check[data-c]'));
+  var bar = document.getElementById('bar');
+
+  function refresh(){
+    var n = checks.filter(function(c){ return c.classList.contains('on'); }).length;
+    bar.textContent = n + ' / ' + checks.length + ' 项已确认';
+    if(n === checks.length){
+      bar.textContent = checks.length + ' 项齐备，可以提交';
+      bar.classList.add('ready');
+    }else{
+      bar.classList.remove('ready');
+    }
+  }
+
+  checks.forEach(function(c){
+    c.addEventListener('click', function(){
+      c.classList.toggle('on');
+      refresh();
+    });
+  });
+  refresh();
+
+  var top = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    top.style.display = window.scrollY > 600 ? 'flex' : 'none';
+  }, {passive:true});
+  top.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
+</body>
+</html>

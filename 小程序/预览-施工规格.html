@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>预览 · 施工规格与供电接入点定位</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E9EDF3; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 26px 22px 30px; display: flex; gap: 20px; align-items: flex-start;
+  }
+  .col { width: 340px; }
+  .cap { font-size: 12.5px; color: #6B7787; margin: 0 0 10px 2px; }
+  .cap b { color: #1565C0; font-weight: 600; }
+  .phone {
+    width: 340px; height: 748px; background: #F3F5F9; border-radius: 26px;
+    overflow: hidden; position: relative; border: 1px solid #DCE3EC;
+    box-shadow: 0 12px 34px rgba(23, 43, 77, .14);
+  }
+  .nav {
+    height: 44px; background: #0F4C9A; color: #fff; display: flex;
+    align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; position: relative;
+  }
+  .nav::before { content: "‹"; position: absolute; left: 14px; top: 7px; font-size: 21px; opacity: .9; }
+  .body { padding: 11px 12px; height: calc(100% - 44px); overflow: hidden; }
+  .card { background: #fff; border-radius: 12px; padding: 13px 13px 6px; margin-bottom: 9px; box-shadow: 0 2px 8px rgba(23,43,77,.05); }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .card-title { font-size: 14px; font-weight: 600; color: #1F2733; }
+  .card-extra { font-size: 10.5px; color: #8A94A6; }
+  .fi { padding: 8px 0; border-bottom: 1px solid #EFF2F7; }
+  .fi:last-child { border-bottom: 0; }
+  .fl { font-size: 12px; color: #5B6675; margin-bottom: 6px; }
+  .fl.req::after { content: "*"; color: #C62828; margin-left: 3px; }
+  .inp { height: 32px; border-radius: 8px; background: #F7F9FC; border: 1px solid #E6EAF0; display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; color: #1F2733; }
+  .inp.empty { color: #B3BCC9; }
+  .ta { height: 62px; border-radius: 8px; background: #F7F9FC; border: 1px solid #E6EAF0; padding: 8px 10px; font-size: 12.5px; color: #B3BCC9; }
+  .seg { display: flex; gap: 8px; }
+  .seg .i { flex: 1; border-radius: 9px; border: 1px solid #E6EAF0; background: #F7F9FC; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; }
+  .seg .i.on { border-color: #1565C0; background: #E8F1FC; }
+  .seg .n { font-size: 14px; font-weight: 700; color: #1F2733; }
+  .seg .i.on .n { color: #0F4C9A; }
+  .seg .s { font-size: 9.5px; color: #8A94A6; }
+  .seg .i.on .s { color: #1565C0; }
+  .num { display: flex; align-items: center; gap: 8px; }
+  .num .u { width: 26px; text-align: center; font-size: 12px; color: #5B6675; }
+  .hint { font-size: 10px; color: #8A94A6; margin-top: 5px; line-height: 1.6; }
+  .hint.blue { color: #1565C0; }
+  /* 照片组 */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .cell { position: relative; height: 78px; border-radius: 8px; overflow: hidden; background: #E8EDF5; }
+  .cell .ph { width: 100%; height: 100%; background: linear-gradient(150deg, #B7C6DA, #8FA3BE); }
+  .cell .wm { position: absolute; left: 4px; bottom: 4px; right: 4px; font-size: 7px; color: #fff; background: rgba(0,0,0,.45); border-radius: 3px; padding: 2px 3px; line-height: 1.35; }
+  .cell.add { border: 1px dashed #C3CBD8; background: #FAFBFD; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .cell.add .p { font-size: 20px; color: #B3BCC9; line-height: 1; }
+  .cell.add .t { font-size: 9px; color: #8A94A6; }
+  .grp-hd { display: flex; align-items: center; justify-content: space-between; margin: 9px 0 7px; }
+  .grp-hd .t { font-size: 12.5px; font-weight: 600; color: #1F2733; }
+  .grp-hd .t i { color: #C62828; font-style: normal; }
+  .grp-hd .s { font-size: 10px; color: #2E7D32; background: #EAF5EA; border-radius: 20px; padding: 1px 7px; }
+  .loc { display: flex; align-items: center; gap: 9px; margin-top: 9px; padding: 9px 10px; border-radius: 9px; border: 1px solid #B9D4F2; background: #F4F9FF; }
+  .loc .ico { width: 30px; height: 30px; border-radius: 50%; background: #D6E8FB; color: #1565C0; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none; }
+  .loc .m { flex: 1; min-width: 0; }
+  .loc .t { font-size: 12px; font-weight: 600; color: #1F2733; }
+  .loc .v { font-size: 11.5px; color: #0F4C9A; margin-top: 1px; }
+  .loc .tm { font-size: 9px; color: #8A94A6; }
+  .loc .chip { flex: none; font-size: 10px; color: #1565C0; background: #E8F1FC; border-radius: 20px; padding: 4px 8px; }
+  .loc.miss { border: 1px dashed #C3CBD8; background: #FAFBFD; }
+  .loc.miss .ico { background: #E8F1FC; }
+  .loc.miss .v { color: #C77700; }
+  .ghost { margin-top: 9px; height: 32px; border-radius: 8px; border: 1px solid #D8E1EC; background: #fff; color: #1565C0; font-size: 11.5px; display: flex; align-items: center; justify-content: center; }
+  /* PC */
+  .pc { width: 500px; background: #fff; border-radius: 12px; border: 1px solid #DCE3EC; box-shadow: 0 12px 34px rgba(23,43,77,.12); overflow: hidden; }
+  .pc-hd { height: 40px; background: #0F4C9A; color: #fff; display: flex; align-items: center; padding: 0 14px; font-size: 13px; font-weight: 600; }
+  .pc-hd span { margin-left: auto; font-size: 11px; opacity: .85; font-weight: 400; }
+  .pc-bd { padding: 14px; }
+  .pc-t { font-size: 14px; font-weight: 600; color: #1F2733; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .pc-t .sub { font-size: 10.5px; color: #8A94A6; font-weight: 400; }
+  .pc-t .chip { margin-left: auto; font-size: 10px; color: #2E7D32; background: #EAF5EA; border-radius: 20px; padding: 2px 8px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .photos .p { height: 76px; border-radius: 8px; background: linear-gradient(150deg, #B7C6DA, #8FA3BE); position: relative; }
+  .photos .p span { position: absolute; left: 5px; bottom: 5px; font-size: 8px; color: #fff; background: rgba(0,0,0,.45); border-radius: 3px; padding: 2px 4px; }
+  .dl { border-top: 1px dashed #E6EAF0; padding-top: 10px; }
+  .row { display: flex; gap: 12px; padding: 6px 0; font-size: 12px; line-height: 1.6; }
+  .row dt { width: 74px; flex: none; color: #8A94A6; }
+  .row dd { flex: 1; color: #1F2733; }
+  .row dd.numv { font-variant-numeric: tabular-nums; }
+  .row dd .mut { color: #8A94A6; font-size: 10.5px; }
+  .row dd b { color: #0F4C9A; }
+  .link { color: #1565C0; font-size: 11px; border: 0; background: none; padding: 0 0 0 6px; cursor: pointer; }
+  .note { margin-top: 10px; border-radius: 8px; padding: 9px 10px; font-size: 11px; line-height: 1.7; background: #F1F5FA; color: #5B6675; }
+  .note b { color: #1565C0; }
+</style>
+</head>
+<body>
+
+<!-- ① 上报表单：地址 → 线材 / 长度 / 柜体 / 基座 → 备注 -->
+<div class="col">
+  <div class="cap"><b>① 初选上报</b> · 地址与备注之间新增四项</div>
+  <div class="phone">
+    <div class="nav">初选点位上报</div>
+    <div class="body">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">点位信息</div>
+          <div class="card-extra">选址员</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">点位名称</div>
+          <div class="inp">市心广场东侧非机动车位</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">点位地址</div>
+          <div class="inp">市心北路 168 号北门西侧</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">线材规格</div>
+          <div class="seg">
+            <div class="i"><div class="n">6 方</div><div class="s">6mm² 铜芯线</div></div>
+            <div class="i on"><div class="n">10 方</div><div class="s">10mm² 铜芯线</div></div>
+          </div>
+          <div class="hint">按供电箱到柜体的距离与柜体功率选，拿不准先按 6 方报</div>
+        </div>
+        <div class="fi">
+          <div class="fl req">线路长度</div>
+          <div class="num"><div class="inp" style="flex:1">36.5</div><div class="u">米</div></div>
+        </div>
+        <div class="fi">
+          <div class="fl req">柜体数量</div>
+          <div class="num"><div class="inp" style="flex:1">2</div><div class="u">个</div></div>
+        </div>
+        <div class="fi">
+          <div class="fl req">混凝土基座</div>
+          <div class="num"><div class="inp" style="flex:1">1</div><div class="u">个</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="fi">
+          <div class="fl">现场备注</div>
+          <div class="ta">周边人流、竞品、供电条件等（选填）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ② 供电照片组内的定位采集 -->
+<div class="col">
+  <div class="cap"><b>② 供电照片</b> · 组内单独采集接入点坐标</div>
+  <div class="phone">
+    <div class="nav">初选点位上报</div>
+    <div class="body">
+      <div class="card" style="padding-bottom:12px">
+        <div class="card-hd">
+          <div class="card-title">三类照片</div>
+          <div class="card-extra">3 / 3 类齐备</div>
+        </div>
+        <div class="grp-hd"><div class="t">供电照片 <i>*</i></div><div class="s">已具备</div></div>
+        <div class="grid">
+          <div class="cell"><div class="ph"></div><div class="wm">拍摄时间 14:41<br>拍摄地点 市心北路 168 号</div></div>
+          <div class="cell"><div class="ph"></div><div class="wm">拍摄时间 14:42<br>拍摄地点 北门配电箱</div></div>
+          <div class="cell add"><div class="p">+</div><div class="t">拍照</div></div>
+        </div>
+        <div class="loc">
+          <div class="ico">◎</div>
+          <div class="m">
+            <div class="t">供电接入点定位</div>
+            <div class="v">120.512900, 30.311600</div>
+            <div class="tm">2026-12-03 14:42</div>
+          </div>
+          <div class="chip">重新采集</div>
+        </div>
+        <div class="hint blue">供电接入点坐标已采集，PC 端可按此坐标导航到配电箱；位置变了点「重新采集」。</div>
+        <div class="ghost" style="display:none">供电箱就在点位旁？用现场坐标</div>
+      </div>
+
+      <div class="card" style="padding-bottom:12px">
+        <div class="grp-hd" style="margin-top:2px"><div class="t">还没采到坐标时</div></div>
+        <div class="loc miss">
+          <div class="ico">◎</div>
+          <div class="m">
+            <div class="t">供电接入点定位</div>
+            <div class="v">走到配电箱旁点此采集</div>
+          </div>
+          <div class="chip">采集</div>
+        </div>
+        <div class="ghost">供电箱就在点位旁？用现场坐标</div>
+        <div class="hint">箱子就在点位旁、或现场信号差取不到时，用这个按钮按现场坐标代替，不把上报卡死。</div>
+      </div>
+
+      <div class="card" style="padding-bottom:14px">
+        <div class="grp-hd" style="margin-top:2px"><div class="t">为什么要单独采一次</div></div>
+        <div class="hint" style="line-height:1.85">供电照片只说明箱子长什么样，说不清在哪条巷子。老小区里一排配电箱长得几乎一样，施工队拿着照片来回找。采一次坐标，PC 端直接按坐标导航过去，抢修时也不用再问现场。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ③ PC 端点位详情 -->
+<div class="col" style="width:500px">
+  <div class="cap"><b>③ PC 端点位详情</b> · 施工规格与供电接入点</div>
+  <div class="pc">
+    <div class="pc-hd">换电站管理 · 点位详情<span>XJ-2026-0003</span></div>
+    <div class="pc-bd">
+      <div class="pc-t">照片与现场信息 <span class="sub">XJ-2026-0003</span><span class="chip">三类齐备</span></div>
+      <div class="photos">
+        <div class="p"><span>现场照片 · 2026-12-03</span></div>
+        <div class="p"><span>周边照片 · 2026-12-03</span></div>
+        <div class="p"><span>供电照片 · 2026-12-03</span></div>
+      </div>
+      <div class="dl">
+        <div class="row"><dt>点位名称</dt><dd>市心广场东侧非机动车位</dd></div>
+        <div class="row"><dt>点位地址</dt><dd>市心北路 168 号北门西侧</dd></div>
+        <div class="row"><dt>施工规格</dt><dd><b>10方</b> · 线路 36.5 米 · 柜体 2 个 · 混凝土基座 1 个</dd></div>
+        <div class="row">
+          <dt>供电接入点</dt>
+          <dd class="numv">120.512900, 30.311600
+            <span class="mut">精度约 7 米 · GCJ-02</span>
+            <button class="link">复制坐标</button>
+            <div class="mut">采集于 2026-12-03 14:42</div>
+          </dd>
+        </div>
+        <div class="row"><dt>现场备注</dt><dd>北门临街商铺配电箱在左侧 15 米，可引 3 路；中午 11:30–13:00 骑手取餐最密集。</dd></div>
+        <div class="row"><dt>现场坐标</dt><dd class="numv">120.512100, 30.311200 <span class="mut">精度约 9 米 · GCJ-02</span></dd></div>
+      </div>
+      <div style="margin-top:12px;border-top:1px dashed #E6EAF0;padding-top:10px">
+        <div class="pc-t" style="font-size:13px;margin-bottom:6px">接收与推进</div>
+        <div class="note" style="margin-top:0;background:#EAF5EA;color:#2E7D32">坐标与三类照片齐备，可接收并进入规划。施工规格随点位一路带到建设任务，备料与柜位创建直接引用，不再回头问现场。</div>
+      </div>
+      <div class="note">供电接入点坐标与点位坐标分开采集：配电箱常在隔壁楼道或后院，差几十米。施工队拿 <b>供电接入点</b> 那行坐标导航，才找得到箱子。</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+.tenant-page {
+  padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
+}
+
+.tenant-switch {
+  flex: none;
+  padding: 8rpx 20rpx;
+  border-radius: 100rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1rpx solid rgba(255, 255, 255, 0.36);
+  font-size: 22rpx;
+  color: #fff;
+}
+
+.tenant-amount {
+  margin-top: 6rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #0F4C9A;
+  font-variant-numeric: tabular-nums;
+}
+
+.cab-card {
+  padding: 20rpx;
+  border-radius: 14rpx;
+  background: #F7F9FC;
+  margin-bottom: 14rpx;
+}
+
+.cab-card:last-child { margin-bottom: 0; }
+
+.bill-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx dashed #E6EAF0;
+}
+
+.bill-row:last-child { border-bottom: none; }
+
+.bill-amount {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2733;
+  font-variant-numeric: tabular-nums;
+}

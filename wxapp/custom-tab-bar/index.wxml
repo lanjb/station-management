@@ -1,0 +1,7 @@
+<view class="tabbar">
+  <view class="tab-item" wx:for="{{list}}" wx:key="key" data-index="{{index}}" bindtap="switchTab">
+    <view class="tab-ind" wx:if="{{selected === index}}"></view>
+    <view class="tab-label {{selected === index ? 'on' : ''}}">{{item.text}}</view>
+    <view class="tab-badge" wx:if="{{item.key === 'orders' && badges.orders > 0}}">{{badges.orders}}</view>
+  </view>
+</view>

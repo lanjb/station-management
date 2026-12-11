@@ -1,0 +1,180 @@
+.step-line {
+  line-height: 1.9;
+}
+
+/* 站点抬头补充信息 */
+.build-meta {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--c-line);
+}
+
+/* 施工要求常有多行，保留换行 */
+.plan-spec {
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 「可以建设 / 无法建设」二选一 */
+/* 二选一引导：让现场一眼看到「能建 / 建不了」两条路 */
+.choose-tip {
+  margin: 20rpx 0 0;
+  padding: 20rpx 22rpx;
+  border-radius: 14rpx;
+  background: #EAF2FE;
+  border-left: 6rpx solid #1565C0;
+}
+
+.ct-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #12457F;
+}
+
+.ct-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #44607C;
+  line-height: 1.6;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 16rpx;
+  margin: 20rpx 0 0;
+}
+
+.mode-btn {
+  flex: 1;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 20rpx 18rpx;
+  border: 2rpx solid transparent;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+}
+
+.mode-btn.on {
+  border-color: var(--c-primary);
+  background: var(--c-primary-light);
+}
+
+.mode-btn.on.danger {
+  border-color: var(--c-danger);
+  background: var(--c-danger-light);
+}
+
+.mode-btn .m-t {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.mode-btn.on .m-t { color: var(--c-primary); }
+.mode-btn.on.danger .m-t { color: var(--c-danger); }
+
+.mode-btn .m-d {
+  font-size: 20rpx;
+  color: var(--c-text-3);
+  margin-top: 6rpx;
+  line-height: 1.4;
+}
+
+/* 方案附件 */
+.attach {
+  margin-top: 16rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx dashed var(--c-line);
+}
+
+.attach-hd {
+  font-size: 24rpx;
+  color: var(--c-text-3);
+  margin-bottom: 6rpx;
+}
+
+.att-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--c-line);
+}
+
+.att-row:last-child { border-bottom: none; }
+
+.att-ico {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.att-ico.img { background: linear-gradient(135deg, #1565C0, #3E8BE8); }
+.att-ico.pdf { background: linear-gradient(135deg, #C0392B, #E2574C); }
+
+/*
+ * 图片附件的缩略图。尺寸与方块图标一致，列表一行行对齐；
+ * aspectFill 裁切而不拉伸——施工图纸被拉变形会让现场误判尺寸。
+ */
+.att-thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  flex: none;
+  background: #EEF1F6;
+}
+
+.att-name {
+  font-size: 26rpx;
+  color: var(--c-text);
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+/* 必填星号 */
+.req-star {
+  color: var(--c-danger);
+  margin-left: 4rpx;
+}
+
+/* 选填标签：灰底小字，和必填星号区分开 */
+.opt-tag {
+  margin-left: 8rpx;
+  padding: 0 10rpx;
+  border-radius: 6rpx;
+  background: #EEF1F6;
+  color: #8A94A6;
+  font-size: 20rpx;
+  line-height: 32rpx;
+}
+
+/* 两个输入并排 */
+.inline-two {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+
+/* 「施工要求」这类竖排字段 */
+.field.column { display: block; }
+.field.column .field-label { margin-bottom: 8rpx; }
+
+/* 电表照片：从顶部照片区拆出来，紧贴「电表度数」——
+   现场抄完数顺手拍，不用滚回上面；组件自带分组边框，这里只补一条分隔与说明间距 */
+.meter-photo {
+  padding: 4rpx 0 24rpx;
+  border-bottom: 1rpx solid var(--c-line);
+}
+
+.meter-photo .pp-group {
+  padding-top: 0;
+  border-bottom: none;
+}
+
+.meter-hint { margin-top: -4rpx; }

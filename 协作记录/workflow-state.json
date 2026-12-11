@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "name": "换电站管理",
+  "baseline": {
+    "kind": "confirmed-design",
+    "version": null,
+    "verified_at": null,
+    "scope": []
+  },
+  "tasks": [
+    {
+      "id": "T01",
+      "owner": "product-spec-team-lead",
+      "reviewer": "product-spec-research",
+      "status": "done",
+      "inputs": [
+        {
+          "path": "材料/原始需求-换电站管理.md",
+          "sha256": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/需求挖掘/产品方案.md",
+        "产品交付/换电站管理/协作记录/decisions.md",
+        "产品交付/换电站管理/协作记录/sources.json",
+        "产品交付/换电站管理/协作记录/handoff.md",
+        "产品交付/换电站管理/协作记录/workflow-state.json"
+      ],
+      "attempts": 2,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/复核记录-T02.md"
+      ],
+      "next_action": "v0.2 修订完成并已向 T03 传播；无后续动作"
+    },
+    {
+      "id": "T02",
+      "owner": "product-spec-research",
+      "reviewer": "product-spec-team-lead",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "材料/原始需求-换电站管理.md",
+          "sha256": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/产品方案.md",
+          "sha256": "b92a55e58ef810eb7a478869825fc1d2c3b217e45c9d4a0b4498117de5c1b13d"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/decisions.md",
+          "sha256": "42e3ac91e5b396244aa849b16d32c73968d038c12ec9c33e9aa623a9fc680331"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/需求挖掘/需求洞察.md",
+        "产品交付/换电站管理/协作记录/复核记录-T02.md"
+      ],
+      "attempts": 1,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/handoff.md",
+        "产品交付/换电站管理/协作记录/复核记录-T02.md"
+      ],
+      "next_action": "历史复核针对 v0.1，原输入 sha 保留为历史事实不回填；T06 已对 v0.2 独立复核，结论闭环"
+    },
+    {
+      "id": "T03",
+      "owner": "product-spec-specification",
+      "reviewer": "product-spec-acceptance",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "材料/原始需求-换电站管理.md",
+          "sha256": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/产品方案.md",
+          "sha256": "d81d37f41813bfe2f7cdf6caea0b62a6c21580e0746176e5c5507501a562a777"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/decisions.md",
+          "sha256": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/需求洞察.md",
+          "sha256": "3d14e1ddb8e3dfd5bd3d1cf076dcc9c113af4eedb3d0482c7af98f9760cb597f"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/复核记录-T02.md",
+          "sha256": "e40ba8c6ae11e493025fc3a014b2a09d5781990d7003aa242e697bc71fc3ef5c"
+        }
+      ],
+      "outputs": [
+        "规格/换电站管理/spec.md",
+        "产品交付/换电站管理/协作记录/trace-map.json"
+      ],
+      "attempts": 2,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/复核记录-T05-spec.md"
+      ],
+      "next_action": "【v0.3 基线变更 → 旧结论失效（2026-11-26T11:59:07+08:00）】本任务原 inputs sha 锁定 v0.2 基线，现产品方案 / decisions / spec / PRD 均已按《口径基线-v0.3.md》修订，输入漂移 2 处；旧复核 / 验收 / AC / runs 整体失效，status 回落 review（不回填伪造历史 sha）；须按 v0.3 重走独立复核、重采 sha、重写 AC 后方可重新置 done。"
+    },
+    {
+      "id": "T04",
+      "owner": "product-spec-interaction-document",
+      "reviewer": "product-spec-acceptance",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "规格/换电站管理/spec.md",
+          "sha256": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/trace-map.json",
+          "sha256": "0f962c8c58b7bca9487475e8f67e59eeb889111b830c2c6ef0303a2a3ad2cb12"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/产品方案.md",
+          "sha256": "d81d37f41813bfe2f7cdf6caea0b62a6c21580e0746176e5c5507501a562a777"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/decisions.md",
+          "sha256": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/需求文档/换电站管理-需求文档.md",
+        "产品交付/换电站管理/需求文档/换电站管理-需求文档.html"
+      ],
+      "attempts": 1,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/复核记录-T05.md",
+        "产品交付/换电站管理/协作记录/验收用例-AC.md",
+        "产品交付/换电站管理/协作记录/verification/results.json"
+      ],
+      "next_action": "【v0.3 基线变更 → 旧结论失效（2026-11-26T11:59:07+08:00）】本任务原 inputs sha 锁定 v0.2 基线，现产品方案 / decisions / spec / PRD 均已按《口径基线-v0.3.md》修订，输入漂移 3 处；旧复核 / 验收 / AC / runs 整体失效，status 回落 review（不回填伪造历史 sha）；须按 v0.3 重走独立复核、重采 sha、重写 AC 后方可重新置 done。"
+    },
+    {
+      "id": "T05",
+      "owner": "product-spec-acceptance",
+      "reviewer": "product-spec-team-lead",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "规格/换电站管理/spec.md",
+          "sha256": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/trace-map.json",
+          "sha256": "0f962c8c58b7bca9487475e8f67e59eeb889111b830c2c6ef0303a2a3ad2cb12"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/decisions.md",
+          "sha256": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/产品方案.md",
+          "sha256": "d81d37f41813bfe2f7cdf6caea0b62a6c21580e0746176e5c5507501a562a777"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/协作记录/复核记录-T05-spec.md",
+        "产品交付/换电站管理/协作记录/验收用例-AC.md",
+        "产品交付/换电站管理/协作记录/复核记录-T05.md",
+        "产品交付/换电站管理/协作记录/verification/results.json"
+      ],
+      "attempts": 2,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/复核记录-T05.md",
+        "产品交付/换电站管理/协作记录/复核记录-T05-spec.md",
+        "产品交付/换电站管理/协作记录/验收用例-AC.md",
+        "产品交付/换电站管理/协作记录/verification/results.json"
+      ],
+      "next_action": "【v0.3 基线变更 → 旧结论失效（2026-11-26T11:59:07+08:00）】本任务原 inputs sha 锁定 v0.2 基线，现产品方案 / decisions / spec / PRD 均已按《口径基线-v0.3.md》修订，输入漂移 3 处；旧复核 / 验收 / AC / runs 整体失效，status 回落 review（不回填伪造历史 sha）；须按 v0.3 重走独立复核、重采 sha、重写 AC 后方可重新置 done。"
+    },
+    {
+      "id": "T06",
+      "owner": "product-spec-research",
+      "reviewer": "product-spec-team-lead",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "材料/原始需求-换电站管理.md",
+          "sha256": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/产品方案.md",
+          "sha256": "d81d37f41813bfe2f7cdf6caea0b62a6c21580e0746176e5c5507501a562a777"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/decisions.md",
+          "sha256": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/需求洞察.md",
+          "sha256": "3d14e1ddb8e3dfd5bd3d1cf076dcc9c113af4eedb3d0482c7af98f9760cb597f"
+        },
+        {
+          "path": "产品交付/换电站管理/协作记录/复核记录-T02.md",
+          "sha256": "e40ba8c6ae11e493025fc3a014b2a09d5781990d7003aa242e697bc71fc3ef5c"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/协作记录/复核记录-T02-v02.md"
+      ],
+      "attempts": 1,
+      "blocker": null,
+      "review_evidence": [
+        "产品交付/换电站管理/协作记录/复核记录-T02-v02.md",
+        "产品交付/换电站管理/协作记录/handoff.md"
+      ],
+      "next_action": "【v0.3 基线变更 → 旧结论失效（2026-11-26T11:59:07+08:00）】本任务原 inputs sha 锁定 v0.2 基线，现产品方案 / decisions / spec / PRD 均已按《口径基线-v0.3.md》修订，输入漂移 2 处；旧复核 / 验收 / AC / runs 整体失效，status 回落 review（不回填伪造历史 sha）；须按 v0.3 重走独立复核、重采 sha、重写 AC 后方可重新置 done。"
+    },
+    {
+      "id": "T07",
+      "owner": "product-spec-team-lead",
+      "reviewer": "product-spec-acceptance",
+      "status": "review",
+      "inputs": [
+        {
+          "path": "材料/原始需求-换电站管理.md",
+          "sha256": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719"
+        },
+        {
+          "path": "材料/用户答复-待确认口径-20261126.md",
+          "sha256": "202fe2b72fd28a27fc619bb4640973ae1378116afdc92a671b717bd2ab45420e"
+        },
+        {
+          "path": "材料/用户裁定-待确认口径-20261126.md",
+          "sha256": "f601006db3f2c1f7948927001d35865f4fe45c0226a28b4a40a23f8441ea9ee2"
+        },
+        {
+          "path": "产品交付/换电站管理/需求挖掘/口径基线-v0.3.md",
+          "sha256": "1633f63666a8f7c7ffd709b2f4177e58bb365d498d385b22eeccc1e4216ffce8"
+        }
+      ],
+      "outputs": [
+        "产品交付/换电站管理/需求挖掘/口径基线-v0.3.md",
+        "产品交付/换电站管理/需求挖掘/待确认口径-答复影响分析.md",
+        "产品交付/换电站管理/需求挖掘/产品方案.md",
+        "产品交付/换电站管理/协作记录/decisions.md",
+        "产品交付/换电站管理/协作记录/sources.json",
+        "规格/换电站管理/spec.md",
+        "产品交付/换电站管理/需求文档/换电站管理-需求文档.md",
+        "产品交付/换电站管理/需求文档/换电站管理-需求文档.html"
+      ],
+      "attempts": 1,
+      "blocker": "v0.3 独立复核 / 重采 sha / 重写 AC 未执行（按口径基线 §8 另派，不并入本轮）",
+      "review_evidence": [
+        "产品交付/换电站管理/需求挖掘/口径基线-v0.3.md",
+        "产品交付/换电站管理/需求文档/换电站管理-需求文档.md"
+      ],
+      "next_action": "v0.3 文档层修订已完成（24 条【本轮确认】、14 条候选转正、3 项新增功能、§4/§9 实质更新）；待验收专家按 v0.3 重走独立复核、重采 sha、重写 AC-001～080 并另立 runs，之后方可置 done。本轮不宣称覆盖闭环。 【v0.3.1 / FB-001】F-007 + F-008 已按用户裁定逻辑归并为同一模块（PRD/HTML 已落地），编号与业务口径零变化；本轮改动一并纳入 T07 待复核范围，待重采 sha、重写 AC 后统一复核。"
+    }
+  ],
+  "milestones": {
+    "design": "done",
+    "implementation": "pending",
+    "effect": "pending"
+  },
+  "updated_at": "2026-11-26T13:28:40+08:00",
+  "change_log": [
+    {
+      "version": "v0.3",
+      "at": "2026-11-26T11:59:07+08:00",
+      "trigger": "用户 SRC-002（24 条答复）＋ SRC-003（Q-01～Q-10 裁定）",
+      "authority": "产品交付/换电站管理/需求挖掘/口径基线-v0.3.md",
+      "affected_tasks": [
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "action": "T03/T04/T05/T06 由 done 回落 review（旧 inputs sha 保留为历史，不回填伪造）；旧复核记录 / 7 runs / AC-001～080 登记整体失效",
+      "new_round": "T07（v0.3 修订轮次，status=review）",
+      "not_claimed": [
+        "AC 覆盖闭环",
+        "系统验收通过",
+        "效果达标",
+        "浏览器动态实测通过"
+      ]
+    },
+    {
+      "version": "v0.3.1",
+      "at": "2026-11-26T13:28:40+08:00",
+      "trigger": "用户 SRC-004（FB-001 模块划分反馈 + Q-FB01-01～03 裁定）",
+      "authority": "产品交付/换电站管理/需求挖掘/设计反馈登记.md",
+      "affected_tasks": [
+        "T07"
+      ],
+      "action": "逻辑归并：F-007 + F-008 合为一个模块（PRD/HTML 同页两区），165 稳定编号 / REQ / SCN / AC / trace-map / 业务口径零变化；F-009 独立；分区权限隔离保留",
+      "files_changed": [
+        "需求文档/换电站管理-需求文档.md",
+        "需求文档/换电站管理-需求文档.html",
+        "规格/换电站管理/spec.md",
+        "需求挖掘/产品方案.md",
+        "需求挖掘/设计反馈登记.md",
+        "协作记录/sources.json",
+        "协作记录/handoff.md",
+        "交付说明-v0.3.md"
+      ],
+      "new_invalidation_round": false,
+      "reason": "v0.3 已整体失效旧复核 / 7 runs / AC-001～080，T07 仍待独立复核；本次纯呈现归并纳入 T07，不新增失效轮次、不回填 sha",
+      "not_claimed": [
+        "AC 覆盖闭环",
+        "系统验收通过",
+        "效果达标",
+        "浏览器动态实测通过"
+      ]
+    }
+  ]
+}

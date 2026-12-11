@@ -1,0 +1,28 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  line-height: 1;
+  flex: none;
+}
+
+.tag-sm { height: 38rpx; padding: 0 12rpx; font-size: 20rpx; }
+
+.dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.tag-blue { background: #E8F1FC; color: #1565C0; }
+.tag-teal { background: #E5F4F4; color: #0F8B8D; }
+.tag-warn { background: #FDF3E2; color: #C77700; }
+.tag-danger { background: #FDECEB; color: #C62828; }
+.tag-ok { background: #EAF5EA; color: #2E7D32; }
+.tag-gray { background: #F0F2F6; color: #8A94A6; }

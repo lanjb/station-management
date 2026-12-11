@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>换电站管理小程序 · 界面预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #1565C0;
+    --primary-dark: #0F4C9A;
+    --primary-light: #E8F1FC;
+    --teal: #0F8B8D;
+    --teal-light: #E5F4F4;
+    --warn: #C77700;
+    --warn-light: #FDF3E2;
+    --danger: #C62828;
+    --danger-light: #FDECEB;
+    --ok: #2E7D32;
+    --ok-light: #EAF5EA;
+    --text: #1F2733;
+    --text-2: #5B6675;
+    --text-3: #8A94A6;
+    --line: #E6EAF0;
+    --bg: #F3F5F9;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #EDF0F5;
+    color: var(--text);
+    padding: 32px 20px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1580px; margin: 0 auto; }
+  .hd { max-width: 900px; margin: 0 auto 34px; text-align: center; }
+  .hd h1 { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+  .hd p { margin-top: 10px; font-size: 14px; color: #5B6675; line-height: 1.7; }
+  .hd .tags { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .hd .tag {
+    font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #fff; color: #5B6675; border: 1px solid #E1E7F0;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, 375px); gap: 34px 30px; justify-content: center; }
+  .item { width: 375px; }
+  .cap { margin-top: 14px; text-align: center; }
+  .cap b { color: #344052; }
+  .cap span { display: block; margin-top: 4px; font-size: 12px; color: #8A94A6; }
+
+  /* 手机外壳 */
+  .phone {
+    width: 375px; height: 800px; background: var(--bg);
+    border-radius: 30px; overflow: hidden; position: relative;
+    box-shadow: 0 18px 46px rgba(23,43,77,.16), 0 0 0 9px #1D2530, 0 0 0 10px #2C343F;
+  }
+  .status {
+    height: 30px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; font-size: 11px; color: #fff; font-weight: 600;
+    background: var(--primary-dark);
+  }
+  .status.dark { background: #fff; color: #1F2733; }
+  .screen { height: calc(100% - 30px); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .nav {
+    height: 44px; display: flex; align-items: center; justify-content: center;
+    background: var(--primary-dark); color: #fff; font-size: 16px; font-weight: 600; flex: none;
+    position: relative;
+  }
+  .nav .back { position: absolute; left: 16px; font-size: 18px; opacity: .9; }
+  .body { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .body::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* 通用 */
+  .hero {
+    background: linear-gradient(135deg, #0F4C9A 0%, #1565C0 55%, #2A86D8 100%);
+    color: #fff; padding: 20px 18px 34px; position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ''; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px;
+    border-radius: 50%; background: rgba(255,255,255,.08);
+  }
+  .hero-title { font-size: 20px; font-weight: 600; letter-spacing: .5px; }
+  .hero-sub { margin-top: 4px; font-size: 12px; color: rgba(255,255,255,.84); }
+  .hero-meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .hero-chip {
+    font-size: 11px; padding: 3px 9px; border-radius: 100px;
+    background: rgba(255,255,255,.16); color: #fff;
+  }
+  .hero-avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex: none;
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600;
+  }
+  .body-in { padding: 12px 12px 0; }
+  .body-in.pull { margin-top: -22px; }
+  .card {
+    background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(23,43,77,.05);
+  }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .card-title::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: var(--primary); }
+  .card-extra { font-size: 11px; color: var(--text-3); }
+  .muted { color: var(--text-2); }
+  .faint { color: var(--text-3); }
+  .t12 { font-size: 12px; } .t13 { font-size: 13px; } .t14 { font-size: 14px; } .t11 { font-size: 11px; }
+  .strong { font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; }
+  .between { display: flex; align-items: center; justify-content: space-between; }
+  .gap6 { gap: 6px; } .gap10 { gap: 10px; } .gap12 { gap: 12px; }
+  .flex1 { flex: 1; min-width: 0; }
+  .mt6 { margin-top: 6px; } .mt10 { margin-top: 10px; } .mt14 { margin-top: 14px; }
+  .divider { height: 1px; background: var(--line); margin: 10px 0; }
+  .chip {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+    border-radius: 4px; font-size: 11px; background: #EEF2F8; color: var(--text-2);
+  }
+  .chip.blue { background: var(--primary-light); color: var(--primary); }
+  .chip.teal { background: var(--teal-light); color: var(--teal); }
+  .chip.warn { background: var(--warn-light); color: var(--warn); }
+  .chip.danger { background: var(--danger-light); color: var(--danger); }
+  .chip.ok { background: var(--ok-light); color: var(--ok); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
+    border-radius: 4px; font-size: 11px; font-weight: 500;
+  }
+  .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .8; }
+  .tag.blue { background: var(--primary-light); color: var(--primary); }
+  .tag.teal { background: var(--teal-light); color: var(--teal); }
+  .tag.warn { background: var(--warn-light); color: var(--warn); }
+  .tag.danger { background: var(--danger-light); color: var(--danger); }
+  .tag.ok { background: var(--ok-light); color: var(--ok); }
+  .tag.gray { background: #F0F2F6; color: var(--text-3); }
+  .notice {
+    display: flex; gap: 7px; padding: 9px 11px; border-radius: 7px;
+    font-size: 11px; line-height: 1.65; margin-bottom: 10px;
+  }
+  .notice.info { background: var(--primary-light); color: #14508F; }
+  .notice.warn { background: var(--warn-light); color: #8A5A00; }
+  .notice.danger { background: var(--danger-light); color: #9B1C1C; }
+  .notice.ok { background: var(--ok-light); color: #245C28; }
+  .field { display: flex; align-items: flex-start; padding: 7px 0; }
+  .field .k { width: 82px; flex: none; font-size: 12px; color: var(--text-3); }
+  .field .v { flex: 1; font-size: 12px; text-align: right; word-break: break-all; }
+  .field .v.left { text-align: left; }
+  .stat-grid { display: flex; gap: 8px; }
+  .stat { flex: 1; background: #fff; border-radius: 9px; padding: 11px 9px; box-shadow: 0 2px 8px rgba(23,43,77,.05); }
+  .stat-num { font-size: 21px; font-weight: 700; color: var(--primary-dark); line-height: 1.2; }
+  .stat-num.warn { color: var(--warn); } .stat-num.danger { color: var(--danger); } .stat-num.ok { color: var(--ok); }
+  .stat-label { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+  .entry-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .entry {
+    width: calc((100% - 8px)/2); background: #fff; border-radius: 9px; padding: 13px 12px;
+    box-shadow: 0 2px 8px rgba(23,43,77,.05);
+  }
+  .entry-ico {
+    width: 32px; height: 32px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1565C0, #2A86D8);
+  }
+  .entry-ico.teal { background: linear-gradient(135deg,#0F8B8D,#23B3A4); }
+  .entry-ico.warn { background: linear-gradient(135deg,#C77700,#E6A23C); }
+  .entry-ico.gray { background: linear-gradient(135deg,#7B8794,#A2ACB9); }
+  .entry-title { margin-top: 9px; font-size: 13px; font-weight: 600; }
+  .entry-desc { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+  .bar { height: 6px; border-radius: 100px; background: #EEF2F8; overflow: hidden; }
+  .bar-in { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#1565C0,#2A86D8); }
+  .bar-in.teal { background: linear-gradient(90deg,#0F8B8D,#23B3A4); }
+  .bar-in.warn { background: linear-gradient(90deg,#C77700,#E6A23C); }
+  .list-item { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .list-item:first-child { padding-top: 0; }
+  .tile { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .tile:last-child { border-bottom: none; }
+  .tile-ico {
+    width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#1565C0,#2A86D8);
+    color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .tile-ico.teal { background: linear-gradient(135deg,#0F8B8D,#23B3A4); }
+  .tile-ico.gray { background: linear-gradient(135deg,#7B8794,#A2ACB9); }
+  .arrow::after {
+    content: ''; width: 7px; height: 7px; border-right: 1.5px solid #C3CBD8; border-top: 1.5px solid #C3CBD8;
+    transform: rotate(45deg); flex: none;
+  }
+  .segment {
+    display: flex; gap: 4px; background: #fff; border-radius: 8px; padding: 3px; margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(23,43,77,.05); overflow: hidden;
+  }
+  .seg-item { padding: 7px 11px; border-radius: 6px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+  .seg-item.on { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .input, .picker {
+    height: 40px; border-radius: 6px; background: #F7F9FC; border: 1px solid var(--line);
+    display: flex; align-items: center; padding: 0 12px; font-size: 13px;
+  }
+  .picker { justify-content: space-between; color: var(--text-3); }
+  .form-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .form-item:last-child { border-bottom: none; }
+  .form-label { font-size: 12px; color: var(--text-2); margin-bottom: 7px; }
+  .form-label .req { color: var(--danger); }
+  .photo-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .photo {
+    width: 158px; height: 118px; border-radius: 6px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg,#E8EEF7,#DEE7F3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 10px; color: #5B6675; text-align: center;
+  }
+  .photo small { font-size: 8px; color: #8A94A6; }
+  .photo.clickable { cursor: pointer; }
+  /* 照片左下角：拍摄时间 / 拍摄地点 */
+  .photo .shot {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 6px 5px;
+    display: flex; flex-direction: column; gap: 2px;
+    background: linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.62) 58%, rgba(0,0,0,0));
+    text-align: left;
+  }
+  .photo .shot-row { display: flex; align-items: baseline; gap: 3px; min-width: 0; }
+  .photo .shot-k { flex: none; font-size: 9px; color: rgba(255,255,255,.88); }
+  .photo .shot-v {
+    flex: 1; min-width: 0; font-size: 10px; font-weight: 500; color: #fff; letter-spacing: .1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.7);
+  }
+  .photo .shot-v.miss { color: #FFC46B; }
+  .photo .tag-demo {
+    position: absolute; top: 3px; left: 3px; font-size: 7px; color: #fff;
+    background: rgba(15,76,154,.55); padding: 1px 4px; border-radius: 3px;
+  }
+  /* 提交结果提示层 */
+  .submit-mask {
+    position: absolute; inset: 0; background: rgba(15,23,35,.42);
+    display: none; align-items: center; justify-content: center; z-index: 30;
+  }
+  .submit-mask.on { display: flex; }
+  .submit-box {
+    width: 240px; background: #fff; border-radius: 12px; padding: 16px 16px 12px;
+    box-shadow: 0 12px 30px rgba(15,23,35,.24); text-align: center;
+  }
+  .submit-box .ico {
+    width: 40px; height: 40px; margin: 0 auto 8px; border-radius: 50%;
+    background: var(--ok-light); color: var(--ok); font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .submit-box .ttl { font-size: 15px; font-weight: 600; color: var(--text-1); }
+  .submit-box .rows { margin: 10px 0 12px; text-align: left; }
+  .submit-box .row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; }
+  .submit-box .row .k { color: var(--text-3); }
+  .submit-box .row .v { color: var(--text-1); font-weight: 500; }
+  .submit-box .ok-btn {
+    height: 34px; border-radius: 8px; background: linear-gradient(135deg,#1565C0,#0F4C9A);
+    color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .submit-box .hint { font-size: 10px; color: var(--text-3); margin-bottom: 10px; line-height: 1.6; }
+  .photo-add {
+    width: 158px; height: 118px; border-radius: 6px; border: 1px dashed #C3CBD8; background: #FAFBFD;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 9px; color: #8A94A6;
+  }
+  .photo-add span { font-size: 20px; color: #B3BCC9; line-height: 1; }
+  .pp-hd { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .pp-state { font-size: 9px; padding: 2px 6px; border-radius: 3px; }
+  .pp-state.ok { background: var(--ok-light); color: var(--ok); }
+  .pp-state.miss { background: var(--warn-light); color: var(--warn); }
+  .btn {
+    height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 500;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg,#1565C0,#0F4C9A); color: #fff;
+    box-shadow: 0 4px 10px rgba(21,101,192,.24);
+  }
+  .btn.ghost { background: #fff; color: var(--primary); border: 1px solid #BCD3EE; }
+  .btn.sm { height: 32px; font-size: 12px; border-radius: 6px; }
+  .action-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px 12px;
+    background: rgba(255,255,255,.97); border-top: 1px solid var(--line); display: flex; gap: 8px;
+  }
+  .action-bar .btn { flex: 1; }
+  .tabbar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 52px; display: flex;
+    background: #fff; border-top: 1px solid var(--line);
+  }
+  .tab { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-3); position: relative; }
+  .tab.on { color: var(--primary); font-weight: 600; }
+  .tab.on::before {
+    content: ''; position: absolute; top: 0; width: 22px; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--primary);
+  }
+  .tab .badge {
+    position: absolute; top: 8px; right: 22px; min-width: 14px; height: 14px; line-height: 14px;
+    background: var(--danger); color: #fff; font-size: 9px; border-radius: 7px; text-align: center; padding: 0 4px;
+  }
+  .timeline { position: relative; padding-left: 16px; }
+  .timeline::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+  .tl { position: relative; padding-bottom: 12px; }
+  .tl:last-child { padding-bottom: 0; }
+  .tl::before {
+    content: ''; position: absolute; left: -16px; top: 4px; width: 9px; height: 9px; border-radius: 50%;
+    background: #fff; border: 1.5px solid #C3CBD8;
+  }
+  .tl.done::before { border-color: var(--primary); background: var(--primary); }
+  .tl.active::before { border-color: var(--teal); background: var(--teal); }
+  .tl-t { font-size: 12px; }
+  .tl-d { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+  .loc-box {
+    display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-radius: 8px;
+    border: 1px solid #B9D4F2; background: #F4F9FF;
+  }
+  .loc-ico {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--primary-light); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none;
+  }
+  .pd-name { font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .bill-row { display: flex; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+  .bill-row:last-child { border-bottom: none; }
+  .bill-amount { font-size: 15px; font-weight: 600; }
+  .demo-tag {
+    font-size: 9px; padding: 2px 5px; border-radius: 3px; color: var(--warn);
+    background: var(--warn-light); border: 1px dashed #E5C07B;
+  }
+  .pending-tag {
+    font-size: 11px; padding: 2px 7px; border-radius: 4px; color: var(--warn);
+    background: var(--warn-light); border: 1px dashed #E8C68B;
+  }
+  .id-item {
+    display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: #FBFCFE; margin-bottom: 8px;
+  }
+  .id-item.on { border-color: var(--primary); background: #F2F7FD; box-shadow: 0 2px 8px rgba(21,101,192,.1); }
+  .id-avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex: none; color: #fff; font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg,#1565C0,#2A86D8);
+  }
+  .id-avatar.our { background: linear-gradient(135deg,#0F8B8D,#23B3A4); }
+  .id-avatar.tenant { background: linear-gradient(135deg,#C77700,#E6A23C); }
+  .radio { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #C3CBD8; flex: none; position: relative; }
+  .radio.on { border-color: var(--primary); background: var(--primary); }
+  .radio.on::after {
+    content: ''; position: absolute; left: 4px; top: 2px; width: 5px; height: 8px;
+    border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(40deg);
+  }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.32); display: flex; align-items: center; justify-content: center;
+    font-size: 21px; font-weight: 600;
+  }
+  .brand-name { margin-top: 13px; font-size: 23px; font-weight: 600; letter-spacing: 1px; }
+  .brand-sub { margin-top: 5px; font-size: 12px; color: rgba(255,255,255,.86); }
+  .brand-line { width: 32px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.6); margin: 14px 0 9px; }
+  .brand-desc { font-size: 11px; color: rgba(255,255,255,.72); }
+  .login-hero { padding: 56px 20px 44px; border-radius: 0 0 20px 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>换电站管理 · 小程序界面预览</h1>
+    <p>静态预览稿，与小程序代码同款设计与同一套业务口径（《换电站管理-需求文档》v0.3.1 · 小程序 F-101～F-111）。<br>实际交互、拍照、定位与状态流转请在微信开发者工具中导入 <b>小程序/src/换电站管理</b> 查看。</p>
+    <div class="tags">
+      <span class="tag">六个核心界面</span>
+      <span class="tag">合作方 / 我方 / 租户 三身份</span>
+      <span class="tag">演示数据</span>
+      <span class="tag">浅色主题 · 蓝灰主色</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1 登录 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="body">
+            <div class="hero login-hero">
+              <div class="brand-mark">换</div>
+              <div class="brand-name">换电站管理</div>
+              <div class="brand-sub">现场作业端 · 合作方 / 我方 / 租户</div>
+              <div class="brand-line"></div>
+              <div class="brand-desc">初选上报 · 建设资料 · 验收配合 · 巡检打卡 · 工单回单</div>
+            </div>
+            <div class="body-in pull">
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">选择演示身份</div>
+                  <div class="card-extra">F-101</div>
+                </div>
+
+                <div class="id-item on">
+                  <div class="id-avatar">张</div>
+                  <div class="flex1">
+                    <div class="between">
+                      <div class="t13 strong">张伟</div>
+                      <div class="radio on"></div>
+                    </div>
+                    <div class="t11 muted">华数（萧山）</div>
+                    <div class="t11 faint">选址员 · 现场作业</div>
+                  </div>
+                </div>
+
+                <div class="id-item">
+                  <div class="id-avatar our">王</div>
+                  <div class="flex1">
+                    <div class="between">
+                      <div class="t13 strong">王敏</div>
+                      <div class="radio"></div>
+                    </div>
+                    <div class="t11 muted">我方 · 运营部</div>
+                    <div class="t11 faint">现场协同 · 只读查看</div>
+                  </div>
+                </div>
+
+                <div class="id-item">
+                  <div class="id-avatar tenant">陈</div>
+                  <div class="flex1">
+                    <div class="between">
+                      <div class="t13 strong">陈立</div>
+                      <div class="radio"></div>
+                    </div>
+                    <div class="t11 muted">绿源换电（萧山）</div>
+                    <div class="t11 faint">租户 · 本人柜位与账单</div>
+                  </div>
+                </div>
+
+                <div class="notice info mt6">
+                  <span>身份决定可见的点位 / 站点 / 柜位范围：合作方仅本合作方及所辖区县，租户仅本人所租柜位与账单。</span>
+                </div>
+
+                <div class="btn primary mt6">进入工作台</div>
+              </div>
+              <div class="t11 faint" style="text-align:center;margin-top:12px;line-height:1.7">
+                演示身份登录，数据来自本地演示数据仓<br>接入服务端后改为微信静默登录 + 服务端签发登录态
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>登录与身份（F-101）</b><span>三身份切换 · 数据范围提示</span></div>
+    </div>
+
+    <!-- 2 工作台 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="nav">工作台</div>
+          <div class="body">
+            <div class="hero" style="padding-bottom:34px">
+              <div class="between">
+                <div class="flex1">
+                  <div class="hero-title">工作台</div>
+                  <div class="hero-sub">张伟 · 华数（萧山）</div>
+                </div>
+                <div class="hero-avatar">张</div>
+              </div>
+              <div class="hero-meta">
+                <span class="hero-chip">华数（萧山）· 萧山区</span>
+                <span class="hero-chip">演示数据</span>
+              </div>
+            </div>
+            <div class="body-in pull">
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">我的待办</div>
+                  <div class="card-extra">全部点位 ›</div>
+                </div>
+                <div class="stat-grid">
+                  <div class="stat"><div class="stat-num warn">1</div><div class="stat-label">待规划</div></div>
+                  <div class="stat"><div class="stat-num">2</div><div class="stat-label">规划中</div></div>
+                  <div class="stat"><div class="stat-num ok">2</div><div class="stat-label">建设中</div></div>
+                  <div class="stat"><div class="stat-num danger">1</div><div class="stat-label">待验收</div></div>
+                </div>
+                <div class="notice info mt10">
+                  <span>有 4 个点位需要现场配合（整改 / 待验收 / 已批准待施工），可在「建设任务」中处理。</span>
+                </div>
+              </div>
+
+              <div class="entry-grid">
+                <div class="entry">
+                  <div class="entry-ico">初</div>
+                  <div class="entry-title">初选上报</div>
+                  <div class="entry-desc">取点 + 三类照片</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-ico teal">建</div>
+                  <div class="entry-title">建设任务</div>
+                  <div class="entry-desc">方案 / 上传完工</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-ico warn">巡</div>
+                  <div class="entry-title">巡检打卡</div>
+                  <div class="entry-desc">检查项 + 拍照</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-ico gray">站</div>
+                  <div class="entry-title">站点柜位</div>
+                  <div class="entry-desc">只读状态</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">站点与柜位</div>
+                  <div class="card-extra">只读 · PC 回写</div>
+                </div>
+                <div class="between">
+                  <div><span style="font-size:17px;font-weight:700">2</span><span class="t12 muted"> 个站点</span></div>
+                  <div class="row gap12">
+                    <div style="text-align:center"><div class="t14" style="font-weight:700;color:#0F8B8D">1</div><div class="t11 faint">可租赁</div></div>
+                    <div style="text-align:center"><div class="t14" style="font-weight:700;color:#C77700">2</div><div class="t11 faint">空置</div></div>
+                  </div>
+                </div>
+                <div class="bar mt10"><div class="bar-in teal" style="width:60%"></div></div>
+                <div class="notice warn mt10">
+                  <span>空置柜位为刚性成本：合作方按落柜数 N × R_in 无条件收租，空置成本单列核算，金额参数 R_in 待确认。</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">待处理工单</div>
+                  <div class="card-extra">全部 ›</div>
+                </div>
+                <div class="list-item">
+                  <div class="between">
+                    <div class="flex1">
+                      <div class="row gap6">
+                        <span class="tag warn"><i class="dot"></i>待接单</span>
+                        <span class="t11 faint">GD-20261125-001</span>
+                      </div>
+                      <div class="t13 strong mt6">LP-02 柜位供电空开跳闸</div>
+                      <div class="t11 faint mt6">临浦镇客运站换电站 · 11-25 09:20</div>
+                    </div>
+                    <span class="arrow"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab on">工作台</div>
+            <div class="tab">点位</div>
+            <div class="tab">站点</div>
+            <div class="tab">工单<span class="badge">2</span></div>
+            <div class="tab">我的</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>工作台（首页）</b><span>待办、快捷入口、站点空置、待处理工单</span></div>
+    </div>
+
+    <!-- 3 初选上报 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="nav"><span class="back">‹</span>初选点位上报</div>
+          <div class="body">
+            <div class="body-in">
+              <div class="notice info">
+                <span>初选上报需现场取点并上传现场 / 周边 / 供电三类照片；缺任一类将阻断提交（系统只判类别齐备，照片内容由我方平台人工判断）。</span>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">现场取点</div>
+                  <div class="card-extra">已自动摄取</div>
+                </div>
+                <div class="loc-box">
+                  <div class="loc-ico">◎</div>
+                  <div class="flex1">
+                    <div class="t13 strong">已取到现场坐标</div>
+                    <div style="font-size:13px;color:#0F4C9A;margin-top:3px" class="num">120.268512, 30.184236</div>
+                    <div class="t11 faint" style="margin-top:3px">精度 8 米 · 坐标系 GCJ-02 · 11-26 10:12</div>
+                    <div class="t11 faint" style="margin-top:2px">打开页面已自动摄取，到现场后如偏差大请重新取点</div>
+                  </div>
+                  <span class="chip blue">重新取点</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">点位信息</div>
+                  <div class="card-extra">合作方现场人员</div>
+                </div>
+                <div class="form-item">
+                  <div class="form-label"><span class="req">*</span> 点位名称</div>
+                  <div class="input">市心广场东侧非机动车位</div>
+                </div>
+                <div class="form-item">
+                  <div class="form-label"><span class="req">*</span> 点位地址</div>
+                  <div class="input">萧山区市心中路 88 号东侧</div>
+                </div>
+                <div class="form-item">
+                  <div class="form-label">现场备注</div>
+                  <div class="input faint">周边人流、竞品、供电条件等（选填）</div>
+                </div>
+                <div class="field"><span class="k">管辖范围</span><span class="v">华数（萧山）· 萧山区</span></div>
+                <div class="field"><span class="k">所属区县</span><span class="v">萧山区</span></div>
+                <div class="field"><span class="k">上报人</span><span class="v">张伟 · 合作方现场人员</span></div>
+                <div class="field"><span class="k">上报时间</span><span class="v num">11-26 10:12</span></div>
+                <div class="t10 faint" style="margin-top:6px;line-height:1.6">以上四项与现场坐标由系统自动带入；点位名称、地址、备注需人工填写。</div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">三类照片</div>
+                  <div class="card-extra">3 / 3 类齐备</div>
+                </div>
+                <div class="bar"><div class="bar-in teal" style="width:100%"></div></div>
+
+                <div class="pp-hd">
+                  <div class="t12"><span class="req" style="color:#C62828">*</span> 现场照片</div>
+                  <div class="pp-state ok">已具备</div>
+                </div>
+                <div class="photo-grid">
+                  <div class="photo clickable" data-time="2026-11-26 10:12" data-loc="120.268512, 30.184236" data-place="萧山区市心中路 88 号东侧" data-src="拍摄时实时定位" data-acc="8">
+                    <span>现场照片</span>
+                    <div class="shot">
+                      <div class="shot-row"><span class="shot-k">拍摄时间</span><span class="shot-v">10:12</span></div>
+                      <div class="shot-row"><span class="shot-k">拍摄地点</span><span class="shot-v">萧山区市心中路 88 号东侧</span></div>
+                    </div>
+                  </div>
+                  <div class="photo-add"><span>+</span>拍照</div>
+                </div>
+
+                <div class="pp-hd">
+                  <div class="t12"><span class="req" style="color:#C62828">*</span> 周边照片</div>
+                  <div class="pp-state ok">已具备</div>
+                </div>
+                <div class="photo-grid">
+                  <div class="photo clickable" data-time="2026-11-26 10:13" data-loc="120.268498, 30.184251" data-place="萧山区市心中路 88 号东侧" data-src="拍摄时实时定位" data-acc="6">
+                    <span>周边照片</span>
+                    <div class="shot">
+                      <div class="shot-row"><span class="shot-k">拍摄时间</span><span class="shot-v">10:13</span></div>
+                      <div class="shot-row"><span class="shot-k">拍摄地点</span><span class="shot-v">萧山区市心中路 88 号东侧</span></div>
+                    </div>
+                  </div>
+                  <div class="photo-add"><span>+</span>拍照</div>
+                </div>
+
+                <div class="pp-hd">
+                  <div class="t12"><span class="req" style="color:#C62828">*</span> 供电照片</div>
+                  <div class="pp-state ok">已具备</div>
+                </div>
+                <div class="photo-grid">
+                  <div class="photo clickable" data-time="2026-11-26 10:14" data-loc="120.268533, 30.184210" data-place="萧山区市心中路 88 号东侧" data-src="回退现场取点坐标" data-acc="12">
+                    <span>供电照片</span>
+                    <div class="shot">
+                      <div class="shot-row"><span class="shot-k">拍摄时间</span><span class="shot-v">10:14</span></div>
+                      <div class="shot-row"><span class="shot-k">拍摄地点</span><span class="shot-v miss">萧山区市心中路 88 号东侧</span></div>
+                    </div>
+                  </div>
+                  <div class="photo-add"><span>+</span>拍照</div>
+                </div>
+
+                <div class="t11 faint" style="margin-top:8px;line-height:1.6">
+                  拍摄时间与拍摄地点以水印形式直接写入照片像素（地点取页面所填地址；无地址时写拍摄坐标），照片转发、导出到任何地方都带着这两行信息。点击照片可核对完整信息。
+                </div>
+
+                <div class="notice ok" style="margin-top:8px">
+                  <span>三类照片已齐备，可以提交。提交后状态为「待规划」，等待 PC 端规划评估。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <div class="btn primary" id="btnSubmitPoint" style="cursor:pointer">提交初选上报</div>
+          </div>
+
+          <div class="submit-mask" id="submitMask">
+            <div class="submit-box">
+              <div class="ico">✓</div>
+              <div class="ttl">提交成功</div>
+              <div class="rows">
+                <div class="row"><span class="k">点位编号</span><span class="v">XJ-2026-013</span></div>
+                <div class="row"><span class="k">当前状态</span><span class="v">待规划</span></div>
+                <div class="row"><span class="k">提交时间</span><span class="v" id="submitTime">—</span></div>
+                <div class="row"><span class="k">照片</span><span class="v">3 类 3 张（含时间位置）</span></div>
+              </div>
+              <div class="hint">状态由 PC 端规划评估后回写，小程序侧只读。</div>
+              <div class="ok-btn" id="submitOk">查看我的点位</div>
+            </div>
+          </div>
+
+          <div class="submit-mask" id="photoMask">
+            <div class="submit-box">
+              <div class="ttl" style="margin-bottom:8px">照片信息</div>
+              <div class="rows">
+                <div class="row"><span class="k">拍摄时间</span><span class="v" id="photoTime">—</span></div>
+                <div class="row"><span class="k">拍摄地点</span><span class="v" id="photoPlace">—</span></div>
+                <div class="row" style="display:block">
+                  <div class="k" style="margin-bottom:2px">拍摄坐标</div>
+                  <div class="v num" id="photoLoc" style="font-size:11px">—</div>
+                </div>
+                <div class="row"><span class="k">定位来源</span><span class="v" id="photoSrc">—</span></div>
+                <div class="row"><span class="k">定位精度</span><span class="v" id="photoAcc">—</span></div>
+                <div class="row"><span class="k">水印</span><span class="v">已写入照片</span></div>
+              </div>
+              <div class="hint">照片位置与现场取点坐标偏差过大时，PC 端可判为代拍。</div>
+              <div class="ok-btn" id="photoOk">关闭</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>初选上报（F-102）</b><span>现场取点 + 三类照片齐备校验</span></div>
+    </div>
+
+    <!-- 4 点位详情 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="nav"><span class="back">‹</span>点位详情</div>
+          <div class="body">
+            <div class="body-in">
+              <div class="card" style="border-left:3px solid #1565C0">
+                <div class="between">
+                  <div class="flex1">
+                    <div class="pd-name">义桥镇工业园西门</div>
+                    <div class="t11 faint mt6">XJ-2026-0021 · 萧山区 · 华数（萧山）</div>
+                  </div>
+                  <span class="tag danger"><i class="dot"></i>整改中</span>
+                </div>
+                <div class="divider"></div>
+                <div class="t12 muted">验收不合格，按原因整改后重新提交</div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">位置与坐标</div>
+                  <div class="card-extra">复制坐标</div>
+                </div>
+                <div class="field"><div class="k">详细地址</div><div class="v">萧山区义桥镇工业园西门内</div></div>
+                <div class="field"><div class="k">坐标</div><div class="v num">120.198511, 30.093233</div></div>
+                <div class="field"><div class="k">坐标系</div><div class="v">GCJ-02（现场取点）</div></div>
+                <div class="field"><div class="k">上报</div><div class="v">张伟 · 11-09 08:30</div></div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">验收记录</div>
+                  <div class="card-extra">PC 端判定结论</div>
+                </div>
+                <div class="between">
+                  <span class="tag danger">不合格</span>
+                  <span class="t11 faint">11-23 16:00</span>
+                </div>
+                <div class="t12 mt6" style="line-height:1.6">供电箱未做固定与防水处理，柜位基础未找平</div>
+                <div class="t11 faint mt6">判定：我方验收岗</div>
+                <div class="notice warn" style="margin-top:10px">
+                  <span>验收不合格需整改：按驳回原因整改后，重新上传完工照片（柜位 / 供电 / 现场）再提交复验。</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">状态轨迹</div>
+                  <div class="card-extra">最后更新 11-23 16:00</div>
+                </div>
+                <div class="timeline">
+                  <div class="tl active">
+                    <div class="tl-t">验收结论：不合格（供电箱未固定、基础未找平），返回建设态整改</div>
+                    <div class="tl-d">2026-11-23 16:00</div>
+                  </div>
+                  <div class="tl done">
+                    <div class="tl-t">完工照片上传，转入待验收</div>
+                    <div class="tl-d">2026-11-21 14:20</div>
+                  </div>
+                  <div class="tl done">
+                    <div class="tl-t">PC 端规划结论：建设</div>
+                    <div class="tl-d">2026-11-13 10:00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <div class="btn ghost" style="flex:.8">验收现场配合</div>
+            <div class="btn primary">整改后重传完工资料</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>点位详情（F-103 / F-105 / F-106）</b><span>只读状态 + 整改复拍入口</span></div>
+    </div>
+
+    <!-- 5 工单详情 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="nav"><span class="back">‹</span>工单详情</div>
+          <div class="body">
+            <div class="body-in">
+              <div class="card">
+                <div class="between">
+                  <div class="flex1">
+                    <div style="font-size:16px;font-weight:600;line-height:1.4">LP-02 柜位供电空开跳闸</div>
+                    <div class="t11 faint mt6">GD-20261125-001 · 供电故障 · 平台派单</div>
+                  </div>
+                  <span class="tag blue"><i class="dot"></i>处理中</span>
+                </div>
+                <div class="divider"></div>
+                <div class="t12 muted" style="line-height:1.7">现场反馈 LP-02 柜位反复跳闸，需检查空开与接线。</div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">工单信息</div>
+                  <div class="card-extra">SLA 待确认</div>
+                </div>
+                <div class="field"><div class="k">所属站点</div><div class="v">临浦镇客运站换电站</div></div>
+                <div class="field"><div class="k">创建时间</div><div class="v">11-25 09:20</div></div>
+                <div class="field"><div class="k">处理人</div><div class="v">李强</div></div>
+                <div class="field"><div class="k">接单时间</div><div class="v">11-25 10:05</div></div>
+                <div class="field"><div class="k">通知状态</div><div class="v">已发送（与业务状态分列）</div></div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">回单</div>
+                  <div class="card-extra">处理结果 + 凭证</div>
+                </div>
+                <div class="form-item">
+                  <div class="form-label"><span class="req">*</span> 处理结果</div>
+                  <div class="input faint" style="height:56px;align-items:flex-start;padding-top:8px">说明故障原因与处理措施</div>
+                </div>
+                <div class="pp-hd">
+                  <div class="t12"><span style="color:#C62828">*</span> 回单凭证</div>
+                  <div class="pp-state miss">缺项</div>
+                </div>
+                <div class="photo-grid">
+                  <div class="photo-add"><span>+</span>拍照</div>
+                </div>
+                <div class="notice danger" style="margin-top:10px">
+                  <span>请上传至少 1 张回单凭证（修复后照片），工单保持「处理中」不闭环。</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><div class="card-title">流转记录</div></div>
+                <div class="timeline">
+                  <div class="tl done"><div class="tl-t">接单处理</div><div class="tl-d">李强 · 11-25 10:05</div></div>
+                  <div class="tl done"><div class="tl-t">工单创建</div><div class="tl-d">2026-11-25 09:20</div></div>
+                  <div class="tl"><div class="tl-t">回单闭环</div><div class="tl-d">未闭环</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <div class="btn primary">提交回单</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>工单详情（F-109）</b><span>缺凭证不闭环 · 通知状态分列</span></div>
+    </div>
+
+    <!-- 6 租户账单 -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+        <div class="screen">
+          <div class="nav">我的柜位与账单</div>
+          <div class="body">
+            <div class="hero" style="padding-bottom:34px">
+              <div class="between">
+                <div class="flex1">
+                  <div class="hero-title">绿源换电（萧山）</div>
+                  <div class="hero-sub">租户视图 · 仅本人所租柜位与账单</div>
+                </div>
+                <span class="hero-chip">切换身份</span>
+              </div>
+              <div class="hero-meta">
+                <span class="hero-chip">只读</span>
+                <span class="hero-chip">数据隔离</span>
+                <span class="hero-chip">演示数据</span>
+              </div>
+            </div>
+            <div class="body-in pull">
+              <div class="card">
+                <div class="between">
+                  <div>
+                    <div class="t11 faint">待支付合计（演示）</div>
+                    <div style="font-size:24px;font-weight:700;color:#0F4C9A" class="num">¥ 9,300.00</div>
+                  </div>
+                  <div class="btn ghost sm" style="padding:0 12px">缴费说明</div>
+                </div>
+                <div class="notice warn mt10">
+                  <span>账单按各自周期独立出账：租金按季 / 电费按月 / 维保按季，不合并成一张账。</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">我的柜位</div>
+                  <div class="card-extra">1 个</div>
+                </div>
+                <div style="padding:10px;border-radius:8px;background:#F7F9FC">
+                  <div class="between">
+                    <div class="flex1">
+                      <div class="t13 strong">LP-01</div>
+                      <div class="t11 faint mt6">临浦镇客运站换电站</div>
+                      <div class="t11 faint">萧山区临浦镇客运站西侧广场</div>
+                    </div>
+                    <span class="tag ok">已租</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">租金账单</div>
+                  <div class="card-extra">季度结</div>
+                </div>
+                <div class="bill-row">
+                  <div class="flex1">
+                    <div class="row gap6">
+                      <span class="t12 strong">账期 2026Q4</span>
+                      <span class="demo-tag">演示金额</span>
+                    </div>
+                    <div class="t11 faint mt6">临浦镇客运站换电站 · LP-01</div>
+                    <div class="t11 faint">应付日期 2026-12-10 · 元/季</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="bill-amount num">¥ 8,400.00</div>
+                    <span class="chip warn" style="margin-top:4px">待支付</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <div class="card-title">电费账单</div>
+                  <div class="card-extra">月度结</div>
+                </div>
+                <div class="bill-row">
+                  <div class="flex1">
+                    <div class="row gap6">
+                      <span class="t12 strong">账期 2026-10</span>
+                      <span class="demo-tag">演示金额</span>
+                    </div>
+                    <div class="t11 faint mt6">临浦镇客运站换电站 · LP-01</div>
+                    <div class="t11 faint">按实际用量 · 元/月</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="bill-amount num">¥ 1,236.50</div>
+                    <span class="chip ok" style="margin-top:4px">已支付</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="notice info">
+                <span>租户仅可见本人所租柜位与账单；其他租户数据不可见，越权访问将被拒绝。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>租户侧（F-111）</b><span>本人柜位 / 账单分列 / 报修入口</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('btnSubmitPoint');
+  var mask = document.getElementById('submitMask');
+  var ok = document.getElementById('submitOk');
+  var timeEl = document.getElementById('submitTime');
+  if (!btn || !mask) return;
+
+  function nowText() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  btn.addEventListener('click', function () {
+    if (timeEl) timeEl.textContent = nowText();
+    mask.classList.add('on');
+  });
+
+  if (ok) {
+    ok.addEventListener('click', function () { mask.classList.remove('on'); });
+  }
+
+  mask.addEventListener('click', function (e) {
+    if (e.target === mask) mask.classList.remove('on');
+  });
+
+  // 照片信息：拍摄时间 / 拍摄位置
+  var photoMask = document.getElementById('photoMask');
+  var photoOk = document.getElementById('photoOk');
+  if (photoMask) {
+    var shots = document.querySelectorAll('.photo.clickable');
+    Array.prototype.forEach.call(shots, function (p) {
+      p.addEventListener('click', function () {
+        var acc = p.getAttribute('data-acc');
+        document.getElementById('photoTime').textContent = p.getAttribute('data-time') || '未记录';
+        document.getElementById('photoPlace').textContent = p.getAttribute('data-place') || '未记录';
+        document.getElementById('photoLoc').textContent = p.getAttribute('data-loc') || '未取到位置';
+        document.getElementById('photoSrc').textContent = p.getAttribute('data-src') || '—';
+        document.getElementById('photoAcc').textContent = acc ? acc + ' 米' : '—';
+        photoMask.classList.add('on');
+      });
+    });
+    if (photoOk) {
+      photoOk.addEventListener('click', function () { photoMask.classList.remove('on'); });
+    }
+    photoMask.addEventListener('click', function (e) {
+      if (e.target === photoMask) photoMask.classList.remove('on');
+    });
+  }
+})();
+</script>
+</body>
+</html>

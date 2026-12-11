@@ -1,0 +1,3066 @@
+{
+  "schema_version": 1,
+  "nodes": [
+    {
+      "id": "SRC-001",
+      "type": "source",
+      "path": "材料/原始需求-换电站管理.md",
+      "location": "全文｜用户口述 v0（业务模式总述、合作与结算、站点与第三方计费、5 阶段建设、柜位租赁与维保、交付要求）",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "用户口述 v0",
+      "hash": "21bce5401f9ef6cbf1e49c2d6192235d216fd71fd23bd5aea2dfe0034a063719",
+      "note": "唯一输入来源；材料身份为用户转述，未经合同/报价单/现有系统佐证"
+    },
+    {
+      "id": "DEC-001",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L9｜决定记录表 · DEC-001 项目业务模式是什么",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-002",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L10｜决定记录表 · DEC-002 合作方负责什么",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-003",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L11｜决定记录表 · DEC-003 场租如何向合作方结算、空置谁承担",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-004",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L12｜决定记录表 · DEC-004 电费如何结算",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-005",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L13｜决定记录表 · DEC-005 合作方电费加价",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-006",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L14｜决定记录表 · DEC-006 我方转租加价",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-007",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L15｜决定记录表 · DEC-007 站点建设流程分几步",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-008",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L16｜决定记录表 · DEC-008 PC 端与小程序如何分工",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-009",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L17｜决定记录表 · DEC-009 柜位租赁周期",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-010",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L18｜决定记录表 · DEC-010 维保模式",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-011",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L19｜决定记录表 · DEC-011 首版范围与优先级",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-012",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L20｜决定记录表 · DEC-012 未写明数值如何处理",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-013",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L21｜决定记录表 · DEC-013 本次交付物",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-014",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L22｜决定记录表 · DEC-014 两段账期是否对齐",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "DEC-015",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L23｜决定记录表 · DEC-015 材料标题与交付要求的端侧冲突如何采用",
+      "depends_on": [],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7"
+    },
+    {
+      "id": "C-01",
+      "type": "decision",
+      "path": "产品交付/换电站管理/协作记录/decisions.md",
+      "location": "L25｜## 材料冲突登记 · C-01（标题窄称「换电站管理小程序」 vs 双端交付要求，L29 为条目行）",
+      "depends_on": [
+        "SRC-001"
+      ],
+      "owner": "入口",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "2ab1f0a805f7740d4e55f53fb7e9f66d46b5024f5a115fac1fae6611131bf9d7",
+      "note": "材料冲突登记条目（非 DEC 编号决定）；作为 DEC-015 采用双端（PC + 小程序）的冲突依据"
+    },
+    {
+      "id": "REQ-001",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L19｜## 规则 REQ-001 四级台账必须逐级归属并记录必填要素",
+      "depends_on": [
+        "DEC-001",
+        "DEC-002",
+        "DEC-003",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（四级业务对象、区县为合作单元）＋入口推断（我方内部岗位细分，见 P-02 / 9.21～9.23）。"
+    },
+    {
+      "id": "REQ-002",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L49｜## 规则 REQ-002 站点落柜数默认 4 且可配置，柜位必须有唯一编码",
+      "depends_on": [
+        "DEC-003",
+        "DEC-012",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（默认 4 柜位）＋入口决定（N 可配置为账期/柜位参数化设计，DEC-012）；是否所有站点固定、能否设 2/6/8 为待确认 9.17，见候选 REQ-045。"
+    },
+    {
+      "id": "REQ-003",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L78｜## 规则 REQ-003 柜位状态必须自站点启用起才具备可租赁资格",
+      "depends_on": [
+        "DEC-007",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（柜位自启用起才可租赁，DEC-007 / 产品方案第 4 章）；「替补 / 无效不产生应付场租」为入口推断、待确认 9.16，见候选 REQ-044。"
+    },
+    {
+      "id": "REQ-004",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L106｜## 规则 REQ-004 基础字典、参数化口径与金额精度必须显式登记",
+      "depends_on": [
+        "SRC-001",
+        "DEC-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（参数化与字典，DEC-012）；金额精度小数位与舍入规则为待确认。"
+    },
+    {
+      "id": "REQ-005",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L141｜## 规则 REQ-005 每个站点必须且只能沿五阶段顺序流转并只有一个当前状态",
+      "depends_on": [
+        "DEC-007",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（五阶段流程，DEC-007 v0.2 两级结论）；状态机落地口径为入口决定。"
+    },
+    {
+      "id": "REQ-006",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L171｜## 规则 REQ-006 规划必须基于整体展示与评估依据给出两级结论（建设 / 不建设）",
+      "depends_on": [
+        "DEC-007",
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（建设 / 不建设两级结论；竞品与商业环境为 §3.2 评估因素）＋入口决定（首版人工标注纳入 F-003/F-005，高，P-03）；数据来源待确认 9.11，见候选 REQ-051。"
+    },
+    {
+      "id": "REQ-007",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L201｜## 规则 REQ-007 建设方案必须绑定点位并作为施工前置",
+      "depends_on": [
+        "DEC-002",
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（方案绑定点位、上传）＋设计补充（方案要素清单，F-006 待确认）。"
+    },
+    {
+      "id": "REQ-008",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L223｜## 规则 REQ-008 验收必须给出合格或不合格结论，不合格必须返工复验",
+      "depends_on": [
+        "DEC-007",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（验收阶段、合格 / 不合格）＋入口推断（「我方负责验收」，SRC-001 §3.4 无主语，P-02）；验收标准与复验次数待确认 9.15，见候选 REQ-047。"
+    },
+    {
+      "id": "REQ-009",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L253｜## 规则 REQ-009 启用必须留痕并使柜位自启用起进入可租赁",
+      "depends_on": [
+        "DEC-007",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（启用）；启用是否强制已签合同待确认 9.16，见候选 REQ-044。"
+    },
+    {
+      "id": "REQ-010",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L288｜## 规则 REQ-010 初选点位必须采集定位坐标与现场 / 周边 / 供电三类照片",
+      "depends_on": [
+        "DEC-002",
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（坐标与三类照片采集项）＋入口推断（上报执行主体，§3.1 无主语，待确认 9.21）；三类照片齐备规则待确认 9.5，见候选 REQ-050。"
+    },
+    {
+      "id": "REQ-011",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L317｜## 规则 REQ-011 建设资料链必须按序关联同一站点且缺前置不得推进",
+      "depends_on": [
+        "DEC-002",
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（建设资料链环节，DEC-002 / DEC-008）＋入口决定（链路顺序与可追溯口径）。"
+    },
+    {
+      "id": "REQ-012",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L345｜## 规则 REQ-012 附件必须归档且关键操作必须留不可静默改写的日志",
+      "depends_on": [
+        "SRC-001",
+        "DEC-002",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（附件归档与操作日志，F-023）；材料未写日志，属设计补充。"
+    },
+    {
+      "id": "REQ-013",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L379｜## 规则 REQ-013 评估、计费与判定必须留在 PC，现场采集与任务执行必须留在小程序",
+      "depends_on": [
+        "DEC-008",
+        "DEC-013",
+        "DEC-015",
+        "C-01",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（规划阶段端侧分工，DEC-008）＋入口推断（计费 / 结算 / 派单监管端侧、我方现场人员参与初选、合作方平台只读对账，待确认 9.21～9.23）＋入口决定（双端采用 DEC-015 / C-01）。"
+    },
+    {
+      "id": "REQ-014",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L408｜## 规则 REQ-014 登录身份必须决定可见点位与数据范围",
+      "depends_on": [
+        "SRC-001",
+        "DEC-002",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（身份决定可见范围）＋入口推断（我方现场人员身份、合作方平台对账，9.21 / 9.23）；租户身份与开放待确认 9.12，见候选 REQ-041。"
+    },
+    {
+      "id": "REQ-015",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L429｜## 规则 REQ-015 小程序侧点位状态必须为 PC 回写后的只读视图",
+      "depends_on": [
+        "SRC-001",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（状态由 PC 回写、小程序只读，DEC-008）；状态值 ↔ 建设阶段 / 规划结论映射见附录（P-05 / F-103 术语映射）。"
+    },
+    {
+      "id": "REQ-016",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L450｜## 规则 REQ-016 消息通知必须触发但通知状态不得代替业务状态",
+      "depends_on": [
+        "SRC-001",
+        "DEC-008",
+        "DEC-010"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（通知状态不得代替业务状态）；消息通知本身为设计补充（F-110）。"
+    },
+    {
+      "id": "REQ-017",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L478｜## 规则 REQ-017 柜位租赁合同必须记录完整要素且满足唯一性作用域",
+      "depends_on": [
+        "DEC-001",
+        "DEC-009",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（合同要素与季 / 半年付租，DEC-009）；账期「可配置」为设计决定而非用户已确认（DEC-009 v0.2）。"
+    },
+    {
+      "id": "REQ-018",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L507｜## 规则 REQ-018 租金账期与电费结算周期必须分别登记、互不覆盖",
+      "depends_on": [
+        "DEC-004",
+        "DEC-009",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（季 / 半年付租、电费月结）＋设计决定（账期可配置，DEC-009 v0.2）；季 / 半年最终取值待确认 9.5；两段账期错配依据 DEC-014。"
+    },
+    {
+      "id": "REQ-019",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L529｜## 规则 REQ-019 合同必须与柜位状态及启用资格互斥一致",
+      "depends_on": [
+        "SRC-001",
+        "DEC-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（柜位自启用起才可租赁）＋入口推断（合同与柜位状态互斥落地方式）。"
+    },
+    {
+      "id": "REQ-020",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L550｜## 规则 REQ-020 合同、账单与巡检到期必须生成提醒",
+      "depends_on": [
+        "SRC-001",
+        "DEC-010"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（到期提醒，F-022）；提前提醒阈值待确认。"
+    },
+    {
+      "id": "REQ-021",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L571｜## 规则 REQ-021 计费参数必须参数化、带来源与生效周期，且不得写死未定取值",
+      "depends_on": [
+        "SRC-001",
+        "DEC-005",
+        "DEC-006",
+        "DEC-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（参数化，DEC-012）＋用户已确认（ΔE_in 数值 0.05，单位与含税口径待确认 9.1，DEC-005）；ΔR / ΔE_out 拆为两参数为设计推断（DEC-006 v0.2）。"
+    },
+    {
+      "id": "REQ-022",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L600｜## 规则 REQ-022 进价与售价单价必须按推导口径分别用于应付与应收",
+      "depends_on": [
+        "SRC-001",
+        "DEC-005",
+        "DEC-006"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：推导（单价公式，产品方案 5.1 / 5.2）＋入口推断（「我方毛收益」及收益结构，DEC-001 v0.2 / 产品方案 5.2 注）；幅度与单位待确认。"
+    },
+    {
+      "id": "REQ-023",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L628｜## 规则 REQ-023 应付场租必须按启用柜位数 N × R_in 计，且与出租情况无关",
+      "depends_on": [
+        "DEC-003",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（合作方按柜位无条件收租，DEC-003）＋入口决定（硬约束①落地，5.3①）；「垫资」为入口推断，不作已确认规则。"
+    },
+    {
+      "id": "REQ-024",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L657｜## 规则 REQ-024 启用柜位数与已租柜位数必须分别记录并单独核算空置成本",
+      "depends_on": [
+        "SRC-001",
+        "DEC-003",
+        "DEC-014"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（DEC-003 直接推论）＋入口决定（分别记录启用 / 已租柜位数、单独核算空置成本，5.3①）。"
+    },
+    {
+      "id": "REQ-025",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L686｜## 规则 REQ-025 应付电费必须按实际用量与进价计算",
+      "depends_on": [
+        "DEC-004",
+        "DEC-005",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（合作方→我方段电费按实际用量，DEC-004 v0.2 适用范围边界）；我方→租户段是否同口径待确认 9.7，见候选 REQ-046。"
+    },
+    {
+      "id": "REQ-026",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L707｜## 规则 REQ-026 应付维保费必须按扣比例后支付且与应收分别列示",
+      "depends_on": [
+        "DEC-010",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（维保分成模式，DEC-010）；`M`、`α`、结算周期与计费基数待确认 9.8。"
+    },
+    {
+      "id": "REQ-027",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L734｜## 规则 REQ-027 应收租金必须按已租柜位数与合同账期生成",
+      "depends_on": [
+        "DEC-006",
+        "DEC-009",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（按季 / 半年付租，DEC-009）；账期分离依据 DEC-014。"
+    },
+    {
+      "id": "REQ-028",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L755｜## 规则 REQ-028 应收电费必须按月结算且与场租账分开（用量口径待确认 9.7）",
+      "depends_on": [
+        "DEC-004",
+        "DEC-006",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（电费每月结算，DEC-004）；我方→租户段是否同按实际用量为【待确认 9.7】（DEC-004 v0.2 边界），不得把两段都写成已确认的按实际用量规则，见候选 REQ-046。"
+    },
+    {
+      "id": "REQ-029",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L777｜## 规则 REQ-029 应收维保费必须按标准生成并与分成口径对应",
+      "depends_on": [
+        "DEC-010",
+        "DEC-014",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（维保费模式，DEC-010）；标准与比例待确认 9.8。"
+    },
+    {
+      "id": "REQ-030",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L804｜## 规则 REQ-030 应收与应付必须按各自周期独立生成，不得合并成一张账",
+      "depends_on": [
+        "SRC-001",
+        "DEC-014",
+        "DEC-003",
+        "DEC-004",
+        "DEC-009"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（DEC-014：账单按各自周期独立生成、不合并成一张账、支持按周期对冲与差异列出）＋用户已确认（租户季 / 半年付租、电费每月结算）；合作方场租收款周期与两段是否错配为【待确认】；「垫资」为【入口推断】，不作已确认规则。硬约束②落地为已定稿采用范围（产品方案 5.3②）。"
+    },
+    {
+      "id": "REQ-031",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L832｜## 规则 REQ-031 必须支持按周期对冲与差异清单，且不得抹平跨期差额",
+      "depends_on": [
+        "SRC-001",
+        "DEC-014",
+        "DEC-003",
+        "DEC-009"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（按周期对冲与差异清单，DEC-014 / 5.3②）。"
+    },
+    {
+      "id": "REQ-032",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L853｜## 规则 REQ-032 账单必须可导出且更正必须留版本与日志",
+      "depends_on": [
+        "SRC-001",
+        "DEC-013",
+        "DEC-015",
+        "DEC-014"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（导出与更正留痕，F-015 / F-023）；交付格式与设计边界为工作流约定（DEC-013）。"
+    },
+    {
+      "id": "REQ-033",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L880｜## 规则 REQ-033 应付电费（合作方→我方段）必须按实际用量与抄表读数核算且不得按柜位摊",
+      "depends_on": [
+        "DEC-004",
+        "DEC-005",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（合作方→我方段电费按实际用量，DEC-004 v0.2 适用范围边界）＋入口决定（硬约束③落地：抄表读数、不按柜位摊、与场租账分开，5.3③）；我方→租户段同口径与计量方式 / 线损分摊待确认 9.7 / 9.6，见候选 REQ-046。"
+    },
+    {
+      "id": "REQ-034",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L908｜## 规则 REQ-034 抄表读数必须记录完整要素并校验边界",
+      "depends_on": [
+        "SRC-001",
+        "DEC-004",
+        "DEC-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（抄表读数要素与边界，F-016 / 5.3③）；计量方式、抄表主体与周期待确认 9.6 / 9.7，见候选 REQ-046。"
+    },
+    {
+      "id": "REQ-035",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L942｜## 规则 REQ-035 必须按月生成巡检计划并记录打卡执行",
+      "depends_on": [
+        "DEC-010",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（月巡检，DEC-010）＋入口决定（最小「计划」能力纳入首版，F-017 由中调高，P-01）；检查项清单、频次、合格标准与 SLA 待确认 9.9，见候选 REQ-048。"
+    },
+    {
+      "id": "REQ-036",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L970｜## 规则 REQ-036 故障工单必须按派单制闭环且回单须有凭证",
+      "depends_on": [
+        "DEC-010",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（派单制、第三方落实，DEC-010）＋设计补充（计划 / SLA / 回单）；派单发起方、SLA、回单凭证待确认 9.10，见候选 REQ-048。"
+    },
+    {
+      "id": "REQ-037",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1005｜## 规则 REQ-037 维保费分成必须按「租户付费 → 我方留存 → 付第三方」三段列示",
+      "depends_on": [
+        "DEC-010",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：用户已确认（维保费分成模式，DEC-010）；`M`、`α`、结算周期与计费基数待确认 9.8。"
+    },
+    {
+      "id": "REQ-038",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1032｜## 规则 REQ-038 授权必须按角色、数据范围、操作与状态四要素校验且越权须拒绝",
+      "depends_on": [
+        "SRC-001",
+        "DEC-002",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口推断（角色授权矩阵与岗位分工，产品方案第 2 章）；各角色审批层级待确认 9.20，见候选 REQ-049。"
+    },
+    {
+      "id": "REQ-039",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1060｜## 规则 REQ-039 字段完整值权限必须与对象读取权分别判断并按需脱敏",
+      "depends_on": [
+        "SRC-001",
+        "DEC-013"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：设计补充（字段完整值与脱敏，F-021）；材料未写该规则。"
+    },
+    {
+      "id": "REQ-040",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1087｜## 规则 REQ-040 柜位出租率与空置成本必须按已确认口径计算且不编造目标值",
+      "depends_on": [
+        "SRC-001",
+        "DEC-003",
+        "DEC-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "身份：入口决定（第 8 章口径、DEC-012 不编造目标值）＋入口推断（「单位柜位毛收益」构成，DEC-001 v0.2）；全部目标值待确认。"
+    },
+    {
+      "id": "REQ-041",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1124｜## 规则 REQ-041 候选：小程序向换电柜企业开放",
+      "depends_on": [
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-042",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1139｜## 规则 REQ-042 候选：替补 / 无效点位再激活",
+      "depends_on": [
+        "SRC-001",
+        "DEC-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-043",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1154｜## 规则 REQ-043 候选：一个区县是否唯一合作方",
+      "depends_on": [
+        "SRC-001",
+        "DEC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-044",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1169｜## 规则 REQ-044 候选：启用前置条件与建成未启用期间场租",
+      "depends_on": [
+        "SRC-001",
+        "DEC-003",
+        "DEC-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-045",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1184｜## 规则 REQ-045 候选：落柜数调整后的 N × R_in 重算与追溯",
+      "depends_on": [
+        "SRC-001",
+        "DEC-003"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-046",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1199｜## 规则 REQ-046 候选：电费计量方式、空柜位基本电费与总表差额归集",
+      "depends_on": [
+        "SRC-001",
+        "DEC-004"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-047",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1215｜## 规则 REQ-047 候选：验收标准、复验次数与超期处理",
+      "depends_on": [
+        "SRC-001",
+        "DEC-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-048",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1229｜## 规则 REQ-048 候选：巡检清单、故障 SLA、责任划分与派单发起方",
+      "depends_on": [
+        "SRC-001",
+        "DEC-010"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-049",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1244｜## 规则 REQ-049 候选：规划结论与启用的多级审批",
+      "depends_on": [
+        "SRC-001",
+        "DEC-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-050",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1259｜## 规则 REQ-050 候选：初选三类照片齐备方可提交",
+      "depends_on": [
+        "SRC-001",
+        "DEC-002",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-051",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1274｜## 规则 REQ-051 候选：竞品点位与商业环境数据来源",
+      "depends_on": [
+        "SRC-001",
+        "DEC-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-052",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1289｜## 规则 REQ-052 候选：初选上报的执行主体范围",
+      "depends_on": [
+        "DEC-002",
+        "DEC-008",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-053",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1304｜## 规则 REQ-053 候选：计费 / 结算 / 派单监管的端侧归属",
+      "depends_on": [
+        "DEC-008",
+        "DEC-015",
+        "SRC-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "REQ-054",
+      "type": "requirement",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1319｜## 规则 REQ-054 候选：合作方平台只读对账",
+      "depends_on": [
+        "SRC-001",
+        "DEC-008",
+        "DEC-015"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "identity": "候选规则／待确认，非已确认（不得作为验收通过依据）",
+      "candidate": true
+    },
+    {
+      "id": "SCN-001",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L26｜### 场景 SCN-001：完整建立四级台账",
+      "depends_on": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-001"
+    },
+    {
+      "id": "SCN-002",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L33｜### 场景 SCN-002：缺上级或越级建档",
+      "depends_on": [
+        "REQ-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-001"
+    },
+    {
+      "id": "SCN-003",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L41｜### 场景 SCN-003：唯一性作用域与重复录入",
+      "depends_on": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-001"
+    },
+    {
+      "id": "SCN-004",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L56｜### 场景 SCN-004：默认落柜数",
+      "depends_on": [
+        "REQ-002",
+        "REQ-023"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-002"
+    },
+    {
+      "id": "SCN-005",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L63｜### 场景 SCN-005：按配置调整落柜数",
+      "depends_on": [
+        "REQ-002",
+        "REQ-045"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-002"
+    },
+    {
+      "id": "SCN-006",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L71｜### 场景 SCN-006：柜位编码边界",
+      "depends_on": [
+        "REQ-002",
+        "REQ-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-002"
+    },
+    {
+      "id": "SCN-007",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L85｜### 场景 SCN-007：未启用柜位不可租赁",
+      "depends_on": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-003"
+    },
+    {
+      "id": "SCN-008",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L92｜### 场景 SCN-008：启用后柜位可租赁",
+      "depends_on": [
+        "REQ-003",
+        "REQ-009"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-003"
+    },
+    {
+      "id": "SCN-009",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L99｜### 场景 SCN-009：状态互斥与边界",
+      "depends_on": [
+        "REQ-003",
+        "REQ-019",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-003"
+    },
+    {
+      "id": "SCN-010",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L113｜### 场景 SCN-010：字典取值与参数占位",
+      "depends_on": [
+        "REQ-004",
+        "REQ-021"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-004"
+    },
+    {
+      "id": "SCN-011",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L120｜### 场景 SCN-011：金额精度边界",
+      "depends_on": [
+        "REQ-004",
+        "REQ-021",
+        "REQ-031",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-004"
+    },
+    {
+      "id": "SCN-012",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L128｜### 场景 SCN-012：唯一性作用域登记",
+      "depends_on": [
+        "REQ-004",
+        "REQ-001",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-004"
+    },
+    {
+      "id": "SCN-013",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L148｜### 场景 SCN-013：逐阶段流转",
+      "depends_on": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-005"
+    },
+    {
+      "id": "SCN-014",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L156｜### 场景 SCN-014：跳阶段与逆序流转",
+      "depends_on": [
+        "REQ-005",
+        "REQ-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-005"
+    },
+    {
+      "id": "SCN-015",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L164｜### 场景 SCN-015：单一当前状态与并发",
+      "depends_on": [
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-005"
+    },
+    {
+      "id": "SCN-016",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L178｜### 场景 SCN-016：结论为建设",
+      "depends_on": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-009"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-006"
+    },
+    {
+      "id": "SCN-017",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L185｜### 场景 SCN-017：结论为不建设并归档替补 / 无效",
+      "depends_on": [
+        "REQ-006",
+        "REQ-003",
+        "REQ-023",
+        "REQ-044"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-006"
+    },
+    {
+      "id": "SCN-018",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L193｜### 场景 SCN-018：结论重复提交与冲突",
+      "depends_on": [
+        "REQ-006",
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-006"
+    },
+    {
+      "id": "SCN-019",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L208｜### 场景 SCN-019：方案齐备后下达施工",
+      "depends_on": [
+        "REQ-007",
+        "REQ-006",
+        "REQ-011"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-007"
+    },
+    {
+      "id": "SCN-020",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L215｜### 场景 SCN-020：方案缺失或未绑定",
+      "depends_on": [
+        "REQ-007",
+        "REQ-011"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-007"
+    },
+    {
+      "id": "SCN-021",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L230｜### 场景 SCN-021：验收合格",
+      "depends_on": [
+        "REQ-008",
+        "REQ-009",
+        "REQ-011"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-008"
+    },
+    {
+      "id": "SCN-022",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L237｜### 场景 SCN-022：验收不合格返工复验",
+      "depends_on": [
+        "REQ-008",
+        "REQ-005",
+        "REQ-011",
+        "REQ-012",
+        "REQ-047"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-008"
+    },
+    {
+      "id": "SCN-023",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L246｜### 场景 SCN-023：验收记录缺项与现场配合",
+      "depends_on": [
+        "REQ-008",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-008"
+    },
+    {
+      "id": "SCN-024",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L260｜### 场景 SCN-024：正常启用",
+      "depends_on": [
+        "REQ-009",
+        "REQ-003",
+        "REQ-008"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-009"
+    },
+    {
+      "id": "SCN-025",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L267｜### 场景 SCN-025：重复启用与并发",
+      "depends_on": [
+        "REQ-009",
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-009"
+    },
+    {
+      "id": "SCN-026",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L274｜### 场景 SCN-026：结果未知与状态恢复",
+      "depends_on": [
+        "REQ-009",
+        "REQ-005",
+        "REQ-016"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-009"
+    },
+    {
+      "id": "SCN-027",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L295｜### 场景 SCN-027：完整初选上报",
+      "depends_on": [
+        "REQ-010",
+        "REQ-011",
+        "REQ-014"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-010"
+    },
+    {
+      "id": "SCN-028",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L302｜### 场景 SCN-028：缺照片或缺坐标",
+      "depends_on": [
+        "REQ-010",
+        "REQ-011",
+        "REQ-050"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-010"
+    },
+    {
+      "id": "SCN-029",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L310｜### 场景 SCN-029：重复提交与归属",
+      "depends_on": [
+        "REQ-010",
+        "REQ-001",
+        "REQ-014"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-010"
+    },
+    {
+      "id": "SCN-030",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L324｜### 场景 SCN-030：资料链可追溯",
+      "depends_on": [
+        "REQ-011",
+        "REQ-010",
+        "REQ-007",
+        "REQ-008",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-011"
+    },
+    {
+      "id": "SCN-031",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L331｜### 场景 SCN-031：完工照片缺失或错挂",
+      "depends_on": [
+        "REQ-011",
+        "REQ-008",
+        "REQ-007"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-011"
+    },
+    {
+      "id": "SCN-032",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L338｜### 场景 SCN-032：进度联动与端侧分工",
+      "depends_on": [
+        "REQ-011",
+        "REQ-013",
+        "REQ-015"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-011"
+    },
+    {
+      "id": "SCN-033",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L352｜### 场景 SCN-033：附件归档与追溯",
+      "depends_on": [
+        "REQ-012",
+        "REQ-011",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-012"
+    },
+    {
+      "id": "SCN-034",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L359｜### 场景 SCN-034：关键操作留日志",
+      "depends_on": [
+        "REQ-012",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-009",
+        "REQ-021",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-012"
+    },
+    {
+      "id": "SCN-035",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L366｜### 场景 SCN-035：日志不可静默改写",
+      "depends_on": [
+        "REQ-012",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-012"
+    },
+    {
+      "id": "SCN-036",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L386｜### 场景 SCN-036：PC 端职责",
+      "depends_on": [
+        "REQ-013",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-021",
+        "REQ-030",
+        "REQ-053"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-013"
+    },
+    {
+      "id": "SCN-037",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L394｜### 场景 SCN-037：小程序端职责",
+      "depends_on": [
+        "REQ-013",
+        "REQ-010",
+        "REQ-011",
+        "REQ-035",
+        "REQ-036"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-013"
+    },
+    {
+      "id": "SCN-038",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L401｜### 场景 SCN-038：端侧越权与边界",
+      "depends_on": [
+        "REQ-013",
+        "REQ-038",
+        "REQ-015"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-013"
+    },
+    {
+      "id": "SCN-039",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L415｜### 场景 SCN-039：身份与可见范围",
+      "depends_on": [
+        "REQ-014",
+        "REQ-001",
+        "REQ-029"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-014"
+    },
+    {
+      "id": "SCN-040",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L422｜### 场景 SCN-040：越权访问",
+      "depends_on": [
+        "REQ-014",
+        "REQ-038"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-014"
+    },
+    {
+      "id": "SCN-041",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L436｜### 场景 SCN-041：状态回写可见",
+      "depends_on": [
+        "REQ-015",
+        "REQ-006",
+        "REQ-009",
+        "REQ-011"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-015"
+    },
+    {
+      "id": "SCN-042",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L443｜### 场景 SCN-042：只读边界",
+      "depends_on": [
+        "REQ-015",
+        "REQ-013",
+        "REQ-038"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-015"
+    },
+    {
+      "id": "SCN-043",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L457｜### 场景 SCN-043：通知触发",
+      "depends_on": [
+        "REQ-016",
+        "REQ-006",
+        "REQ-008",
+        "REQ-036",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-016"
+    },
+    {
+      "id": "SCN-044",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L464｜### 场景 SCN-044：通知失败与业务状态分离",
+      "depends_on": [
+        "REQ-016",
+        "REQ-009",
+        "REQ-008",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-016"
+    },
+    {
+      "id": "SCN-045",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L485｜### 场景 SCN-045：完整合同生效",
+      "depends_on": [
+        "REQ-017",
+        "REQ-003",
+        "REQ-018",
+        "REQ-027"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-017"
+    },
+    {
+      "id": "SCN-046",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L492｜### 场景 SCN-046：必填缺失与重复提交",
+      "depends_on": [
+        "REQ-017",
+        "REQ-004",
+        "REQ-021"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-017"
+    },
+    {
+      "id": "SCN-047",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L500｜### 场景 SCN-047：唯一性与占用冲突",
+      "depends_on": [
+        "REQ-017",
+        "REQ-003",
+        "REQ-019",
+        "REQ-001"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-017"
+    },
+    {
+      "id": "SCN-048",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L514｜### 场景 SCN-048：账期二选一",
+      "depends_on": [
+        "REQ-018",
+        "REQ-017",
+        "REQ-004"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-018"
+    },
+    {
+      "id": "SCN-049",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L522｜### 场景 SCN-049：周期分离与跨期",
+      "depends_on": [
+        "REQ-018",
+        "REQ-030",
+        "REQ-031",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-018"
+    },
+    {
+      "id": "SCN-050",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L536｜### 场景 SCN-050：启用资格前置",
+      "depends_on": [
+        "REQ-019",
+        "REQ-003",
+        "REQ-009",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-019"
+    },
+    {
+      "id": "SCN-051",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L543｜### 场景 SCN-051：到期与状态同步",
+      "depends_on": [
+        "REQ-019",
+        "REQ-003",
+        "REQ-012",
+        "REQ-020",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-019"
+    },
+    {
+      "id": "SCN-052",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L557｜### 场景 SCN-052：到期提醒边界",
+      "depends_on": [
+        "REQ-020",
+        "REQ-019",
+        "REQ-030",
+        "REQ-035",
+        "REQ-016"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-020"
+    },
+    {
+      "id": "SCN-053",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L578｜### 场景 SCN-053：参数登记与占位",
+      "depends_on": [
+        "REQ-021",
+        "REQ-004",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-021"
+    },
+    {
+      "id": "SCN-054",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L585｜### 场景 SCN-054：禁止写死未定取值",
+      "depends_on": [
+        "REQ-021",
+        "REQ-022",
+        "REQ-025",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-021"
+    },
+    {
+      "id": "SCN-055",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L593｜### 场景 SCN-055：参数变更与版本",
+      "depends_on": [
+        "REQ-021",
+        "REQ-012",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-021"
+    },
+    {
+      "id": "SCN-056",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L607｜### 场景 SCN-056：进价与售价分别使用",
+      "depends_on": [
+        "REQ-022",
+        "REQ-023",
+        "REQ-027",
+        "REQ-025",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-022"
+    },
+    {
+      "id": "SCN-057",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L615｜### 场景 SCN-057：加价幅度未确认",
+      "depends_on": [
+        "REQ-022",
+        "REQ-021",
+        "REQ-004"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-022"
+    },
+    {
+      "id": "SCN-058",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L635｜### 场景 SCN-058：站点全部空置仍计应付场租",
+      "depends_on": [
+        "REQ-023",
+        "REQ-024",
+        "REQ-002"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-023"
+    },
+    {
+      "id": "SCN-059",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L642｜### 场景 SCN-059：部分出租与满租时应付场租不变",
+      "depends_on": [
+        "REQ-023",
+        "REQ-024",
+        "REQ-027"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-023"
+    },
+    {
+      "id": "SCN-060",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L650｜### 场景 SCN-060：禁止按已租柜位算应付",
+      "depends_on": [
+        "REQ-023",
+        "REQ-024",
+        "REQ-030",
+        "REQ-031"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-023"
+    },
+    {
+      "id": "SCN-061",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L664｜### 场景 SCN-061：两个数量独立可查",
+      "depends_on": [
+        "REQ-024",
+        "REQ-023",
+        "REQ-002",
+        "REQ-040"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-024"
+    },
+    {
+      "id": "SCN-062",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L671｜### 场景 SCN-062：空置成本单列",
+      "depends_on": [
+        "REQ-024",
+        "REQ-023",
+        "REQ-040"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-024"
+    },
+    {
+      "id": "SCN-063",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L678｜### 场景 SCN-063：空柜位应付场景",
+      "depends_on": [
+        "REQ-024",
+        "REQ-023",
+        "REQ-017",
+        "REQ-030",
+        "REQ-044"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-024"
+    },
+    {
+      "id": "SCN-064",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L693｜### 场景 SCN-064：按用量计应付电费",
+      "depends_on": [
+        "REQ-025",
+        "REQ-033",
+        "REQ-022",
+        "REQ-023"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-025"
+    },
+    {
+      "id": "SCN-065",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L700｜### 场景 SCN-065：缺抄表读数",
+      "depends_on": [
+        "REQ-025",
+        "REQ-033",
+        "REQ-034",
+        "REQ-030",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-025"
+    },
+    {
+      "id": "SCN-066",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L714｜### 场景 SCN-066：扣比例后支付",
+      "depends_on": [
+        "REQ-026",
+        "REQ-037",
+        "REQ-021",
+        "REQ-029"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-026"
+    },
+    {
+      "id": "SCN-067",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L721｜### 场景 SCN-067：与应收分别列示",
+      "depends_on": [
+        "REQ-026",
+        "REQ-029",
+        "REQ-031",
+        "REQ-037"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-026"
+    },
+    {
+      "id": "SCN-068",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L741｜### 场景 SCN-068：按账期生成应收租金",
+      "depends_on": [
+        "REQ-027",
+        "REQ-018",
+        "REQ-022",
+        "REQ-017",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-027"
+    },
+    {
+      "id": "SCN-069",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L748｜### 场景 SCN-069：未出租柜位不生成应收租金",
+      "depends_on": [
+        "REQ-027",
+        "REQ-023",
+        "REQ-024",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-027"
+    },
+    {
+      "id": "SCN-070",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L762｜### 场景 SCN-070：按月生成应收电费账单（用量口径待确认）",
+      "depends_on": [
+        "REQ-028",
+        "REQ-033",
+        "REQ-022",
+        "REQ-018",
+        "REQ-021",
+        "REQ-046"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-028"
+    },
+    {
+      "id": "SCN-071",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L770｜### 场景 SCN-071：与场租账分离",
+      "depends_on": [
+        "REQ-028",
+        "REQ-030",
+        "REQ-031"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-028"
+    },
+    {
+      "id": "SCN-072",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L784｜### 场景 SCN-072：应收维保费生成",
+      "depends_on": [
+        "REQ-029",
+        "REQ-026",
+        "REQ-021",
+        "REQ-037"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-029"
+    },
+    {
+      "id": "SCN-073",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L791｜### 场景 SCN-073：与分成对应",
+      "depends_on": [
+        "REQ-029",
+        "REQ-026",
+        "REQ-031"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-029"
+    },
+    {
+      "id": "SCN-074",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L811｜### 场景 SCN-074：两段周期不同仍各自出账",
+      "depends_on": [
+        "REQ-030",
+        "REQ-018",
+        "REQ-023",
+        "REQ-027",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-030"
+    },
+    {
+      "id": "SCN-075",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L818｜### 场景 SCN-075：场租、电费、维保分别出账",
+      "depends_on": [
+        "REQ-030",
+        "REQ-025",
+        "REQ-028",
+        "REQ-026",
+        "REQ-033"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-030"
+    },
+    {
+      "id": "SCN-076",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L825｜### 场景 SCN-076：禁止合并",
+      "depends_on": [
+        "REQ-030",
+        "REQ-031",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-030"
+    },
+    {
+      "id": "SCN-077",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L839｜### 场景 SCN-077：按周期列差异",
+      "depends_on": [
+        "REQ-031",
+        "REQ-030",
+        "REQ-024",
+        "REQ-023"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-031"
+    },
+    {
+      "id": "SCN-078",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L846｜### 场景 SCN-078：账期跨期归属",
+      "depends_on": [
+        "REQ-031",
+        "REQ-018",
+        "REQ-030",
+        "REQ-017"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-031"
+    },
+    {
+      "id": "SCN-079",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L860｜### 场景 SCN-079：导出与范围边界",
+      "depends_on": [
+        "REQ-032",
+        "REQ-012",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-032"
+    },
+    {
+      "id": "SCN-080",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L867｜### 场景 SCN-080：更正留痕",
+      "depends_on": [
+        "REQ-032",
+        "REQ-012",
+        "REQ-021",
+        "REQ-025"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-032"
+    },
+    {
+      "id": "SCN-081",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L887｜### 场景 SCN-081：起止读数计算用量",
+      "depends_on": [
+        "REQ-033",
+        "REQ-034",
+        "REQ-025",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-033"
+    },
+    {
+      "id": "SCN-082",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L894｜### 场景 SCN-082：电费账与场租账分开",
+      "depends_on": [
+        "REQ-033",
+        "REQ-030",
+        "REQ-023",
+        "REQ-025"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-033"
+    },
+    {
+      "id": "SCN-083",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L901｜### 场景 SCN-083：空柜位与总表差额边界",
+      "depends_on": [
+        "REQ-033",
+        "REQ-024",
+        "REQ-046"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-033"
+    },
+    {
+      "id": "SCN-084",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L915｜### 场景 SCN-084：读数与周期校验",
+      "depends_on": [
+        "REQ-034",
+        "REQ-033",
+        "REQ-025"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-034"
+    },
+    {
+      "id": "SCN-085",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L922｜### 场景 SCN-085：重复录入与并发",
+      "depends_on": [
+        "REQ-034",
+        "REQ-012",
+        "REQ-005"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-034"
+    },
+    {
+      "id": "SCN-086",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L929｜### 场景 SCN-086：未确认口径标注",
+      "depends_on": [
+        "REQ-034",
+        "REQ-021",
+        "REQ-046"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-034"
+    },
+    {
+      "id": "SCN-087",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L949｜### 场景 SCN-087：月巡检计划与打卡",
+      "depends_on": [
+        "REQ-035",
+        "REQ-036",
+        "REQ-013",
+        "REQ-020"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-035"
+    },
+    {
+      "id": "SCN-088",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L956｜### 场景 SCN-088：记录缺项与错挂",
+      "depends_on": [
+        "REQ-035",
+        "REQ-001",
+        "REQ-040"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-035"
+    },
+    {
+      "id": "SCN-089",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L963｜### 场景 SCN-089：未确认口径",
+      "depends_on": [
+        "REQ-035",
+        "REQ-021",
+        "REQ-048",
+        "REQ-020"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-035"
+    },
+    {
+      "id": "SCN-090",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L977｜### 场景 SCN-090：派单闭环",
+      "depends_on": [
+        "REQ-036",
+        "REQ-013",
+        "REQ-016",
+        "REQ-035"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-036"
+    },
+    {
+      "id": "SCN-091",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L984｜### 场景 SCN-091：回单缺凭证",
+      "depends_on": [
+        "REQ-036",
+        "REQ-048",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-036"
+    },
+    {
+      "id": "SCN-092",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L991｜### 场景 SCN-092：重复提交与并发",
+      "depends_on": [
+        "REQ-036",
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-036"
+    },
+    {
+      "id": "SCN-093",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L998｜### 场景 SCN-093：派单发起方边界",
+      "depends_on": [
+        "REQ-036",
+        "REQ-041",
+        "REQ-048"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-036"
+    },
+    {
+      "id": "SCN-094",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1012｜### 场景 SCN-094：分成三段列示",
+      "depends_on": [
+        "REQ-037",
+        "REQ-029",
+        "REQ-026",
+        "REQ-021"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-037"
+    },
+    {
+      "id": "SCN-095",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1019｜### 场景 SCN-095：勾稽与周期",
+      "depends_on": [
+        "REQ-037",
+        "REQ-029",
+        "REQ-026",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-037"
+    },
+    {
+      "id": "SCN-096",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1039｜### 场景 SCN-096：岗位授权",
+      "depends_on": [
+        "REQ-038",
+        "REQ-013",
+        "REQ-006",
+        "REQ-008",
+        "REQ-021",
+        "REQ-049"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-038"
+    },
+    {
+      "id": "SCN-097",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1046｜### 场景 SCN-097：数据范围与越权",
+      "depends_on": [
+        "REQ-038",
+        "REQ-014",
+        "REQ-001",
+        "REQ-013"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-038"
+    },
+    {
+      "id": "SCN-098",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1053｜### 场景 SCN-098：隐藏入口与直接访问",
+      "depends_on": [
+        "REQ-038",
+        "REQ-015",
+        "REQ-014",
+        "REQ-013"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-038"
+    },
+    {
+      "id": "SCN-099",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1067｜### 场景 SCN-099：字段权限分离",
+      "depends_on": [
+        "REQ-039",
+        "REQ-038",
+        "REQ-021",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-039"
+    },
+    {
+      "id": "SCN-100",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1074｜### 场景 SCN-100：脱敏边界",
+      "depends_on": [
+        "REQ-039",
+        "REQ-038",
+        "REQ-004"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-039"
+    },
+    {
+      "id": "SCN-101",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1094｜### 场景 SCN-101：出租率口径",
+      "depends_on": [
+        "REQ-040",
+        "REQ-024",
+        "REQ-003",
+        "REQ-002"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-040"
+    },
+    {
+      "id": "SCN-102",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1101｜### 场景 SCN-102：空置成本口径一致性",
+      "depends_on": [
+        "REQ-040",
+        "REQ-024",
+        "REQ-023",
+        "REQ-030"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-040"
+    },
+    {
+      "id": "SCN-103",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1108｜### 场景 SCN-103：无基线不编造",
+      "depends_on": [
+        "REQ-040",
+        "REQ-004",
+        "REQ-021"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-040"
+    },
+    {
+      "id": "SCN-104",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1131｜### 场景 SCN-104：租户侧开放（候选预期）",
+      "depends_on": [
+        "REQ-041",
+        "REQ-038",
+        "REQ-039",
+        "REQ-014",
+        "REQ-036"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-041",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-105",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1146｜### 场景 SCN-105：再激活分支（候选预期）",
+      "depends_on": [
+        "REQ-042",
+        "REQ-006",
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-042",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-106",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1161｜### 场景 SCN-106：合作方唯一性（候选预期）",
+      "depends_on": [
+        "REQ-043",
+        "REQ-001",
+        "REQ-038",
+        "REQ-004"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-043",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-107",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1176｜### 场景 SCN-107：启用与应付场租起点（候选预期）",
+      "depends_on": [
+        "REQ-044",
+        "REQ-009",
+        "REQ-023",
+        "REQ-024",
+        "REQ-006",
+        "REQ-019"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-044",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-108",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1191｜### 场景 SCN-108：N 调整重算（候选预期）",
+      "depends_on": [
+        "REQ-045",
+        "REQ-002",
+        "REQ-023",
+        "REQ-021",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-045",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-109",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1206｜### 场景 SCN-109：计量与分摊（候选预期）",
+      "depends_on": [
+        "REQ-046",
+        "REQ-033",
+        "REQ-034",
+        "REQ-025",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-046",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-110",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1222｜### 场景 SCN-110：返工复验上限（候选预期）",
+      "depends_on": [
+        "REQ-047",
+        "REQ-008",
+        "REQ-005",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-047",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-111",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1236｜### 场景 SCN-111：维保口径（候选预期）",
+      "depends_on": [
+        "REQ-048",
+        "REQ-035",
+        "REQ-036",
+        "REQ-040"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-048",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-112",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1251｜### 场景 SCN-112：审批层级（候选预期）",
+      "depends_on": [
+        "REQ-049",
+        "REQ-006",
+        "REQ-009",
+        "REQ-038"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-049",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-113",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1266｜### 场景 SCN-113：照片齐备规则（候选预期）",
+      "depends_on": [
+        "REQ-050",
+        "REQ-010",
+        "REQ-011",
+        "REQ-006",
+        "REQ-028"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-050",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-114",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1281｜### 场景 SCN-114：评估依据来源（候选预期）",
+      "depends_on": [
+        "REQ-051",
+        "REQ-006",
+        "REQ-013",
+        "REQ-012"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-051",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-115",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1296｜### 场景 SCN-115：上报主体（候选预期）",
+      "depends_on": [
+        "REQ-052",
+        "REQ-010",
+        "REQ-014",
+        "REQ-038",
+        "REQ-013"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-052",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-116",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1311｜### 场景 SCN-116：端侧归属（候选预期）",
+      "depends_on": [
+        "REQ-053",
+        "REQ-013",
+        "REQ-030",
+        "REQ-036",
+        "REQ-038"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-053",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    },
+    {
+      "id": "SCN-117",
+      "type": "scenario",
+      "path": "规格/换电站管理/spec.md",
+      "location": "L1326｜### 场景 SCN-117：合作方只读对账（候选预期）",
+      "depends_on": [
+        "REQ-054",
+        "REQ-038",
+        "REQ-039",
+        "REQ-013",
+        "REQ-032"
+      ],
+      "owner": "规格专家",
+      "status": "valid",
+      "version": "v0.2",
+      "hash": "4f5805af7a203c149e09d1e352e03e0dfbc3c8ef2609f45421452ec27c653366",
+      "parent_requirement": "REQ-054",
+      "candidate": true,
+      "identity": "候选预期／待确认，非已确认（未获入口确认前不得作为验收通过依据）"
+    }
+  ],
+  "revision_note": {
+    "current_baseline": "v0.3",
+    "note_at": "2026-11-26T11:59:07+08:00",
+    "authority": "产品交付/换电站管理/需求挖掘/口径基线-v0.3.md",
+    "status": "本图 nodes 仍为 v0.2 的 188 节点结构快照（按 PRD §11「trace-map.json 结构不变」与口径基线 §8「不宣称 AC 覆盖闭环」保留，不改写、不伪造已同步）",
+    "pending_sync": [
+      "新增 SRC-002 / SRC-003 source 节点",
+      "登记 DEC-016～024 decision 节点",
+      "补 PRD / PAGE / STATE / ACTION / AC 节点（AC-001～080 已失效，须按 v0.3 重写后再入图）",
+      "v0.3 独立复核完成后运行 trace-check --coverage"
+    ],
+    "reason": "AC-001～080 与 7 runs 已随 v0.3 修订整体失效；在重写 AC 之前补 AC 节点会产生「覆盖闭环」的误导，故本轮不补、不跑 coverage",
+    "not_claimed": [
+      "AC 覆盖闭环",
+      "trace 全量同步完成",
+      "系统验收通过"
+    ]
+  }
+}

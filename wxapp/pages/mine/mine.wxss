@@ -1,0 +1,85 @@
+.mine-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1rpx solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 600;
+  flex: none;
+}
+
+.perm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 12rpx 0;
+  line-height: 1.6;
+}
+
+.perm-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #1565C0;
+  margin-top: 16rpx;
+  flex: none;
+}
+
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #EEF2F8;
+}
+
+.param-row:last-child { border-bottom: none; }
+
+.param-value {
+  font-size: 26rpx;
+  color: #1F2733;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 8rpx 0 4rpx;
+}
+
+.sync-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sync-dot.on { background: #12A150; box-shadow: 0 0 0 6rpx rgba(18, 161, 80, 0.12); }
+.sync-dot.off { background: #B0B8C4; box-shadow: 0 0 0 6rpx rgba(176, 184, 196, 0.16); }
+
+.sync-btn {
+  flex: none;
+  padding: 10rpx 26rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #D5DEEB;
+  font-size: 24rpx;
+  color: #1565C0;
+  background: #F7FAFF;
+}
+
+.mine-foot {
+  margin-top: 24rpx;
+  padding: 0 8rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  align-items: center;
+  font-size: 20rpx;
+  color: #A6AFBD;
+}

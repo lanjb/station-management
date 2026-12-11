@@ -1,0 +1,140 @@
+<view class="page">
+  <view class="hero">
+    <view class="row gap-20">
+      <view class="mine-avatar">{{user.initials}}</view>
+      <view class="flex-1">
+        <view class="hero-title">{{user.name}}</view>
+        <view class="hero-sub">{{user.org}} · {{user.roleLabel}}</view>
+      </view>
+    </view>
+    <view class="hero-meta">
+      <view class="hero-chip">{{user.scope.desc}}</view>
+    </view>
+  </view>
+
+  <view class="hero-body">
+    <!-- 数据同步 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">数据同步</view>
+        <view class="card-extra">与 PC 端同一数据库</view>
+      </view>
+
+      <view class="sync-row">
+        <view class="sync-dot {{link.ok ? 'on' : 'off'}}"></view>
+        <view class="flex-1">
+          <view class="t-sm">{{link.title}}</view>
+          <view class="t-xs faint">{{link.desc}}</view>
+        </view>
+        <view class="sync-btn" bindtap="onSync">刷新</view>
+      </view>
+
+      <view class="notice notice-warn mt-12" wx:if="{{!link.ok && link.error}}">
+        <text>{{link.error}}</text>
+        <view class="notice-act" wx:if="{{link.showHost}}" bindtap="onCopyHost">复制域名 {{link.host}}</view>
+      </view>
+      <view class="notice notice-info mt-12" wx:if="{{link.ok}}">
+        <text>当前读写的是统一库，PC 端与小程序看到的是同一份数据；断网时会临时降级到本机缓存。</text>
+      </view>
+    </view>
+
+    <!-- 权限范围 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">当前身份的权限范围</view>
+        <view class="card-extra">F-101</view>
+      </view>
+      <view class="perm-item" wx:for="{{roleScope}}" wx:key="*this">
+        <view class="perm-dot"></view>
+        <text class="t-sm">{{item}}</text>
+      </view>
+      <view class="notice notice-info mt-12">
+        <text>越权直接访问会被拒绝且不返回对象详情；隐藏入口不代表权限成立。</text>
+      </view>
+    </view>
+
+    <!-- 我的团队（合作方全员可见；管理动作仅管理员） -->
+    <view class="card" wx:if="{{showTeam}}">
+      <view class="card-hd">
+        <view class="card-title">我的团队</view>
+        <view class="card-extra">{{canManageTeam ? '管理员可管理' : '只读'}}</view>
+      </view>
+      <view class="tile" bindtap="onTeam">
+        <view class="tile-ico teal">人</view>
+        <view class="flex-1">
+          <view class="t-sm">本主体人员</view>
+          <view class="t-xs faint">{{canManageTeam ? '新增 / 停用人员，分配参与站点' : '查看本主体全部人员与参与站点'}}</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+      <view class="notice notice-info mt-12">
+        <text>可见范围只跟所属主体走，与角色无关；「参与站点」只影响派单，不影响能看到哪些数据。</text>
+      </view>
+    </view>
+
+    <!-- 计费参数 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">计费参数（只读）</view>
+        <view class="card-extra">金额参数以平台配置为准</view>
+      </view>
+
+      <view class="param-row" wx:for="{{params}}" wx:key="key">
+        <view class="flex-1">
+          <view class="t-sm">{{item.name}}</view>
+          <view class="t-xs faint">{{item.key}} · {{item.unit}}</view>
+        </view>
+        <view class="pending-tag" wx:if="{{item.pending}}">待确认</view>
+        <view class="param-value" wx:else>{{item.valueText}}</view>
+      </view>
+
+      <view class="notice notice-warn mt-16">
+        <text>场租、电价、维保费、税率与 SLA 取值均未确认，系统一律参数化占位，不显示确定数值。</text>
+      </view>
+    </view>
+
+    <!-- 设置 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">设置</view>
+      </view>
+      <view class="tile" bindtap="onLogout">
+        <view class="tile-ico">退</view>
+        <view class="flex-1">
+          <view class="t-sm">退出登录</view>
+          <view class="t-xs faint">清除本机登录态，回到手机号登录</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+      <view class="tile" bindtap="onDevSwitch">
+        <view class="tile-ico gray">演</view>
+        <view class="flex-1">
+          <view class="t-sm">开发者选项 · 切换演示身份</view>
+          <view class="t-xs faint">跳过手机号登录，直接看各角色视角（上线前删除）</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+      <view class="tile" bindtap="onReset">
+        <view class="tile-ico gray">重</view>
+        <view class="flex-1">
+          <view class="t-sm">重置本机缓存</view>
+          <view class="t-xs faint">清空本机缓存后重新同步，不影响统一库</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+      <view class="tile" bindtap="onAbout">
+        <view class="tile-ico teal">关</view>
+        <view class="flex-1">
+          <view class="t-sm">关于与版本</view>
+          <view class="t-xs faint">{{version}} · 需求文档 v0.3.1</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+    </view>
+
+    <view class="mine-foot">
+      <text>{{link.ok ? '已连接统一库' : '本机缓存模式'}} · {{version}}</text>
+      <text>业务口径以《换电站管理-需求文档》v0.3.1 为准</text>
+    </view>
+  </view>
+</view>

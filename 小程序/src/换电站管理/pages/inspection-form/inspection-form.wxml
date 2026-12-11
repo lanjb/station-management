@@ -1,0 +1,89 @@
+<view class="page action-bar-offset">
+  <view class="notice notice-warn">
+    <text>检查项清单、巡检频次、合格标准与 SLA 由平台配置，当前清单为演示项、标准「待确认」。</text>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">巡检对象</view>
+      <view class="card-extra">按月 · 合作方执行</view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">巡检站点</view>
+      <picker mode="selector" range="{{stationNames}}" value="{{stationIndex}}" bindchange="onStationChange">
+        <view class="picker-box {{stationIndex > -1 ? '' : 'empty'}}">
+          <text>{{stationIndex > -1 ? stationNames[stationIndex] : '请选择站点'}}</text>
+          <text class="t-xs faint">选择</text>
+        </view>
+      </picker>
+      <view class="t-xs faint mt-12" wx:if="{{stationId && doneMap[stationId] === '已打卡'}}">
+        该站点本月已打卡，再次提交为更新记录，不重复计入完成数。
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">执行人</view>
+      <input class="input" value="{{executor}}" bindinput="onExecutor" placeholder="打卡执行人" placeholder-class="input-placeholder" />
+    </view>
+
+    <view class="field">
+      <view class="field-label">打卡时间</view>
+      <view class="field-value">{{nowText}}（提交时记录）</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">检查项</view>
+      <view class="card-extra">{{items.length}} 项 · 标准待确认</view>
+    </view>
+
+    <view class="ins-item" wx:for="{{items}}" wx:key="key">
+      <view class="row-between">
+        <view class="t-sm">{{item.name}}</view>
+        <view class="chip chip-gray">标准：{{item.standard}}</view>
+      </view>
+
+      <view class="res-row">
+        <view class="res-chip {{item.result === r.label ? 'on ' + (r.label === '异常' ? 'danger' : (r.label === '正常' ? 'ok' : 'na')) : ''}}"
+              wx:for="{{results}}" wx:for-item="r" wx:for-index="ri" wx:key="key"
+              data-index="{{index}}" data-result="{{r.label}}" bindtap="onResult">
+          {{r.label}}
+        </view>
+      </view>
+
+      <input class="ins-note" wx:if="{{item.result === '异常'}}" placeholder="异常说明（选填）"
+             placeholder-class="input-placeholder" value="{{item.note}}"
+             data-index="{{index}}" bindinput="onItemNote" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">巡检照片</view>
+      <view class="card-extra">至少 1 张</view>
+    </view>
+    <photo-picker categories="{{categories}}" value="{{photos}}" max="9"
+                  place-label="{{stationAddress}}" bind:change="onPhotos"></photo-picker>
+  </view>
+
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">异常上报</view>
+      <view class="card-extra">选填</view>
+    </view>
+    <textarea class="textarea" placeholder="发现异常时填写；勾选「异常」的检查项会自动汇总为异常描述，并生成工单线索"
+              placeholder-class="input-placeholder" value="{{abnormal}}" bindinput="onAbnormal" maxlength="200"></textarea>
+  </view>
+
+  <view class="notice notice-info">
+    <text>缺站点、缺执行人、缺时间或错挂站点的记录不计入当月巡检完成数；巡检计划以 PC 端为准，小程序不得改写计划。</text>
+  </view>
+</view>
+
+<view class="action-bar">
+  <button class="btn btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交打卡'}}
+  </button>
+</view>

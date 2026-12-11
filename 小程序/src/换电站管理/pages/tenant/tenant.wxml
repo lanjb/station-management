@@ -1,0 +1,144 @@
+<view class="page tenant-page">
+  <view class="hero">
+    <view class="row-between">
+      <view class="flex-1">
+        <view class="hero-title">{{tenant.name}}</view>
+        <view class="hero-sub">租户视图 · 仅本人所租柜位与账单</view>
+      </view>
+      <view class="tenant-switch" bindtap="onSwitchUser">切换身份</view>
+    </view>
+    <view class="hero-meta">
+      <view class="hero-chip">只读</view>
+      <view class="hero-chip">数据隔离</view>
+      <view class="hero-chip">{{linkText}}</view>
+    </view>
+  </view>
+
+  <view class="hero-body">
+    <!-- 待支付概览 -->
+    <view class="card">
+      <view class="row-between">
+        <view>
+          <view class="t-xs faint">待支付合计</view>
+          <view class="tenant-amount">¥ {{totalPending}}</view>
+        </view>
+        <view class="btn btn-ghost btn-sm" bindtap="goPayTip">缴费说明</view>
+      </view>
+      <view class="notice notice-warn mt-16">
+        <text>账单按各自周期独立出账：租金按季 / 电费按月 / 维保按季，不合并成一张账。</text>
+      </view>
+    </view>
+
+    <!-- 我的柜位 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">我的柜位</view>
+        <view class="card-extra">{{cabinets.length}} 个</view>
+      </view>
+
+      <view wx:if="{{cabinets.length === 0}}">
+        <empty-state glyph="○" title="暂无在租柜位" desc="签约并启用后在此展示"></empty-state>
+      </view>
+
+      <view class="cab-card" wx:for="{{cabinets}}" wx:key="id">
+        <view class="row-between">
+          <view class="flex-1">
+            <view class="t-md strong">{{item.code}}</view>
+            <view class="t-xs faint mt-8">{{item.stationName}}</view>
+            <view class="t-xs faint">{{item.address}}</view>
+          </view>
+          <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" size="sm"></status-tag>
+        </view>
+      </view>
+    </view>
+
+    <!-- 账单 -->
+    <view class="card" wx:for="{{groups}}" wx:for-item="group" wx:key="type">
+      <view class="card-hd">
+        <view class="card-title">{{group.label}}账单</view>
+        <view class="card-extra">{{group.list[0].cycle}}结</view>
+      </view>
+
+      <view class="bill-row" wx:for="{{group.list}}" wx:key="id">
+        <view class="flex-1">
+          <view class="row gap-8">
+            <text class="t-sm strong">账期 {{item.period}}</text>
+            <view class="demo-tag">示例金额</view>
+          </view>
+          <view class="t-xs faint mt-8">{{item.stationName}} · {{item.cabinetCode}}</view>
+          <view class="t-xs faint">应付日期 {{item.dueText}} · 计价 {{item.unit}}</view>
+        </view>
+        <view class="right">
+          <view class="bill-amount">¥ {{item.amountText}}</view>
+          <view class="chip {{item.status === '已支付' ? 'chip-ok' : 'chip-warn'}}" style="margin-top:8rpx">{{item.status}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 报修 -->
+    <view class="card">
+      <view class="card-hd">
+        <view class="card-title">报修</view>
+        <view class="card-extra" bindtap="onToggleRepair">{{showRepair ? '收起' : '发起报修'}}</view>
+      </view>
+
+      <view wx:if="{{!showRepair}}">
+        <view class="t-xs faint">柜体故障可直接报修，工单进入派单流程；供电故障由我方承担处理。</view>
+      </view>
+
+      <view wx:if="{{showRepair}}">
+        <view class="form-item">
+          <view class="form-label required">报修柜位</view>
+          <picker mode="selector" range="{{cabinetNames}}" value="{{cabinetIndex}}" bindchange="onCabinetChange">
+            <view class="picker-box {{cabinetIndex > -1 ? '' : 'empty'}}">
+              <text>{{cabinetIndex > -1 ? cabinetNames[cabinetIndex] : '请选择柜位'}}</text>
+              <text class="t-xs faint">选择</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label required">故障现象</view>
+          <textarea class="textarea" placeholder="描述故障现象与发生时间" placeholder-class="input-placeholder"
+                    value="{{desc}}" bindinput="onDesc" maxlength="200"></textarea>
+        </view>
+
+        <photo-picker categories="{{categories}}" value="{{photos}}" max="6" bind:change="onPhotos"></photo-picker>
+
+        <view class="field">
+          <view class="field-label">报修人</view>
+          <view class="field-value">{{user.name}} · {{user.roleLabel}}</view>
+        </view>
+        <view class="field">
+          <view class="field-label">报修时间</view>
+          <view class="field-value">{{repairTime}}（提交时记录）</view>
+        </view>
+
+        <button class="btn btn-primary btn-block mt-24" bindtap="onSubmitRepair" disabled="{{submitting}}">
+          {{submitting ? '提交中…' : '提交报修'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 报修记录 -->
+    <view class="card" wx:if="{{orders.length}}">
+      <view class="card-hd">
+        <view class="card-title">我的报修记录</view>
+        <view class="card-extra">{{orders.length}} 条</view>
+      </view>
+      <view class="list-item" wx:for="{{orders}}" wx:key="id">
+        <view class="row-between">
+          <view class="flex-1">
+            <view class="t-sm strong">{{item.title}}</view>
+            <view class="t-xs faint mt-8">{{item.createdText}} · {{item.stationName}}</view>
+          </view>
+          <status-tag label="{{item.statusLabel}}" tone="{{item.statusTone}}" size="sm"></status-tag>
+        </view>
+      </view>
+    </view>
+
+    <view class="notice notice-info">
+      <text>租户仅可见本人所租柜位与账单；其他租户数据不可见，越权访问将被拒绝。</text>
+    </view>
+  </view>
+</view>

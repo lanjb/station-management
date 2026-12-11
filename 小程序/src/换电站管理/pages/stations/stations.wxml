@@ -1,0 +1,102 @@
+<view class="page">
+  <view class="st-summary">
+    <view class="row-between">
+      <view>
+        <view class="t-lg">站点与柜位</view>
+        <view class="t-xs faint mt-8">{{user.scope.desc}} · 只读，状态由 PC 回写</view>
+      </view>
+    </view>
+
+    <view class="st-sum-grid">
+      <view class="st-sum-cell">
+        <view class="st-sum-num">{{summary.stations}}</view>
+        <view class="st-sum-label">站点</view>
+      </view>
+      <view class="st-sum-cell">
+        <view class="st-sum-num">{{summary.enabled}}</view>
+        <view class="st-sum-label">启用柜位</view>
+      </view>
+      <view class="st-sum-cell">
+        <view class="st-sum-num ok">{{summary.rented}}</view>
+        <view class="st-sum-label">已租</view>
+      </view>
+      <view class="st-sum-cell">
+        <view class="st-sum-num warn">{{summary.idle}}</view>
+        <view class="st-sum-label">空置</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="search-bar">
+    <input class="search-input" placeholder="搜索站点名称 / 地址" placeholder-class="input-placeholder"
+           value="{{keyword}}" bindinput="onSearch" bindconfirm="onSearchConfirm" confirm-type="search" />
+    <view class="search-btn" bindtap="onSearchConfirm">搜索</view>
+  </view>
+
+  <view wx:if="{{list.length === 0 && !loading}}">
+    <view class="card">
+      <empty-state glyph="○" title="没有符合条件的站点" desc="站点启用后会出现在这里"></empty-state>
+    </view>
+  </view>
+
+  <view class="st-card" wx:for="{{list}}" wx:key="id">
+    <view data-id="{{item.id}}" bindtap="onToggle">
+      <view class="row-between">
+        <view class="flex-1">
+          <view class="t-md strong">{{item.name}}</view>
+          <view class="t-xs faint mt-8">{{item.county}} · 启用 {{item.enabledText}}</view>
+        </view>
+        <view class="chip {{item.delayed ? 'chip-warn' : 'chip-ok'}}">
+          {{item.delayed ? '同步延迟' : '已同步'}}
+        </view>
+      </view>
+
+      <view class="st-addr mt-12">{{item.address}}</view>
+
+      <view class="row-between mt-16">
+        <text class="t-xs faint">柜位出租率</text>
+        <text class="t-xs strong" style="color:#0F8B8D">{{item.rentText}}</text>
+      </view>
+      <view class="bar mt-8">
+        <view class="bar-in teal" style="width:{{item.rentRate}}%"></view>
+      </view>
+
+      <view class="st-chips mt-16">
+        <view class="chip chip-ok">已租 {{item.rented}}</view>
+        <view class="chip chip-blue">可租赁 {{item.rentable}}</view>
+        <view class="chip chip-gray">未启用 {{item.total - item.enabled}}</view>
+        <view class="chip chip-warn" wx:if="{{inspections[item.id] && inspections[item.id].status === '未打卡'}}">本月未巡检</view>
+      </view>
+
+      <view class="st-foot">
+        <text class="t-xs faint">最后更新 {{item.updatedText}}</text>
+        <text class="t-xs" style="color:#1565C0">{{expandedId === item.id ? '收起柜位' : '查看柜位'}}</text>
+      </view>
+    </view>
+
+    <!-- 柜位明细 -->
+    <view class="st-detail" wx:if="{{expandedId === item.id && detail}}">
+      <view class="divider"></view>
+      <view class="cab-item" wx:for="{{detail.cabinets}}" wx:for-item="cab" wx:key="id">
+        <view class="cab-code">{{cab.code}}</view>
+        <view class="flex-1">
+          <view class="t-sm">{{cab.tenantName || '待租'}}</view>
+          <view class="t-xs faint mt-4">{{cab.powerNote}}</view>
+        </view>
+        <status-tag label="{{cab.statusLabel}}" tone="{{cab.statusTone}}" size="sm"></status-tag>
+      </view>
+
+      <view class="notice notice-warn mt-16">
+        <text>空柜位不产生基本电费；线损与公摊不计入租户，由站点总表 / 我方承担。</text>
+      </view>
+
+      <view class="cab-actions">
+        <view class="btn btn-ghost btn-sm flex-1" data-id="{{item.id}}" bindtap="goInspect">本月巡检打卡</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice notice-info mt-8">
+    <text>柜位状态：未启用不可签合同、不生成应收租金；可租赁可被合同引用；已租被一份同期有效合同占用，不得被第二份占用。</text>
+  </view>
+</view>

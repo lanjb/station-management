@@ -1,0 +1,225 @@
+<view class="page action-bar-offset">
+  <!-- 提交结果：页面内留痕，弹窗关掉后仍能看到编号与状态 -->
+  <view class="card result-card" wx:if="{{submitResult}}">
+    <view class="result-hd">
+      <view class="result-ico">✓</view>
+      <view class="flex-1">
+        <view class="result-title">初选上报已提交</view>
+        <view class="result-sub">等待 PC 端规划评估，状态变化会在消息里通知</view>
+      </view>
+    </view>
+    <view class="field">
+      <view class="field-label">点位编号</view>
+      <view class="field-value strong">{{submitResult.code}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">点位名称</view>
+      <view class="field-value">{{submitResult.name}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">当前状态</view>
+      <view class="field-value"><text class="result-tag">{{submitResult.statusLabel}}</text></view>
+    </view>
+    <view class="field">
+      <view class="field-label">提交时间</view>
+      <view class="field-value">{{submitResult.time}}</view>
+    </view>
+    <view class="result-acts">
+      <view class="btn btn-ghost btn-sm flex-1" bindtap="onContinue">继续上报下一条</view>
+      <view class="btn btn-primary btn-sm flex-1" bindtap="onGoPoints">查看我的点位</view>
+    </view>
+  </view>
+
+  <view class="notice notice-info" wx:if="{{editMode}}">
+    <text>正在编辑已上报的初选点位：改正名称 / 地址 / 备注，或到现场重新取点、重拍照片。保存后原地更新，不生成新点位；我方 PC 端一旦接收并开始规划，资料立即锁定。</text>
+  </view>
+  <view class="notice notice-info" wx:else>
+    <text>初选上报需现场取点并上传现场 / 周边 / 供电三类照片；缺任一类将阻断提交（系统只判类别齐备，照片内容由我方平台人工判断）。</text>
+  </view>
+
+  <view class="card" wx:if="{{editMode && loadingPoint}}">
+    <view class="t-sm muted center" style="padding:60rpx 0">正在读取原点位资料…</view>
+  </view>
+
+  <!-- 现场取点 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">现场取点</view>
+      <view class="card-extra">{{locating ? '自动定位中…' : (editMode ? '当前点位坐标' : (location ? '已自动摄取' : '待取点'))}}</view>
+    </view>
+
+    <view class="loc-box {{location ? 'on' : ''}}" bindtap="onLocate">
+      <view class="loc-ico">◎</view>
+      <view class="flex-1">
+        <view class="t-md strong">{{location ? '已取到现场坐标' : (locating ? (locatingAuto ? '正在自动定位…' : '正在定位…') : '点击获取现场坐标')}}</view>
+        <view class="loc-coord" wx:if="{{location}}">{{locText}}</view>
+        <view class="t-xs faint mt-8" wx:if="{{location}}">
+          精度 {{location.accuracy || '—'}} 米 · 坐标系 {{coordType}} · {{locationTime}}
+        </view>
+        <view class="t-xs faint mt-8" wx:if="{{location && editMode}}">这是原点位坐标；只有点右侧「重新取点」才会更新，进页面不会自动改</view>
+        <view class="t-xs faint mt-8" wx:if="{{location && !editMode}}">打开页面已自动摄取，到现场后如偏差大请重新取点</view>
+        <view class="t-xs faint mt-8" wx:if="{{!location && locFailed}}">定位未成功，点击此处重新摄取（需允许位置信息）</view>
+        <view class="t-xs faint mt-8" wx:if="{{!location && !locFailed}}">坐标必须取点于现场，不接受手工填写</view>
+      </view>
+      <view class="chip chip-blue">{{location ? '重新取点' : '取点'}}</view>
+    </view>
+
+    <view class="btn btn-ghost btn-sm mt-16" wx:if="{{location}}" bindtap="onVerifyLocation">在地图上核对位置并补全地址</view>
+  </view>
+
+  <!-- 点位信息 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">点位信息</view>
+      <view class="card-extra">{{editMode ? ('编号 ' + (editCode || '—') + ' · 已修订 ' + revisedCount + ' 次') : (user.reporterRole || user.roleLabel)}}</view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">点位名称</view>
+      <input class="input" placeholder="如：市心广场东侧非机动车位" placeholder-class="input-placeholder"
+             value="{{name}}" data-field="name" bindinput="onInput" maxlength="40" />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">点位地址</view>
+      <input class="input" placeholder="道路 + 门牌 / 参照物" placeholder-class="input-placeholder"
+             value="{{address}}" data-field="address" bindinput="onInput" maxlength="60" />
+    </view>
+
+    <!-- 施工规格：线材决定买什么线、长度决定线缆用量、柜体数与基座数决定发几台柜与土建量。
+         这四个数缺一个，规划岗就得打电话回问一次，所以做成必填。 -->
+    <view class="form-item">
+      <view class="form-label required">线材规格</view>
+      <view class="spec-seg">
+        <view class="spec-i {{cable === '6方' ? 'on' : ''}}" data-v="6方" bindtap="onPickCable">
+          <text class="spec-n">6 方</text>
+          <text class="spec-s">6mm² 铜芯线</text>
+        </view>
+        <view class="spec-i {{cable === '10方' ? 'on' : ''}}" data-v="10方" bindtap="onPickCable">
+          <text class="spec-n">10 方</text>
+          <text class="spec-s">10mm² 铜芯线</text>
+        </view>
+      </view>
+      <view class="t-xs faint mt-8">默认 6 方；换成 10 方时，线路长度默认跟着变 20 米。拿不准先按 6 方报，规划岗复核时会调整</view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">线路长度</view>
+      <view class="num-row">
+        <input class="input flex-1" type="digit" placeholder="默认 6 方 30 米 / 10 方 20 米，按实际走线改"
+               placeholder-class="input-placeholder" value="{{cableLen}}"
+               data-field="cableLen" bindinput="onInput" maxlength="6" />
+        <text class="num-unit">米</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">柜体数量</view>
+      <view class="num-row">
+        <input class="input flex-1" type="number" placeholder="默认 3 个，按计划装几台柜改"
+               placeholder-class="input-placeholder" value="{{cabinetCount}}"
+               data-field="cabinetCount" bindinput="onInput" maxlength="2" />
+        <text class="num-unit">个</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label required">混凝土基座</view>
+      <view class="num-row">
+        <input class="input flex-1" type="number" placeholder="默认 3 个；挂墙或利用既有基座填 0"
+               placeholder-class="input-placeholder" value="{{baseCount}}"
+               data-field="baseCount" bindinput="onInput" maxlength="2" />
+        <text class="num-unit">个</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">现场备注</view>
+      <textarea class="textarea" placeholder="周边人流、竞品、供电条件等（选填）" placeholder-class="input-placeholder"
+                value="{{remark}}" data-field="remark" bindinput="onInput" maxlength="200"></textarea>
+    </view>
+
+    <view class="field" wx:if="{{!editMode}}">
+      <view class="field-label">管辖范围</view>
+      <view class="field-value">{{user.scope.desc}}</view>
+    </view>
+    <view class="field" bindtap="onPickCounty">
+      <view class="field-label">所属区县</view>
+      <view class="field-value {{county ? '' : 'miss'}}">
+        {{county || '请选择'}}
+        <text class="field-edit" wx:if="{{!countyLocked}}">切换</text>
+        <text class="field-edit" wx:if="{{editMode}}">编辑时不可改</text>
+      </view>
+    </view>
+    <view class="field" wx:if="{{!editMode}}">
+      <view class="field-label">上报人</view>
+      <view class="field-value">{{user.name}} · {{user.roleLabel}}</view>
+    </view>
+    <view class="field" wx:if="{{!editMode}}">
+      <view class="field-label">上报时间</view>
+      <view class="field-value">{{reportTime}}</view>
+    </view>
+    <view class="t-xs faint mt-12" wx:if="{{editMode}}">区县决定这条点位归哪个合作方，编辑时不能改；名称、地址、施工规格、备注、坐标与三类照片可改。</view>
+    <view class="t-xs faint mt-12" wx:else>区县、上报人、上报时间与现场坐标由系统自动带入；线材、长度、柜体与基座已带默认值（6 方 / 30 米 / 3 柜 / 3 座），与本条不一致时按现场实际改；名称、地址与备注需现场填写。</view>
+  </view>
+
+  <!-- 三类照片 -->
+  <view class="card">
+    <view class="card-hd">
+      <view class="card-title">三类照片</view>
+      <view class="card-extra">{{ready.have}} / {{ready.total}} 类齐备</view>
+    </view>
+
+    <view class="bar mb-20">
+      <view class="bar-in {{ready.have === ready.total ? 'teal' : 'warn'}}"
+            style="width:{{ready.have * 100 / ready.total}}%"></view>
+    </view>
+
+    <photo-picker id="picker" categories="{{categories}}" value="{{photos}}" max="6"
+                  fallback-location="{{location}}" place-label="{{address}}"
+                  shoot-tip="请拍摄近景和远景 2 张以上照片"
+                  loc-slot="{{powerSlot}}" bind:change="onPhotos" bind:locslot="onPowerLocate"></photo-picker>
+
+    <!-- 供电坐标兜底：箱子就在点位旁、或现场信号差取不到时，直接同址，别把上报卡死 -->
+    <view class="btn btn-ghost btn-sm mt-16" wx:if="{{!powerLoc}}" bindtap="onPowerSameAsSite">
+      供电箱就在点位旁？用现场坐标
+    </view>
+    <view class="t-xs faint mt-12" wx:if="{{!powerLoc}}">供电接入点坐标用于施工/抢修时按坐标找配电箱。拍供电照片时走到箱子旁点「采集」；实在取不到就用上面按钮按现场坐标代替。</view>
+    <view class="t-xs faint mt-12" wx:else>供电接入点坐标已采集，PC 端可按此坐标导航到配电箱；位置变了点「重新采集」。</view>
+
+    <view class="t-xs faint mt-12" wx:if="{{editMode}}">已带出原点位的照片。拍糊了或拍错了，先点这张照片右上角删除，再重新拍摄；新照片会自动记录拍摄时间与位置。</view>
+    <view class="t-xs faint mt-12" wx:else>每张照片自动记录拍摄时间与拍摄位置（优先实时定位，取不到时回退现场取点坐标），点击照片可核对。</view>
+
+    <view class="notice notice-warn mt-20" wx:if="{{editMode && deadPhotos}}">
+      <text>有 {{deadPhotos}} 张旧照片当时没上传成功（只留在上报那台手机上），已自动清掉。请在下面重新拍摄补齐，否则 PC 端看不到。</text>
+    </view>
+
+    <view class="notice notice-warn mt-20" wx:if="{{missing.length}}">
+      <text>缺少：{{missingText}}。三类照片齐备后才可{{editMode ? '保存' : '提交'}}。</text>
+    </view>
+    <view class="notice notice-ok mt-20" wx:elif="{{ready.have === ready.total}}">
+      <text wx:if="{{editMode}}">三类照片已齐备，可以保存。保存后 PC 端规划页立即看到新资料。</text>
+      <text wx:else>三类照片已齐备，可以提交。提交后状态为「待规划」，等待 PC 端规划评估。</text>
+    </view>
+  </view>
+
+  <view class="card card-flat" wx:if="{{!editMode}}">
+    <view class="t-sm strong">提交后会怎样</view>
+    <view class="step-line t-xs faint mt-12">1. 生成初选记录，状态为「待规划」，重复提交至多生效一条</view>
+    <view class="step-line t-xs faint">2. PC 端在地图上评估并给出两级规划结论（建设 / 不建设）</view>
+    <view class="step-line t-xs faint">3. 小程序侧状态只读，结论由 PC 回写后可见</view>
+  </view>
+
+  <view class="card card-flat" wx:else>
+    <view class="t-sm strong">保存后会怎样</view>
+    <view class="step-line t-xs faint mt-12">1. 原地更新这条点位的资料，编号与上报记录不变</view>
+    <view class="step-line t-xs faint">2. 点位轨迹与控制台日志各留一条「现场修订」记录</view>
+    <view class="step-line t-xs faint">3. PC 端一旦接收并开始规划，资料立即锁定，只能联系规划岗调整</view>
+  </view>
+</view>
+
+<view class="action-bar">
+  <button class="btn btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? (editMode ? '保存中…' : '提交中…') : (editMode ? '保存修改' : '提交初选上报')}}
+  </button>
+</view>

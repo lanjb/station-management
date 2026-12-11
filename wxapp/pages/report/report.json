@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "初选点位上报",
+  "usingComponents": {
+    "photo-picker": "/components/photo-picker/photo-picker",
+    "status-tag": "/components/status-tag/status-tag"
+  }
+}
