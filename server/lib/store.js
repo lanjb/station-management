@@ -319,9 +319,24 @@ function submitPoint(user, input, source) {
     const partner = (d.partners || []).find(p => p.id === user.partnerId);
     if (!partner) throw R.fail('FORBIDDEN', '所属合作方不存在');
     if (partner.status === '已终止') throw R.fail('FORBIDDEN', '合作方已终止合作，暂停上报');
+    // 管辖范围 = 直接登记的区域 + 归到自己名下的下级区域。
+    // 只比 partnerCountyIds 会把子区域挡在门外：按约定下级区域不写进 partner.countyIds
+    // （湖州华数 → 湖州区 C-01 → 南太湖 C-02，C-02 只带 partnerId 不带登记），
+    // 所以归属判定必须走 countyOwnerId 向上继承，否则南太湖的用户永远报不上去。
+    const own = R.countyOwnerId(d, input.countyId);
     const allowed = R.partnerCountyIds(partner);
-    if (allowed.indexOf(input.countyId) === -1) {
-      throw R.fail('FORBIDDEN', '只能上报本合作方管辖区域内的点位（' + allowed.join('、') + '）');
+    const allowedHere = own === partner.id || allowed.indexOf(input.countyId) > -1;
+    if (!allowedHere) {
+      // 报错要报「能选哪些」，且用区域名称——现场看不懂 C-01/C-02 这种内部编码
+      const names = R.partnerScopeCountyIds(d, partner)
+        .filter(id => R.countyOwnerId(d, id) === partner.id)
+        .map(id => {
+          const c = (d.counties || []).find(x => x.id === id);
+          return c ? c.name : id;
+        });
+      // 403 而非 400：这是越权拒绝，与 assertRegion 的写操作闸门保持同一语义
+      throw R.fail('FORBIDDEN', '只能上报本合作方管辖区域内的点位（' +
+        (names.length ? names.join('、') : allowed.join('、')) + '）', 403);
     }
   }
 
