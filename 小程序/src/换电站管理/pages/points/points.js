@@ -9,8 +9,13 @@ const FILTERS = [
   { key: 'PLANNING', label: '规划中' },
   { key: 'APPROVED', label: '已批准' },
   { key: 'BUILDING', label: '建设中' },
+  // 建设阶段挂起（现场条件不满足，等平台处理）：不放进「待推进」，
+  // 但必须有自己的筛选项——否则挂起的点位只出现在「全部」里，现场以为丢了
+  { key: 'HOLD', label: '已挂起' },
   { key: 'RECTIFY', label: '整改中' },
   { key: 'TO_ACCEPT', label: '待验收' },
+  // 验收合格但站点未启用（statusKey=PASSED）：不补这项，合格点位在「待验收」和「已启用」里都找不到
+  { key: 'PASSED', label: '验收合格' },
   { key: 'ENABLED', label: '已启用' },
   { key: 'SPARE', label: '替补' },
   { key: 'INVALID', label: '无效' }
