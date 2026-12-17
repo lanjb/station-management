@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "月巡检打卡",
-  "usingComponents": {
-    "photo-picker": "/components/photo-picker/photo-picker"
-  }
-}

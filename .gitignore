@@ -45,3 +45,6 @@ desktop.ini
 *.tmp
 *.swp
 ~$*
+
+# wxapp 是指向小程序工程的目录联接，真实路径已跟踪，这里不再重复
+wxapp/

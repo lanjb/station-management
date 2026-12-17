@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "我的团队",
-  "usingComponents": {
-    "status-tag": "/components/status-tag/status-tag",
-    "empty-state": "/components/empty-state/empty-state"
-  }
-}

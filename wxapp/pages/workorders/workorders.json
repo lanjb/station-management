@@ -1,8 +1,0 @@
-{
-  "navigationBarTitleText": "故障工单",
-  "enablePullDownRefresh": true,
-  "usingComponents": {
-    "status-tag": "/components/status-tag/status-tag",
-    "empty-state": "/components/empty-state/empty-state"
-  }
-}
