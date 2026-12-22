@@ -493,6 +493,45 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 }
 .map-fail.on { display: flex; }
 
+/* 点位地图弹层：现场坐标 + 供电接入点同图标注 */
+.sitemap-mask {
+  position: fixed; inset: 0; z-index: 9998; background: rgba(12, 18, 28, .62);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  backdrop-filter: blur(2px);
+}
+.sitemap-box {
+  width: min(920px, 94vw); max-height: 92vh; background: #fff; border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(8, 20, 36, .42); display: flex; flex-direction: column; overflow: hidden;
+}
+.sitemap-hd { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.sitemap-hd .t { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sitemap-hd .sub { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+.sitemap-hd .sp { flex: 1; }
+.sitemap-x {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink-3); font-size: 18px; line-height: 1; cursor: pointer; flex: none;
+}
+.sitemap-x:hover { color: var(--ink); border-color: #C3D2E3; }
+.sitemap-map { position: relative; height: min(58vh, 520px); background: #E8EFF6; overflow: hidden; flex: none; }
+.sitemap-map .map-canvas { cursor: grab; }
+.sitemap-map .map-canvas.grabbing { cursor: grabbing; }
+.sitemap-legend {
+  position: absolute; left: 12px; bottom: 12px; z-index: 5; background: rgba(255, 255, 255, .95);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; display: flex; gap: 14px;
+  font-size: 11.5px; color: var(--ink-2); box-shadow: var(--shadow);
+}
+.sitemap-legend .lg { display: flex; align-items: center; gap: 6px; }
+.sitemap-legend svg { width: 16px; height: 16px; display: block; flex: none; }
+.sitemap-ft { padding: 12px 18px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+.sitemap-ft .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sitemap-ft .row .k { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); min-width: 88px; }
+.sitemap-ft .row .k i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.sitemap-ft .row .num { font-variant-numeric: tabular-nums; }
+.sitemap-ft .row .mut { color: var(--ink-3); font-size: 11.5px; }
+.map-svg .sm-pin { filter: drop-shadow(0 2px 3px rgba(16, 42, 67, .42)); }
+.map-svg .sm-dist text, .map-svg .sm-lab-g text { paint-order: stroke; }
+.map-svg .sm-lab-g rect { filter: drop-shadow(0 1px 2px rgba(16, 42, 67, .3)); }
+
 /* 地图标记：水滴点位 + 选中红旗（小圆点在高分屏上根本看不清，改带白边和投影的实心标记） */
 .map-svg .mk-pin { filter: drop-shadow(0 2px 3px rgba(16,42,67,.38)); }
 .map-svg .mk-pin:hover { filter: drop-shadow(0 3px 6px rgba(16,42,67,.5)); }
@@ -3276,13 +3315,13 @@ function pointDetail(p, opt) {
             '　<span class="mut xs">精度约 ' + (p.powerAcc || '—') + ' 米 · GCJ-02</span>' +
             '　<button class="link-btn sm" data-act="copyCoord" data-text="' +
             Number(p.powerLng).toFixed(6) + ',' + Number(p.powerLat).toFixed(6) + '">复制坐标</button>' +
-            '　<button class="link-btn sm" data-act="openMap" data-lng="' + Number(p.powerLng).toFixed(6) +
+            '　<button class="link-btn sm" data-act="openMap" data-pid="' + p.id + '" data-lng="' + Number(p.powerLng).toFixed(6) +
             '" data-lat="' + Number(p.powerLat).toFixed(6) + '" data-name="' + esc(p.name) + ' 供电接入点">地图</button>' +
             (p.powerAt ? '<div class="mut xs">采集于 ' + esc(p.powerAt) + '</div>' : '') + '</dd>'
           : '') +
         '<dt>现场备注</dt><dd class="remark-text">' + (p.remark ? escLines(p.remark) : '<span class="mut">现场未填写</span>') + '</dd>' +
         '<dt>现场坐标</dt><dd class="num">' + p.lng.toFixed(6) + ', ' + p.lat.toFixed(6) + '　<span class="mut xs">精度约 ' + p.acc + ' 米 · GCJ-02</span>' +
-          '　<button class="link-btn sm" data-act="openMap" data-lng="' + p.lng.toFixed(6) + '" data-lat="' + p.lat.toFixed(6) +
+          '　<button class="link-btn sm" data-act="openMap" data-pid="' + p.id + '" data-lng="' + p.lng.toFixed(6) + '" data-lat="' + p.lat.toFixed(6) +
           '" data-name="' + esc(p.name) + '">地图</button></dd>' +
         '<dt>所属区县</dt><dd>' + esc(countyPath(p.countyId)) + '　合作方：' + esc((partnerOf(p.partnerId) || {}).name || '—') +
           (!ro && !p.received && p.stage === '初选' && can('point.receive')
@@ -3341,7 +3380,7 @@ function stationDetail(s) {
       '<dt>站点地址</dt><dd>' + esc(s.address) + '</dd>' +
       '<dt>所属区县</dt><dd>' + esc(s.county) + '　合作方：' + esc((partnerOf(s.partnerId) || {}).name || '—') + '</dd>' +
       '<dt>现场坐标</dt><dd class="num">' + Number(s.lng).toFixed(6) + ', ' + Number(s.lat).toFixed(6) + '　<span class="mut xs">GCJ-02</span>' +
-        '　<button class="link-btn sm" data-act="openMap" data-lng="' + Number(s.lng).toFixed(6) +
+        '　<button class="link-btn sm" data-act="openMap" data-pid="' + (s.pointId || '') + '" data-lng="' + Number(s.lng).toFixed(6) +
         '" data-lat="' + Number(s.lat).toFixed(6) + '" data-name="' + esc(s.name) + '">地图</button></dd>' +
       '<dt>落柜数 N</dt><dd><b>' + s.N + '</b> 台　<span class="mut xs">应付场租与空置成本均按 N 计，不按已租数</span></dd>' +
       '<dt>启用时间</dt><dd class="num">' + esc(s.state === '已启用' ? s.opened : '未启用') + '</dd>' +
@@ -3911,6 +3950,379 @@ function mapInit(el) {
 /** 页面渲染后统一初始化地图 */
 function mapInitAll() {
   document.querySelectorAll('[data-map]').forEach(mapInit);
+}
+
+/* ==========================================================================
+ * 点位地图弹层：现场坐标 + 供电接入点同图标注
+ *
+ * 详情里「现场坐标」「供电接入点」两处地图按钮都走这里：不再只跳高德单点，
+ * 而是把两个坐标同时画在一张图上——现场用蓝色水滴+房屋图标，供电用橙色水滴+闪电图标，
+ * 中间虚线连起来并标直线距离（选线长度先看这个数）。高德导航保留在弹层底部。
+ * ========================================================================== */
+
+/** 两点球面距离（米）：选线评估前先看直线距离，别拿截图目测 */
+function coordDistance(lng1, lat1, lng2, lat2) {
+  const R = 6371008.8;
+  const rad = x => x * Math.PI / 180;
+  const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+}
+
+function fmtDistance(m) {
+  if (!(m >= 0)) return '—';
+  if (m < 1000) return Math.round(m) + ' 米';
+  return (m / 1000).toFixed(2) + ' 公里';
+}
+
+/** 高德导航单点链接：coordinate=gaode 就是 GCJ-02，跟现场取点同基准，不做纠偏 */
+function amapUrl(lng, lat, name) {
+  return 'https://uri.amap.com/marker?position=' + lng + ',' + lat +
+    '&name=' + encodeURIComponent(name || '点位') + '&coordinate=gaode&callnative=1';
+}
+
+function openAmapLink(lng, lat, name) {
+  const w = window.open(amapUrl(lng, lat, name), '_blank', 'noopener');
+  if (!w) toast('浏览器拦了新窗口，请允许弹窗后重试', 'warn');
+}
+
+/** 粗略文本宽度：给胶囊标签算底框，不引 canvas 量字 */
+function smTextW(str, size) {
+  return Array.from(String(str)).reduce((a, ch) => a + (/[\u4e00-\u9fa5，。、；：（）]/.test(ch) ? size : size * 0.58), 0);
+}
+
+/**
+ * 从按钮数据还原「现场 + 供电接入点」两个坐标。
+ * 点的是供电接入点按钮时，按钮上带的是供电坐标，现场坐标要回到点位里取；
+ * 站点详情没有供电点就只画站点坐标。
+ */
+function siteMapCtx(d) {
+  const lng = Number(d.lng), lat = Number(d.lat);
+  const p = d.pid ? pointById(d.pid) : null;
+  let site = { lng: lng, lat: lat };
+  let power = null;
+  if (p) {
+    const pl = Number(p.lng), pa = Number(p.lat);
+    const pw = Number(p.powerLng), pwa = Number(p.powerLat);
+    const hasSite = Math.abs(pl) > 1 && Math.abs(pa) > 1;
+    const hasPower = Math.abs(pw) > 1 && Math.abs(pwa) > 1;
+    // 点的是供电接入点行：按钮带的是供电坐标，现场坐标改从点位取
+    const clickedPower = hasPower && Math.abs(lng - pw) < 1e-5 && Math.abs(lat - pwa) < 1e-5;
+    if (clickedPower && hasSite) site = { lng: pl, lat: pa };
+    if (hasPower) power = { lng: pw, lat: pwa };
+  }
+  // 没单独采集供电点时，现场与供电会重合，别画两个叠在一起的标记
+  if (power && Math.abs(power.lng - site.lng) < 1e-7 && Math.abs(power.lat - site.lat) < 1e-7) power = null;
+  return {
+    site: site,
+    power: power,
+    name: (p && p.name) || d.name || '点位',
+    code: (p && p.code) || '',
+    dist: power ? coordDistance(site.lng, site.lat, power.lng, power.lat) : null
+  };
+}
+
+/** 弹层里的水滴标记：现场=蓝底房屋图标，供电=橙底闪电图标（靠图标形状区分，不只靠颜色） */
+function siteMapPin(x, y, kind) {
+  const col = kind === 'power' ? '#E0872B' : '#1565C0';
+  const gy = y - 17;
+  const glyph = kind === 'power'
+    ? '<path transform="translate(' + x + ',' + gy + ')" d="M1.4 -5.6 L-3.6 0.4 L-0.4 0.4 L-1.4 5.6 L3.6 -0.6 L0.4 -0.6 Z" fill="' + col + '"/>'
+    : '<g transform="translate(' + x + ',' + gy + ')" fill="' + col + '">' +
+        '<path d="M-5.2 -0.3 L0 -5 L5.2 -0.3 Z"/>' +
+        '<rect x="-3.4" y="-0.4" width="6.8" height="4.8"/>' +
+        '<rect x="-1.1" y="1.4" width="2.2" height="3" fill="#fff"/>' +
+      '</g>';
+  return '<g class="sm-pin">' +
+    '<circle class="mk-hit" cx="' + x + '" cy="' + gy + '" r="15"/>' +
+    '<path d="M' + x + ' ' + y +
+      ' C' + (x - 1.8) + ' ' + (y - 4) + ' ' + (x - 11) + ' ' + (y - 11.5) + ' ' + (x - 11) + ' ' + (y - 17) +
+      ' A11 11 0 1 1 ' + (x + 11) + ' ' + (y - 17) +
+      ' C' + (x + 11) + ' ' + (y - 11.5) + ' ' + (x + 1.8) + ' ' + (y - 4) + ' ' + x + ' ' + y + ' Z"' +
+      ' fill="' + col + '" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<circle cx="' + x + '" cy="' + gy + '" r="7.6" fill="#fff"/>' + glyph +
+    '</g>';
+}
+
+/** 弹层骨架（过滤后的整块内容，坐标信息在底部条里同时给出） */
+function siteMapHTML(ctx) {
+  const siteTxt = Number(ctx.site.lng).toFixed(6) + ', ' + Number(ctx.site.lat).toFixed(6);
+  const powerTxt = ctx.power ? Number(ctx.power.lng).toFixed(6) + ', ' + Number(ctx.power.lat).toFixed(6) : '';
+  const coordBtns = (lng, lat, label) =>
+    '<button type="button" class="link-btn sm" data-sm="copy" data-text="' + Number(lng).toFixed(6) + ',' + Number(lat).toFixed(6) + '">复制坐标</button>' +
+    '<button type="button" class="link-btn sm" data-sm="amap" data-lng="' + Number(lng).toFixed(6) +
+      '" data-lat="' + Number(lat).toFixed(6) + '" data-name="' + esc(ctx.name + ' ' + label) + '">在高德地图打开</button>';
+
+  const siteRow = '<div class="row">' +
+    '<span class="k"><i style="background:#1565C0"></i>现场坐标</span>' +
+    '<span class="num">' + siteTxt + '</span>' + coordBtns(ctx.site.lng, ctx.site.lat, '现场') + '</div>';
+  const powerRow = ctx.power
+    ? '<div class="row">' +
+        '<span class="k"><i style="background:#E0872B"></i>供电接入点</span>' +
+        '<span class="num">' + powerTxt + '</span>' +
+        '<span class="mut">距现场直线约 ' + esc(fmtDistance(ctx.dist)) + '</span>' +
+        coordBtns(ctx.power.lng, ctx.power.lat, '供电接入点') + '</div>'
+    : '<div class="row"><span class="mut">该点位未采集供电接入点坐标，仅标注现场坐标。</span></div>';
+
+  const legendPower = ctx.power
+    ? '<div class="lg"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#E0872B"/>' +
+        '<path d="M11.2 4.4 L6.4 10.6 L9.4 10.6 L8.6 15.6 L13.6 9.4 L10.6 9.4 Z" fill="#fff"/></svg>供电接入点</div>'
+    : '';
+
+  return '<div class="sitemap-box" role="dialog" aria-modal="true" aria-label="点位地图">' +
+    '<div class="sitemap-hd">' +
+      '<div><div class="t">点位地图 · ' + esc(ctx.name) + '</div>' +
+        '<div class="sub">' + (ctx.code ? esc(ctx.code) + ' · ' : '') +
+          (ctx.power ? '现场坐标与供电接入点同图标注，虚线为两点直线连线' : '现场坐标') + '</div></div>' +
+      '<div class="sp"></div>' +
+      '<button type="button" class="sitemap-x" data-sm="close" title="关闭（Esc）">×</button>' +
+    '</div>' +
+    '<div class="sitemap-map">' +
+      '<div class="map-canvas">' +
+        '<div class="map-tiles"></div>' +
+        '<svg class="map-svg" viewBox="0 0 760 480" preserveAspectRatio="none"></svg>' +
+        '<div class="map-fail">底图暂时取不到（网络受限或图源不可用）<br />坐标点仍按相对位置标注</div>' +
+      '</div>' +
+      '<div class="map-zoom-tip">GCJ-02 标准底图 · <b class="zl">--</b> 级<span class="dim">｜滚轮缩放 · 拖拽平移</span></div>' +
+      '<div class="sitemap-legend">' +
+        '<div class="lg"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#1565C0"/>' +
+          '<path d="M5.2 9.6 L10 5.2 L14.8 9.6 Z" fill="#fff"/><rect x="6.8" y="9.4" width="6.4" height="4.6" fill="#fff"/>' +
+          '<rect x="9.1" y="11.2" width="1.8" height="2.8" fill="#1565C0"/></svg>现场坐标</div>' +
+        legendPower +
+      '</div>' +
+      '<div class="map-ctl">' +
+        '<button type="button" data-sm="zoom" data-d="1" title="放大">+</button>' +
+        '<button type="button" data-sm="zoom" data-d="-1" title="缩小">−</button>' +
+        '<button type="button" class="sp" data-sm="fit" title="回到现场与供电接入点">复位</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sitemap-ft">' + siteRow + powerRow + '</div>' +
+    '</div>';
+}
+
+/** 视野：把现场与供电接入点一起装进弹层（两点很近时顶到 18 级；高德瓦片 18 级往上会是空白图） */
+function siteMapFit(el) {
+  const ctx = el._ctx;
+  if (!ctx) return;
+  const w = el.clientWidth || 760, h = el.clientHeight || 480;
+  const pts = ctx.power ? [ctx.site, ctx.power] : [ctx.site];
+  const minL = Math.min.apply(null, pts.map(p => p.lng)), maxL = Math.max.apply(null, pts.map(p => p.lng));
+  const minA = Math.min.apply(null, pts.map(p => p.lat)), maxA = Math.max.apply(null, pts.map(p => p.lat));
+  const padX = 126, padY = 96;   // 左右给胶囊标签留余量，上下给水滴与连线距离留余量
+  let z = 17;
+  if (pts.length > 1) {
+    z = 5;
+    for (let t = 18; t >= 5; t--) {
+      const a = mapWorld(minL, maxA, t), b = mapWorld(maxL, minA, t);
+      if (Math.abs(b.x - a.x) <= w - padX * 2 && Math.abs(b.y - a.y) <= h - padY * 2) { z = t; break; }
+    }
+  }
+  const a = mapWorld(minL, maxA, z), b = mapWorld(maxL, minA, z);
+  const mid = mapLngLat((a.x + b.x) / 2, (a.y + b.y) / 2, z);
+  el._view = { lng: mid.lng, lat: mid.lat, z: z };
+}
+
+/** 重绘弹层内的瓦片与两个坐标标记 */
+function siteMapRender(el) {
+  const ctx = el._ctx;
+  if (!ctx || !el._view) return;
+  const w = el.clientWidth || 760, h = el.clientHeight || 480;
+  const view = el._view;
+  const c = mapWorld(view.lng, view.lat, view.z);
+  const left = c.x - w / 2, top = c.y - h / 2;
+
+  // ---- 瓦片 ----
+  const tiles = el.querySelector('.map-tiles');
+  if (tiles) {
+    const n = Math.pow(2, view.z);
+    const tx0 = Math.floor(left / MAP_TILE), tx1 = Math.floor((left + w) / MAP_TILE);
+    const ty0 = Math.floor(top / MAP_TILE), ty1 = Math.floor((top + h) / MAP_TILE);
+    const txMax = Math.min(tx1, tx0 + 10), tyMax = Math.min(ty1, ty0 + 10);
+    let th = '';
+    for (let ty = Math.max(0, ty0); ty <= Math.min(n - 1, tyMax); ty++) {
+      for (let tx = tx0; tx <= txMax; tx++) {
+        const x = ((tx % n) + n) % n;
+        th += '<img class="map-tile" alt="" draggable="false" src="' + mapTileUrl('std', x, ty, view.z) +
+          '" style="left:' + Math.round(tx * MAP_TILE - left) + 'px;top:' + Math.round(ty * MAP_TILE - top) + 'px" />';
+      }
+    }
+    tiles.innerHTML = th;
+    tiles.style.transform = '';
+  }
+
+  // ---- 标记 ----
+  const rd = n => Math.round(n * 10) / 10;
+  const toPx = pt => {
+    const q = mapWorld(pt.lng, pt.lat, view.z);
+    return { x: q.x - left, y: q.y - top };
+  };
+  const s = toPx(ctx.site);
+  const pw = ctx.power ? toPx(ctx.power) : null;
+  const inView = q => q && q.x > -60 && q.x < w + 60 && q.y > -60 && q.y < h + 60;
+  const sIn = inView(s), pIn = inView(pw);
+  let out = '';
+
+  // 现场 → 供电接入点：虚线连线 + 直线距离（选线长度先看这个数）
+  if (pw && sIn && pIn) {
+    out += '<line x1="' + rd(s.x) + '" y1="' + rd(s.y) + '" x2="' + rd(pw.x) + '" y2="' + rd(pw.y) +
+      '" stroke="#0F2337" stroke-width="1.6" stroke-dasharray="5 4" opacity=".6"/>';
+    const dx = pw.x - s.x, dy = pw.y - s.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len, ny = dx / len;
+    if (ny > 0) { nx = -nx; ny = -ny; }   // 距离胶囊优先摆在连线上方
+    const dTxt = '直线约 ' + fmtDistance(ctx.dist);
+    const dW = smTextW(dTxt, 10.5) + 14;
+    const lx = Math.min(w - dW / 2 - 6, Math.max(dW / 2 + 6, (s.x + pw.x) / 2 + nx * 30));
+    const ly = Math.min(h - 14, Math.max(22, (s.y + pw.y) / 2 + ny * 30));
+    out += '<g class="sm-dist"><rect x="' + rd(lx - dW / 2) + '" y="' + rd(ly - 10) + '" width="' + rd(dW) +
+      '" height="20" rx="10" fill="#0F2337" opacity=".9"/>' +
+      '<text x="' + rd(lx) + '" y="' + rd(ly + 4) + '" text-anchor="middle" font-size="10.5" fill="#fff">' + esc(dTxt) + '</text></g>';
+  }
+
+  // 胶囊标签：两点并存时朝远离对方的一侧摆，别叠在一起
+  const labSite = '现场', labPower = '供电接入点';
+  const sW = smTextW(labSite, 11.5) + 18, pW = smTextW(labPower, 11.5) + 18;
+  const clampLab = (lab, lw) => ({
+    x: Math.min(w - lw / 2 - 6, Math.max(lw / 2 + 6, lab.x)),
+    y: Math.min(h - 14, Math.max(22, lab.y))
+  });
+  const labelHTML = (lab, lw, txt, col) =>
+    '<g class="sm-lab-g"><rect x="' + rd(lab.x - lw / 2) + '" y="' + rd(lab.y - 10) + '" width="' + rd(lw) +
+      '" height="20" rx="10" fill="' + col + '" stroke="#fff" stroke-width="1.4"/>' +
+      '<text x="' + rd(lab.x) + '" y="' + rd(lab.y + 4.2) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">' +
+      esc(txt) + '</text></g>';
+
+  if (sIn) out += siteMapPin(rd(s.x), rd(s.y), 'site');
+  if (pIn) out += siteMapPin(rd(pw.x), rd(pw.y), 'power');
+  if (sIn) {
+    const l = clampLab(pw ? { x: s.x + (((pw.x - s.x) >= 0) ? -1 : 1) * (sW / 2 + 16), y: s.y - 17 } : { x: s.x, y: s.y - 48 }, sW);
+    out += labelHTML(l, sW, labSite, '#1565C0');
+  }
+  if (pIn) {
+    const l = clampLab({ x: pw.x + (((pw.x - s.x) >= 0) ? 1 : -1) * (pW / 2 + 16), y: pw.y - 17 }, pW);
+    out += labelHTML(l, pW, labPower, '#E0872B');
+  }
+
+  const svg = el.querySelector('.map-svg');
+  if (svg) {
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.innerHTML = out;
+    svg.style.transform = '';
+  }
+  const zl = el.querySelector('.zl');
+  if (zl) zl.textContent = view.z;
+}
+
+/** 以画布内 (cx, cy) 为锚点缩放（滚轮用），上限 18 级（高德瓦片 19 级返回空图） */
+function siteMapZoomAt(el, delta, cx, cy) {
+  const view = el && el._view;
+  if (!view) return;
+  const z1 = Math.max(5, Math.min(18, view.z + delta));
+  if (z1 === view.z) return;
+  const w = el.clientWidth || 760, h = el.clientHeight || 480;
+  const c0 = mapWorld(view.lng, view.lat, view.z);
+  const anchor = mapLngLat(c0.x - w / 2 + cx, c0.y - h / 2 + cy, view.z);
+  const c1 = mapWorld(anchor.lng, anchor.lat, z1);
+  const next = mapLngLat(c1.x - (cx - w / 2), c1.y - (cy - h / 2), z1);
+  el._view = { lng: next.lng, lat: next.lat, z: z1 };
+  siteMapRender(el);
+}
+
+/** 打开点位地图弹层（现场坐标 + 供电接入点同时标注） */
+function openSiteMap(d) {
+  const ctx = siteMapCtx(d);
+  const prev = document.querySelector('.sitemap-mask');
+  if (prev) prev.remove();
+  const mask = document.createElement('div');
+  mask.className = 'sitemap-mask';
+  mask.innerHTML = siteMapHTML(ctx);
+  document.body.appendChild(mask);
+
+  const el = mask.querySelector('.sitemap-map');
+  if (el) {
+    el._ctx = ctx;
+    el._view = null;
+    siteMapFit(el);
+    siteMapRender(el);
+
+    const canvas = el.querySelector('.map-canvas');
+    const tiles = el.querySelector('.map-tiles');
+    const svgEl = el.querySelector('.map-svg');
+    // 底图取不到时给一句人话，坐标点照常看
+    let errs = 0, oks = 0;
+    if (tiles && tiles.addEventListener) {
+      tiles.addEventListener('error', e => {
+        if (!e || !e.target || e.target.tagName !== 'IMG') return;
+        errs++;
+        const fail = el.querySelector('.map-fail');
+        if (fail && errs > 4 && !oks) fail.classList.add('on');
+      }, true);
+      tiles.addEventListener('load', e => { if (e && e.target && e.target.tagName === 'IMG') oks++; }, true);
+    }
+    if (canvas && canvas.addEventListener) {
+      let drag = null;
+      canvas.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: 0 };
+        canvas.classList.add('grabbing');
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drag) return;
+        drag.dx = e.clientX - drag.x;
+        drag.dy = e.clientY - drag.y;
+        drag.moved = Math.max(drag.moved, Math.abs(drag.dx) + Math.abs(drag.dy));
+        const t = 'translate(' + drag.dx + 'px,' + drag.dy + 'px)';
+        if (tiles) tiles.style.transform = t;
+        if (svgEl) svgEl.style.transform = t;
+      });
+      const end = () => {
+        if (!drag) return;
+        const g = drag;
+        drag = null;
+        canvas.classList.remove('grabbing');
+        if (g.moved < 3) {
+          if (tiles) tiles.style.transform = '';
+          if (svgEl) svgEl.style.transform = '';
+          return;
+        }
+        const view = el._view;
+        const c = mapWorld(view.lng, view.lat, view.z);
+        const p = mapLngLat(c.x - g.dx, c.y - g.dy, view.z);
+        el._view = { lng: p.lng, lat: p.lat, z: view.z };
+        siteMapRender(el);
+      };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('pointerleave', () => { if (drag) end(); });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = canvas.getBoundingClientRect();
+        siteMapZoomAt(el, e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+    }
+  }
+
+  const close = () => {
+    if (document.removeEventListener) document.removeEventListener('keydown', onKey);
+    if (mask.parentNode && mask.parentNode.removeChild) mask.parentNode.removeChild(mask);
+    else mask.remove();
+  };
+  const onKey = e => { if (e && (e.key === 'Escape' || e.keyCode === 27)) close(); };
+  document.addEventListener('keydown', onKey);
+
+  mask.addEventListener('click', e => {
+    if (e.target === mask) { close(); return; }   // 点遮罩关闭
+    const btn = e.target && e.target.closest ? e.target.closest('[data-sm]') : null;
+    if (!btn) return;
+    const a = btn.dataset.sm;
+    if (a === 'close') close();
+    else if (a === 'zoom') siteMapZoomAt(el, Number(btn.dataset.d), (el.clientWidth || 760) / 2, (el.clientHeight || 480) / 2);
+    else if (a === 'fit') { siteMapFit(el); siteMapRender(el); }
+    else if (a === 'copy') ACTIONS.copyCoord({ text: btn.dataset.text });
+    else if (a === 'amap') ACTIONS.openAmap(btn.dataset);
+  });
 }
 
 /* ---------------- 建设方案（F-006） ---------------- */
@@ -5803,17 +6215,23 @@ const ACTIONS = {
   },
 
   /**
-   * 坐标看位置：高德 URI 的 coordinate=gaode 就是 GCJ-02，跟现场取点同基准，不做纠偏。
-   * callnative=1 让装了高德客户端的机器直接唤起，纯浏览器环境自动落到网页版地图。
+   * 坐标看位置：打开页面内地图弹层，现场坐标与供电接入点同时标注（不同图标区分）。
+   * 无论点的是「现场坐标」还是「供电接入点」的地图按钮，看到的都是同图对照。
+   * 高德 URI 一次只能标一个点，所以导航仍保留在弹层底部的「在高德地图打开」。
    */
   openMap: d => {
     const lng = Number(d.lng);
     const lat = Number(d.lat);
     if (!(Math.abs(lng) > 1 && Math.abs(lat) > 1)) { toast('坐标无效，打不开地图', 'bad'); return; }
-    const url = 'https://uri.amap.com/marker?position=' + lng + ',' + lat +
-      '&name=' + encodeURIComponent(d.name || '点位') + '&coordinate=gaode&callnative=1';
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) toast('浏览器拦了新窗口，请允许弹窗后重试', 'warn');
+    openSiteMap(d);
+  },
+
+  /** 弹层底部的高德导航入口：单点跳转，GCJ-02 同基准，不做纠偏 */
+  openAmap: d => {
+    const lng = Number(d.lng);
+    const lat = Number(d.lat);
+    if (!(Math.abs(lng) > 1 && Math.abs(lat) > 1)) { toast('坐标无效，打不开地图', 'bad'); return; }
+    openAmapLink(lng, lat, d.name || '点位');
   },
 
   /** 看现场照片原图：点遮罩任意位置关闭 */
