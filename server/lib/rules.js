@@ -38,6 +38,15 @@ function isPartnerStaff(user) { return !!user && user.role === 'partner_staff'; 
 function isOurUser(user) { return !!user && OUR_ROLES.indexOf(user.role) > -1; }
 
 /**
+ * 软删除账号（2026-12-30）：打 deleted 标记 + 状态改「已删除」，记录与历史业务数据全部保留。
+ * 删除后不能登录、不能调接口、不能再编辑（恢复走 restoreUser）；统计「在册/启用人数」时不算它。
+ * 老数据只有 status='已删除' 没有 deleted 字段时也按已删除认。
+ */
+function isUserDeleted(u) { return !!(u && (u.deleted === true || u.status === '已删除')); }
+/** 正常在岗账号：未删除且状态为启用 */
+function isUserActive(u) { return !!u && !isUserDeleted(u) && u.status === '启用'; }
+
+/**
  * 平台最高方（2026-12-30）：总部主体（如杭州巧储）的公司级标记。
  * 该主体下的人员默认查看全部区域数据，不需要给每个人配「数据区域」；
  * 写法上按「归属主体」判，新加人员自动生效，不靠逐个账号配置。
@@ -645,6 +654,8 @@ function userByPhone(db, phone) {
 function badUserCounties(db, partnerId, countyIds) {
   const p = (db.partners || []).find(x => x.id === partnerId);
   if (!p || !Array.isArray(countyIds) || !countyIds.length) return [];
+  // 平台最高方：全域口径，人员的数据区域可选全部区域（实际也自动全域）
+  if (isPlatformPartner(p)) return [];
   const scope = partnerScopeCountyIds(db, p);
   return countyIds.filter(id => scope.indexOf(id) === -1);
 }
@@ -827,6 +838,7 @@ module.exports = {
   PARTNER_ROLES, OUR_ROLES,
   isPartnerUser, isPartnerAdmin, isPartnerStaff, isOurUser,
   isPlatformPartner, isPlatformUser, isUniversalUser,
+  isUserDeleted, isUserActive,
   partnerOfUser, partnerStationIds, tenantStationIds, scopeText,
   countyOwnerId, ownerPartnerId,
   userCountyIds, userScopeCountyIds, objCountyId, inUserRegion, badUserCounties,

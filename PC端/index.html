@@ -346,6 +346,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 }
 .chk:hover { border-color: #B9CEE6; color: var(--ink); }
 .chk.on { background: #EAF3FE; border-color: #8DBCF0; color: #12508F; font-weight: 600; }
+.chk.lock, .chk[disabled] { cursor: default; opacity: .9; }
+.chk.lock:hover { border-color: #8DBCF0; color: #12508F; }
 .chk-group.err { outline: 2px solid #F2C0C0; outline-offset: 3px; border-radius: 10px; }
 
 /* 空态 */
@@ -1406,10 +1408,12 @@ function applyBootstrap(d) {
   if (d.enum && Array.isArray(d.enum.STAFF_TITLE)) ENUM = Object.assign(ENUM, d.enum);
   replaceAll(COUNTIES, d.counties);
   replaceAll(PARTNERS, d.partners.map(p => ({
-    id: p.id, short: p.short, name: p.name, county: cn(p.countyId),
+    id: p.id, short: p.short, name: p.name, county: cn(p.countyId), countyId: p.countyId || '',
     countyIds: p.countyIds && p.countyIds.length ? p.countyIds : [p.countyId],
     contact: p.contact, phone: p.phone, scope: p.scope, status: p.status, since: p.since,
-    adminUserId: p.adminUserId || '', createdAt: p.createdAt || '', createdBy: p.createdBy || ''
+    adminUserId: p.adminUserId || '', createdAt: p.createdAt || '', createdBy: p.createdBy || '',
+    // 平台最高方标记必须带过来：页面靠它把巧储显示成「全部区域」、表单列全部区域
+    isPlatform: !!p.isPlatform
   })));
   // 服务端按身份裁剪后的范围（页面提示与按钮可用性以此为准）
   VIEWER = d.viewer || null;
@@ -1812,12 +1816,14 @@ function openDrawer(cfg) {
           (f.accept || 'image/jpeg,image/png,image/webp,image/gif,application/pdf') + '" />' +
         '</div>';
     } else if (f.type === 'multi') {
-      // 多选：管辖区域、参与站点。选中项以 chips 呈现，值为数组
+      // 多选：管辖区域、参与站点。选中项以 chips 呈现，值为数组。
+      // opts 里带 dis 的项是「锁定选中」：展示用，不能点掉（如平台最高方的全部区域）
       const cur = (Array.isArray(f.value) ? f.value : []).map(String);
       ctrl = '<div class="chk-group" data-multi="' + f.k + '">' + (f.opts || []).map(o =>
-        '<button type="button" class="chk' + (cur.indexOf(String(o.v)) > -1 ? ' on' : '') + '" data-v="' + esc(o.v) + '">' + esc(o.t) + '</button>'
+        '<button type="button" class="chk' + (cur.indexOf(String(o.v)) > -1 ? ' on' : '') + (o.dis ? ' lock' : '') +
+        '" data-v="' + esc(o.v) + '"' + (o.dis ? ' disabled' : '') + '>' + esc(o.t) + '</button>'
       ).join('') + '</div>' +
-        (f.empty ? '<div class="f-hint">' + esc(f.empty) + '</div>' : '');
+        '<div class="f-hint" data-empty="' + f.k + '"' + (f.empty ? '' : ' style="display:none"') + '>' + esc(f.empty || '') + '</div>';
     } else {
       ctrl = '<input class="f-inp" id="' + id + '" data-k="' + f.k + '" type="' + (f.type === 'number' ? 'number' : f.secret ? 'password' : 'text') + '" value="' + esc(f.value == null ? '' : f.value) + '" placeholder="' + esc(f.ph || '') + '" />';
     }
@@ -2025,14 +2031,18 @@ function openDrawer(cfg) {
     // 打开就带上该点位初选的现场照片（安静地带上，不弹提示）
     seedNow(false, true);
   });
-  wrap.querySelectorAll('[data-multi]').forEach(box => {
+  /** 给多选 chips 绑点击（动态重建选项后要重新绑；锁定项不可点） */
+  function bindChks(box) {
+    if (!box) return;
     box.querySelectorAll('.chk').forEach(c => {
+      if (c.disabled) { c.onclick = null; return; }
       c.onclick = () => {
         c.classList.toggle('on');
         applyVis();
       };
     });
-  });
+  }
+  wrap.querySelectorAll('[data-multi]').forEach(bindChks);
   wrap.querySelectorAll('[data-radio]').forEach(box => {
     box.querySelectorAll('.radio').forEach(r => {
       r.onclick = () => {
@@ -2056,8 +2066,38 @@ function openDrawer(cfg) {
     const el = wrap.querySelector('#f_' + i);
     return el ? el.value : '';
   }
+  /** 多选选项整组重画（如「数据区域」跟着所属合作方变）：值、提示、空态一起更新 */
+  function paintMulti(f, built) {
+    const box = wrap.querySelector('[data-multi="' + f.k + '"]');
+    if (box) {
+      const vals = (built.value !== undefined ? built.value : []).map(String);
+      box.innerHTML = (built.opts || []).map(o =>
+        '<button type="button" class="chk' + (vals.indexOf(String(o.v)) > -1 ? ' on' : '') + (o.dis ? ' lock' : '') +
+        '" data-v="' + esc(o.v) + '"' + (o.dis ? ' disabled' : '') + '>' + esc(o.t) + '</button>').join('');
+      bindChks(box);
+    }
+    const hintEl = wrap.querySelector('[data-hint="' + f.k + '"]');
+    if (hintEl && built.hint !== undefined) hintEl.textContent = built.hint;
+    const emp = wrap.querySelector('[data-empty="' + f.k + '"]');
+    if (emp && built.empty !== undefined) {
+      emp.textContent = built.empty;
+      emp.style.display = built.empty ? '' : 'none';
+    }
+  }
   function applyVis() {
     fields.forEach(f => {
+      /* 选项联动：如「数据区域 / 参与站点」跟着「所属合作方」走。
+         源字段一变就按新主体重建可选项：平台方列全部区域并锁定，普通合作方只列本主体区域 */
+      if (f.optsFrom && f.type === 'multi') {
+        const src = String(valOf(f.optsFrom.k) == null ? '' : valOf(f.optsFrom.k));
+        if (f._optsSrc !== src) {
+          const keep = [].slice.call(wrap.querySelectorAll('[data-multi="' + f.k + '"] .chk.on')).map(x => x.dataset.v);
+          const initial = f._optsSrc === undefined;   // 首次渲染：保留账号上回填的旧值
+          const built = f.optsFrom.build(src, keep, initial) || {};
+          f._optsSrc = src;
+          paintMulti(f, built);
+        }
+      }
       /* 字段锁定：下级区域的合作方永远等于上级的合作方，选中上级后直接锁死并改写，
          避免「上级归 A、下级归 B」这种谁也管不全的树（服务端同样会拒） */
       if (f.lockTo) {
@@ -2497,7 +2537,7 @@ function initTop() {
   const devMode = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || '');
   if ($('#roleBox')) $('#roleBox').style.display = devMode ? '' : 'none';
   if ($('#logoutBtn')) $('#logoutBtn').onclick = doLogout;
-  sel.innerHTML = USERS.map(u => {
+  sel.innerHTML = USERS.filter(u => !u.deleted).map(u => {
     const r = ROLES.find(x => x.id === u.role);
     return '<option value="' + u.id + '">' + esc(u.name) + ' · ' + esc(r.short) + '</option>';
   }).join('');
@@ -2764,9 +2804,14 @@ function page_ledger() {
         '<div class="e-d">我方建站需先有点位验收合格；合作方管理员可先在本主体下建站，再分配现场人员。</div></div></div>';
     }
     const cabs = cabinetsOf(st.id);
+    // 区县筛选同样只列登录用户拥有的区域（合作方账号看不到别家区县）
+    const myIds = myCountyIds();
+    const myCounties = COUNTIES.filter(c => myIds === null || myIds.indexOf(c.id) > -1);
+    const countyCur = (S.f.county && myCounties.some(c => c.name === S.f.county)) ? S.f.county : '全部';
+    if (S.f.county !== countyCur) S.f.county = countyCur;
     body =
       '<div class="filters"><div class="field-inline">区县<select class="sel" data-filter="county">' +
-        ['全部'].concat(COUNTIES.map(c => c.name)).map(o => '<option' + ((S.f.county || '全部') === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
+        ['全部'].concat(myCounties.map(c => c.name)).map(o => '<option' + (countyCur === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
         '</select></div><div class="sp"></div>' +
         '<button class="btn btn-sm" data-act="newStation">新建站点</button>' +
         '<button class="btn btn-sm" data-act="newCabinet">新增柜位</button></div>' +
@@ -2780,7 +2825,7 @@ function page_ledger() {
         { t: '状态', render: r => pill(STATION_STATE[r.state].pill, STATION_STATE[r.state].txt) },
         { t: '操作', render: r => '<div class="ops"><button class="link-btn" data-act="detailStation" data-id="' + r.id + '">详情</button>' +
             (r.state === '未启用' && can('station.activate') ? '<button class="link-btn" data-act="activateStation" data-id="' + r.id + '">启用</button>' : '') + '</div>' }
-      ], STATIONS.filter(s => !S.f.county || S.f.county === '全部' || s.county === S.f.county)) +
+      ], STATIONS.filter(s => !countyCur || countyCur === '全部' || s.county === countyCur)) +
       '<div class="card-hd" style="border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)">' +
         '<div class="card-t">' + esc(st.name) + ' · 柜位<span class="sub">' + esc(st.code) + '｜唯一性作用域：所属站点</span></div></div>' +
       tableHTML([
@@ -2832,7 +2877,11 @@ function dictCard(title, items) {
  * ========================================================================== */
 function page_intake() {
   const kw = (S.f.kw || '').trim();
+  // 区域筛选：只列当前登录用户拥有的区域（合作方账号只看到自己的区域，我方/平台方看全部）
+  const cid = countyFilterVal('intakeCounty');
+  const countySel = countyFilterSelect('intakeCounty', '按区域筛选（只列本人拥有的区域）');
   const rows = POINTS.filter(p => {
+    if (cid && pointCountyId(p) !== cid) return false;
     if (S.f.stage && S.f.stage !== '全部' && p.stage !== S.f.stage) return false;
     if (S.f.received === '未接收' && p.received) return false;
     if (S.f.received === '已接收' && !p.received) return false;
@@ -2848,6 +2897,7 @@ function page_intake() {
       '<input class="inp wide" placeholder="搜索编号 / 名称 / 地址" value="' + esc(kw) + '" data-filter="kw" />' +
       '<select class="sel" data-filter="stage">' + ['全部', '初选', '规划', '建设', '验收', '启用'].map(o => '<option' + ((S.f.stage || '全部') === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' +
       '<select class="sel" data-filter="received">' + ['全部', '未接收', '已接收'].map(o => '<option' + ((S.f.received || '全部') === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' +
+      countySel +
       '<div class="sp"></div><span class="xs mut">共 ' + rows.length + ' 条</span></div>' +
       tableHTML([
         { t: '点位编号', render: r => '<span class="num b">' + esc(r.code) + '</span>' },
@@ -3481,12 +3531,20 @@ function shade(hex) {
 /* ---------------- 规划工作台（F-003 / F-004 / F-005） ---------------- */
 function page_plan() {
   const layers = S.f.layers || (S.f.layers = { points: true, marks: true });
-  const p = POINTS.find(x => x.id === S.selPoint) || POINTS[0];
+  // 区域筛选：只列登录用户拥有的区域；规划地图与选点列表都按它收敛
+  const cid = countyFilterVal('planCounty');
+  const countySel = countyFilterSelect('planCounty', '按区域筛选（只列本人拥有的区域）');
+  const stageSel = '<select class="sel" data-filter="planStage">' +
+    ['全部', '初选', '规划', '建设', '验收', '启用'].map(o => '<option' + ((S.f.planStage || '全部') === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+    '</select>';
+  const basePts = POINTS.filter(x => !cid || pointCountyId(x) === cid);
+  const p = basePts.find(x => x.id === S.selPoint) || basePts[0];
   if (!p) {
     return '<div class="page-hd"><div><div class="page-t">规划工作台</div>' +
-      '<div class="page-d">当前数据范围内还没有上报点位。</div></div></div>' +
-      '<div class="card"><div class="empty"><div class="e-ico">◎</div><div class="e-t">暂无可规划点位</div>' +
-      '<div class="e-d">由现场人员在小程序上报初选点位（坐标 + 三类照片），我方接收后进入规划。</div></div></div>';
+      '<div class="page-d">当前数据范围内还没有上报点位。</div></div>' +
+      '<div class="sp"></div>' + countySel + stageSel + '</div>' +
+      '<div class="card"><div class="empty"><div class="e-ico">◎</div><div class="e-t">' + (cid ? '该区域暂无可规划点位' : '暂无可规划点位') + '</div>' +
+      '<div class="e-d">由现场人员在小程序上报初选点位（坐标 + 三类照片），我方接收后进入规划。可切换区域或阶段筛选查看其它点位。</div></div></div>';
   }
   // 草稿必须跟点位绑定：换点位要按该点位已保存的结论重建，不能沿用上一个点位的输入。
   // 回填口径：结论取 planResult（不建设时带归档），依据取最后一次判定的 basis——
@@ -3502,13 +3560,11 @@ function page_plan() {
   }
   const base = S.f.planDraft;
 
-  const visible = POINTS.filter(x => (S.f.planStage || '全部') === '全部' || x.stage === S.f.planStage);
+  const visible = basePts.filter(x => (S.f.planStage || '全部') === '全部' || x.stage === S.f.planStage);
 
   return '<div class="page-hd"><div><div class="page-t">规划工作台</div>' +
     '<div class="page-d">地图总览 + 初选点位图层 + 竞品 / 商业环境标注。结论必须走两级：先取「建设 / 不建设」，判为不建设再归档为「替补 / 无效」，不压平为三个并列值。</div></div>' +
-    '<div class="sp"></div><select class="sel" data-filter="planStage">' +
-      ['全部', '初选', '规划', '建设', '验收', '启用'].map(o => '<option' + ((S.f.planStage || '全部') === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-    '</select></div>' +
+    '<div class="sp"></div>' + countySel + stageSel + '</div>' +
 
     '<div class="grid g-plan"><div class="card"><div class="card-hd"><div class="card-t">点位地图<span class="sub">' + visible.length + ' 个点位 · 坐标系 GCJ-02</span></div></div>' +
       '<div class="card-bd" style="padding:12px">' + mapHTML(visible, layers) + '</div></div>' +
@@ -3611,10 +3667,11 @@ function planPicker(list) {
   '</div>';
 }
 
-/** 下拉候选：跟随顶部阶段筛选；关键词匹配名称 / 编号 / 地址 / 区县 */
+/** 下拉候选：跟随顶部阶段与区域筛选；关键词匹配名称 / 编号 / 地址 / 区县 */
 function planPickRows(kw) {
   const stage = S.f.planStage || '全部';
-  const pool = POINTS.filter(x => stage === '全部' || x.stage === stage);
+  const cid = countyFilterVal('planCounty');
+  const pool = POINTS.filter(x => (stage === '全部' || x.stage === stage) && (!cid || pointCountyId(x) === cid));
   const q = String(kw || '').trim().toLowerCase();
   const rows = q ? pool.filter(x =>
     (x.name + x.code + (x.address || '') + (x.county || '')).toLowerCase().indexOf(q) > -1) : pool;
@@ -4327,15 +4384,20 @@ function openSiteMap(d) {
 
 /* ---------------- 建设方案（F-006） ---------------- */
 function page_scheme() {
-  const cand = POINTS.filter(p => p.plan === '建设' && !schemeOf(p.id));
+  // 区域筛选：方案按绑定点位所在区域筛，选项只列登录用户拥有的区域
+  const cid = countyFilterVal('schemeCounty');
+  const countySel = countyFilterSelect('schemeCounty', '按区域筛选（只列本人拥有的区域）');
+  const inCounty = p => !cid || pointCountyId(p) === cid;
+  const cand = POINTS.filter(p => p.plan === '建设' && !schemeOf(p.id) && inCounty(p));
+  const rows = SCHEMES.filter(r => inCounty(pointById(r.pointId)));
   return '<div class="page-hd"><div><div class="page-t">建设方案</div>' +
     '<div class="page-d">方案必须绑定到具体点位才能保存；下达后点位的建设阶段前推，并同步生成合作方建设任务。方案柜位数与站点落柜数 N 不一致时提示差异，不静默按其中一个数值施工。</div></div>' +
-    '<div class="sp"></div><button class="btn btn-pri" data-act="newScheme">编制建设方案</button></div>' +
+    '<div class="sp"></div>' + countySel + '<button class="btn btn-pri" data-act="newScheme">编制建设方案</button></div>' +
 
     '<div class="note warn"><span class="n-ico">!</span><div>当前有 <b>' + cand.length + '</b> 个「已判建设但未下达方案」的点位：' +
       (cand.length ? cand.map(p => esc(p.code)).join('、') : '无') + '。无方案时不得推进到建设阶段。</div></div>' +
 
-    '<div class="card mt18">' + tableHTML([
+    '<div class="card mt18"><div class="filters"><span class="xs mut">共 ' + rows.length + ' 条</span><div class="sp"></div></div>' + tableHTML([
       { t: '方案版本', render: r => '<b>' + esc(r.ver) + '</b>' },
       { t: '绑定点位', render: r => { const p = pointById(r.pointId); return esc(p.name) + '<div class="tt-s">' + esc(p.code) + '</div>'; } },
       { t: '柜位数', cls: 'num', render: r => { const st = STATIONS.find(s => s.name === ''); const N = st ? st.N : P.N; return r.cabinets; } },
@@ -4349,19 +4411,25 @@ function page_scheme() {
             ? '<button class="link-btn" data-act="editScheme" data-id="' + r.id + '">编辑</button>'
             : '<span class="xs mut" title="已提交建设结果或已进入验收，方案锁定；需调整请另下达新版本">已锁定</span>') +
         '</div>' }
-    ], SCHEMES) + '</div>';
+    ], rows, cid ? '该区域暂无建设方案' : '暂无建设方案') + '</div>';
 }
 
 /* ---------------- 建设与验收（F-007 + F-008 同页两区） ---------------- */
 function page_build() {
+  // 区域筛选：建设 / 验收点位的选点列表按区域收敛，选项只列登录用户拥有的区域
+  const cid = countyFilterVal('buildCounty');
+  const countySel = countyFilterSelect('buildCounty', '按区域筛选（只列本人拥有的区域）');
   const list = POINTS.filter(p => p.plan === '建设' &&
-    (p.stage === '建设' || p.stage === '验收' || p.stage === '启用'));
-  const p = POINTS.find(x => x.id === (S.f.buildSel || 'PT003')) || list[0] || POINTS[0];
+    (p.stage === '建设' || p.stage === '验收' || p.stage === '启用') &&
+    (!cid || pointCountyId(p) === cid));
+  const wantId = S.f.buildSel || 'PT003';
+  const p = list.find(x => x.id === wantId) || list[0];
   if (!p) {
     return '<div class="page-hd"><div><div class="page-t">建设与验收工作台</div>' +
-      '<div class="page-d">当前数据范围内还没有进入建设阶段的点位。</div></div></div>' +
-      '<div class="card"><div class="empty"><div class="e-ico">✓</div><div class="e-t">暂无待建设单位</div>' +
-      '<div class="e-d">点位规划结论为「建设」并下达方案后，才会进入本工作台。</div></div></div>';
+      '<div class="page-d">当前数据范围内还没有进入建设阶段的点位。</div></div>' +
+      '<div class="sp"></div>' + countySel + '</div>' +
+      '<div class="card"><div class="empty"><div class="e-ico">✓</div><div class="e-t">' + (cid ? '该区域暂无待建设单位' : '暂无待建设单位') + '</div>' +
+      '<div class="e-d">点位规划结论为「建设」并下达方案后，才会进入本工作台。可切换区域筛选查看其它点位。</div></div></div>';
   }
   const b = BUILDS[p.id];
   const sch = schemeOf(p.id);
@@ -4456,7 +4524,8 @@ function page_build() {
     '</div>';
 
   return '<div class="page-hd"><div><div class="page-t">建设与验收工作台</div>' +
-    '<div class="page-d">同一页面分两区：区 A 跟踪进度并在同一屏核对全部资料（F-007），区 B 判定验收结论（F-008）。验收由我方平台依据照片人工判定，整改后重提、复验次数不限（REQ-047）。</div></div></div>' +
+    '<div class="page-d">同一页面分两区：区 A 跟踪进度并在同一屏核对全部资料（F-007），区 B 判定验收结论（F-008）。验收由我方平台依据照片人工判定，整改后重提、复验次数不限（REQ-047）。</div></div>' +
+    '<div class="sp"></div>' + countySel + '</div>' +
 
     '<div class="grid g-1-2"><div class="card"><div class="card-hd"><div class="card-t">选择点位</div></div><div class="card-bd" style="padding:8px">' +
       list.map(x => '<div class="tree-node' + (x.id === p.id ? ' on' : '') + '" data-act="pickBuild" data-id="' + x.id + '">' +
@@ -4877,9 +4946,9 @@ function page_system() {
   if (tab === 'user') {
     body = '<div class="filters"><div class="field-inline">单级授权（REQ-049）· 手机号即小程序登录账号</div><div class="sp"></div>' +
       '<button class="btn btn-sm" data-act="newUser">注册账号</button></div>' +
-      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知。</div></div>' +
+      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知；<b>删除为软删除</b>：打「已删除」标识、状态改「已删除」，账号记录、历史上报与日志全部保留，可随时查看或恢复。</div></div>' +
       tableHTML([
-        { t: '用户', render: r => '<div class="row"><div class="avatar" style="width:26px;height:26px;font-size:11px">' + esc(r.name.slice(0, 1)) + '</div><div><div class="b">' + esc(r.name) + '</div><div class="tt-s">' + esc(r.id) + (r.title ? ' · ' + esc(r.title) : '') + '</div></div></div>' },
+        { t: '用户', render: r => '<div class="row"><div class="avatar" style="width:26px;height:26px;font-size:11px">' + esc(r.name.slice(0, 1)) + '</div><div><div class="b">' + esc(r.name) + (r.deleted ? ' <span class="chip">已删除</span>' : '') + '</div><div class="tt-s">' + esc(r.id) + (r.title ? ' · ' + esc(r.title) : '') + '</div></div></div>' },
         { t: '角色', render: r => '<span class="chip blue">' + esc((ROLES.find(x => x.id === r.role) || {}).name || r.role) + '</span>' },
         { t: '所属主体', render: r => { const p = PARTNERS.find(x => x.id === r.partnerId); return p ? esc(p.short) : '<span class="mut">我方</span>'; } },
         { t: '数据区域', render: r => r.partnerId
@@ -4887,12 +4956,17 @@ function page_system() {
             : '<span class="mut">—</span>' },
         { t: '数据范围', render: r => '<span class="sm mut">' + esc(r.scope) + '</span>' },
         { t: '登录账号', render: r => '<span class="num sm">' + esc(r.username || r.phone || '—') + '</span><div class="tt-s">' + (r.username ? '手机号 ' + esc(r.phone || '—') + ' · ' : '') + (r.wxBound ? '微信已绑定' : '微信未绑定') + '</div>' },
-        { t: '状态', render: r => pill(r.status === '停用' ? 'p-grey' : 'p-green', r.status || '启用') },
+        { t: '状态', render: r => r.deleted
+            ? pill('p-red', '已删除') + '<div class="tt-s">' + esc((r.deletedAt || '').slice(0, 16)) + (r.deletedAt ? ' · ' : '') + '数据保留</div>'
+            : pill(r.status === '停用' ? 'p-grey' : 'p-green', r.status || '启用') },
         { t: '最近登录', render: r => '<span class="num sm">' + esc(r.last || '—') + '</span>' },
         { t: '操作', render: r => '<div class="ops"><button class="link-btn mute" data-act="userDetail" data-id="' + r.id + '">查看</button>' +
-            '<button class="link-btn" data-act="editUser" data-id="' + r.id + '">编辑</button>' +
-            (canManageUsers() ? '<button class="link-btn" data-act="resetPwd" data-id="' + r.id + '">重置密码</button>' : '') +
-            (canManageUsers() ? '<button class="link-btn" data-act="bindWx" data-id="' + r.id + '">' + (r.wxBound ? '解绑微信' : '登录说明') + '</button>' : '') + '</div>' }
+            (r.deleted
+              ? (canManageUsers() ? '<button class="link-btn" data-act="restoreUser" data-id="' + r.id + '">恢复</button>' : '')
+              : '<button class="link-btn" data-act="editUser" data-id="' + r.id + '">编辑</button>' +
+                (canManageUsers() ? '<button class="link-btn" data-act="resetPwd" data-id="' + r.id + '">重置密码</button>' : '') +
+                (canManageUsers() ? '<button class="link-btn" data-act="bindWx" data-id="' + r.id + '">' + (r.wxBound ? '解绑微信' : '登录说明') + '</button>' : '') +
+                (canManageUsers() && r.id !== me.id ? '<button class="link-btn danger" data-act="deleteUser" data-id="' + r.id + '">删除</button>' : '')) + '</div>' }
       ], USERS);
   } else if (tab === 'perm') {
     // 能力矩阵直接由角色定义推导，避免「页面一套、代码一套」
@@ -4956,7 +5030,10 @@ function partnerCountyNames(p) {
   const ids = (p.countyIds && p.countyIds.length) ? p.countyIds : [];
   return ids.length ? ids.map(countyNameOf) : [p.county].filter(Boolean);
 }
-function partnerStaffOf(p) { return USERS.filter(u => u.partnerId === (p && p.id)); }
+/** 合作方在册人员：已删除账号不算在册（记录仍在用户列表里，只是不再计入人数/派单候选） */
+function partnerStaffOf(p) { return USERS.filter(u => u.partnerId === (p && p.id) && !u.deleted); }
+/** 账号是否在岗：未删除且状态为启用（停用、已删除都不算） */
+function userIsActive(u) { return !!u && !u.deleted && u.status === '启用'; }
 /** 平台最高方（总部主体）：主体上的标记，该主体人员默认全域可见，不用逐个配数据区域 */
 function partnerIsPlatform(p) { return !!(p && p.isPlatform); }
 /** 管辖区域的展示 chips：平台最高方显示「全部区域 · 平台最高方」 */
@@ -4974,14 +5051,19 @@ function partnerCountyLabel(p) {
 }
 function partnerAdminOf(p) {
   if (!p) return null;
-  return USERS.find(u => u.id === p.adminUserId) ||
-    partnerStaffOf(p).find(u => u.partnerRole === 'admin') || null;
+  const byId = USERS.find(u => u.id === p.adminUserId && !u.deleted);
+  if (byId) return byId;
+  const active = USERS.find(u => u.id === p.adminUserId && u.deleted);   // 管理员已删除：先不冒充在岗
+  if (active) return null;
+  return partnerStaffOf(p).find(u => u.partnerRole === 'admin') || null;
 }
 function partnerStationsOf(pid) { return STATIONS.filter(s => ownerPartnerOf(s) === pid); }
-/** 合作方可见的区域 id（管辖区域 + 全部下级）：人员区域选项、归属校验都按它 */
+/** 合作方可见的区域 id（管辖区域 + 全部下级）：人员区域选项、归属校验都按它。
+ *  平台最高方（如杭州巧储）：全库所有区域（主体下人员默认全域）。 */
 function partnerScopeIdsOf(pid) {
   const p = PARTNERS.find(x => x.id === pid);
   if (!p) return [];
+  if (partnerIsPlatform(p)) return COUNTIES.map(c => c.id);
   const out = [];
   ((p.countyIds && p.countyIds.length) ? p.countyIds : [p.countyId]).filter(Boolean)
     .forEach(id => countySubtreeIds(id).forEach(x => { if (out.indexOf(x) === -1) out.push(x); }));
@@ -5008,6 +5090,100 @@ function countyScopeOpts(partnerId, keepIds) {
     opts.push({ v: id, t: countyNameOf(id) + '（已不在本主体，建议移除）' });
   });
   return opts;
+}
+
+/**
+ * 人员「数据区域」选项随所属合作方走（2026-12-30）：
+ *   普通合作方 → 只列该合作方管辖的区域（含下级）；
+ *   平台最高方（杭州巧储）→ 列全部区域并全部锁定（主体下人员默认全域，不用逐个配）；
+ *   还没选合作方 → 暂列全部区域，选定后再收敛。
+ * initial=true 表示表单刚打开：保留账号上残留的旧区域（让管理员看到并能移除）；
+ * 切换合作方后只保留新合作方范围内仍可选的区域，避免把别家区域一起提交被服务端拒绝。
+ */
+function countyOptsForPartner(pid, keep, initial) {
+  const p = PARTNERS.find(x => x.id === pid);
+  if (partnerIsPlatform(p)) {
+    return {
+      opts: countyScopeOpts(pid, []).map(o => ({ v: o.v, t: o.t, dis: true })),
+      value: COUNTIES.map(c => c.id),
+      hint: '平台最高方（' + (p.short || p.name) + '）：主体下人员默认查看全部区域数据，自动全域，无需逐个配置',
+      empty: ''
+    };
+  }
+  const keepIds = Array.isArray(keep) ? keep.filter(Boolean) : [];
+  const opts = countyScopeOpts(pid || '', initial ? keepIds : []);
+  const valid = opts.filter(o => !/已不在本主体/.test(o.t)).map(o => o.v);
+  return {
+    opts: opts,
+    value: keepIds.filter(id => initial || valid.indexOf(id) > -1),
+    hint: pid
+      ? '不选 = 本主体全部区域；选了就只看这些区域，上级区域自动含下级，下级看不到上级'
+      : '先选择所属合作方：选定后只列该合作方管辖的区域（含下级）；平台最高方列全部区域',
+    empty: pid && p ? '不选 = ' + p.short + ' 全部区域（含下级）' : '请先选择所属合作方'
+  };
+}
+
+/** 人员「参与站点」选项随所属合作方走：只列该合作方名下的站点 */
+function stationOptsForPartner(pid, keep) {
+  const sts = pid ? STATIONS.filter(s => ownerPartnerOf(s) === pid) : [];
+  const opts = sts.map(s => ({ v: s.id, t: s.name }));
+  const keepIds = Array.isArray(keep) ? keep.filter(Boolean) : [];
+  return {
+    opts: opts,
+    value: keepIds.filter(id => opts.some(o => o.v === id)),
+    empty: !pid ? '请先选择所属合作方' : (sts.length ? '不选 = 全部站点（不影响可见范围）' : '该合作方暂无站点')
+  };
+}
+
+/* ---------- 区域筛选（2026-12-30）：只列登录用户拥有的区域 ---------- */
+/**
+ * 当前登录用户拥有的区域 id：
+ *   我方（admin/planner/finance）与平台最高方 → null（全部区域）；
+ *   合作方账号 → 账号数据区域 + 全部下级；未设区域（主体级账号）→ 本主体管辖 + 全部下级；
+ *   租户 → []（没有区域概念）。
+ */
+function myCountyIds() {
+  if (isOurRole()) return null;
+  if (!me || !me.partnerId) return me && me.role === 'tenant' ? [] : null;
+  const own = Array.isArray(me.countyIds) ? me.countyIds.filter(Boolean) : [];
+  if (own.length) {
+    const out = [];
+    own.forEach(id => countySubtreeIds(id).forEach(x => { if (out.indexOf(x) === -1) out.push(x); }));
+    return out;
+  }
+  return partnerScopeIdsOf(me.partnerId);
+}
+/** 筛选下拉里的区域名：下级区域带上级路径，避免同名歧义 */
+function countyFilterLabel(c) {
+  const chain = countyChain(c.id);
+  return chain.length > 1 ? chain.map(x => x.name).join(' / ') : c.name;
+}
+/** 区域筛选当前值：不在本人区域内的旧值归零为「全部」 */
+function countyFilterVal(key) {
+  const cur = S.f[key] || '';
+  if (!cur) return '';
+  const ids = myCountyIds();
+  if (ids !== null && ids.indexOf(cur) === -1) { S.f[key] = ''; return ''; }
+  return cur;
+}
+/** 区域筛选下拉（value = 区域 id；默认「全部区域」）：选项只含登录用户拥有的区域 */
+function countyFilterSelect(key, title) {
+  const ids = myCountyIds();
+  const list = COUNTIES.filter(c => ids === null || ids.indexOf(c.id) > -1);
+  const cur = countyFilterVal(key);
+  return '<select class="sel" data-filter="' + esc(key) + '" title="' + esc(title || '按区域筛选（只列本人拥有的区域）') + '"' +
+    (list.length ? '' : ' disabled') + '>' +
+    '<option value="">全部区域</option>' +
+    list.map(c => '<option value="' + esc(c.id) + '"' + (cur === c.id ? ' selected' : '') + '>' + esc(countyFilterLabel(c)) + '</option>').join('') +
+    '</select>';
+}
+
+/** 点位所在区域 id：优先 countyId，只有区县名的老数据/演示数据按名称兜底 */
+function pointCountyId(p) {
+  if (!p) return '';
+  if (p.countyId) return p.countyId;
+  const c = COUNTIES.find(x => x.name === (p.county || ''));
+  return c ? c.id : '';
 }
 
 /** 人员数据区域的展示文案：空 = 本主体全部区域；平台最高方主体自动全域 */
@@ -5280,7 +5456,7 @@ function page_region() {
         (countyChildCount(r.c.id) ? '<div class="tt-s">含下级 ' + r.sub.pts.length + '</div>' : '') },
     { t: '站点', cls: 'num', render: r => r.a.sts.length + '<div class="tt-s">启用 ' + r.a.online + ' 个</div>' },
     { t: '柜位', cls: 'num', render: r => r.a.cabs.length + '<div class="tt-s">已租 ' + r.a.rented + ' 个</div>' },
-    { t: '人员', cls: 'num', render: r => r.p ? USERS.filter(u => u.partnerId === r.p.id && u.status !== '停用').length : '—' },
+    { t: '人员', cls: 'num', render: r => r.p ? USERS.filter(u => u.partnerId === r.p.id && userIsActive(u)).length : '—' },
     { t: '状态', render: r => pill(r.p ? 'p-green' : 'p-amber', r.p ? '已分配' : '未分配') },
     { t: '操作', render: r => '<div class="ops">' +
         '<button class="link-btn" data-act="regionDetail" data-id="' + r.c.id + '">详情</button>' +
@@ -5327,7 +5503,7 @@ function page_region() {
 function page_partner() {
   const tab = S.tabs.partner || 'list';
   const staffAll = USERS.filter(u => u.partnerId);
-  const activeStaff = staffAll.filter(u => u.status !== '停用').length;
+  const activeStaff = staffAll.filter(userIsActive).length;
   const regionSet = {};
   PARTNERS.forEach(p => partnerCountyNames(p).forEach(n => { regionSet[n] = 1; }));
   const noAdmin = PARTNERS.filter(p => !partnerAdminOf(p)).length;
@@ -5381,14 +5557,18 @@ function page_partner() {
         { t: '数据区域', render: r => '<span class="sm">' + esc(userRegionText(r)) + '</span>' },
         { t: '参与站点', render: r => '<span class="sm mut">' + esc(staffScopeText(r)) + '</span>' },
         { t: '手机', render: r => '<span class="num sm">' + esc(r.phone || '—') + '</span>' },
-        { t: '状态', render: r => pill(r.status === '停用' ? 'p-grey' : 'p-green', r.status || '启用') },
+        { t: '状态', render: r => r.deleted
+            ? pill('p-red', '已删除') + '<div class="tt-s">' + esc((r.deletedAt || '').slice(0, 16)) + (r.deletedAt ? ' · ' : '') + '数据保留</div>'
+            : pill(r.status === '停用' ? 'p-grey' : 'p-green', r.status || '启用') },
         { t: '最近登录', render: r => '<span class="num sm">' + esc(r.last || '—') + '</span>' },
         { t: '操作', render: r => {
             const p = PARTNERS.find(x => x.id === r.partnerId) || {};
             return '<div class="ops">' +
-              '<button class="link-btn" data-act="editStaff" data-id="' + r.id + '">' + (r.id === me.id ? '我的资料' : '编辑') + '</button>' +
-              (canManageStaffOf(p) && r.id !== me.id
-                ? '<button class="link-btn mute" data-act="toggleStaff" data-id="' + r.id + '">' + (r.status === '停用' ? '启用' : '停用') + '</button>' : '') +
+              (r.deleted
+                ? '<span class="xs mut">已删除 · 记录保留</span>'
+                : '<button class="link-btn" data-act="editStaff" data-id="' + r.id + '">' + (r.id === me.id ? '我的资料' : '编辑') + '</button>' +
+                  (canManageStaffOf(p) && r.id !== me.id
+                    ? '<button class="link-btn mute" data-act="toggleStaff" data-id="' + r.id + '">' + (r.status === '停用' ? '启用' : '停用') + '</button>' : '')) +
               '</div>';
           } }
       ], staffAll, '暂无合作方人员');
@@ -5532,8 +5712,11 @@ function openStaffDrawer(pid) {
       { k: 'title', label: '岗位', type: 'select', opts: STAFF_TITLES.map(t => ({ v: t, t: t })), value: '选址员' },
       plat
         ? {
-            k: 'countyIds', label: '数据区域', type: 'multi', value: [], opts: [],
-            empty: '全部区域（平台最高方自动，无需配置）'
+            k: 'countyIds', label: '数据区域', type: 'multi',
+            value: COUNTIES.map(c => c.id),
+            opts: countyScopeOpts(p.id, []).map(o => ({ v: o.v, t: o.t, dis: true })),
+            hint: '平台最高方（' + p.short + '）：人员默认查看全部区域数据，自动全域，无需配置',
+            empty: ''
           }
         : {
             k: 'countyIds', label: '数据区域', type: 'multi', value: [],
@@ -5584,8 +5767,11 @@ function openStaffEditor(id) {
   if (canRange) {
     if (plat) {
       fields.splice(2, 0, {
-        k: 'countyIds', label: '数据区域', type: 'multi', value: [], opts: [],
-        empty: '全部区域（平台最高方自动，无需配置）'
+        k: 'countyIds', label: '数据区域', type: 'multi',
+        value: COUNTIES.map(c => c.id),
+        opts: countyScopeOpts(u.partnerId, []).map(o => ({ v: o.v, t: o.t, dis: true })),
+        hint: '平台最高方（' + (p.short || p.name) + '）：人员默认查看全部区域数据，自动全域，无需配置',
+        empty: ''
       });
     } else {
       fields.splice(2, 0, {
@@ -5873,7 +6059,7 @@ const ACTIONS = {
                 '）· 柜位 ' + sub.cabs.length + ' 个　<span class="mut xs">含 ' + (sub.regions - 1) + ' 个下级区域</span></dd>'
               : '';
           })() +
-          '<dt>合作方人员</dt><dd>' + (p ? staff.length + ' 人（启用 ' + staff.filter(u => u.status !== '停用').length + ' 人）' : '—') + '</dd>' +
+          '<dt>合作方人员</dt><dd>' + (p ? staff.length + ' 人（启用 ' + staff.filter(userIsActive).length + ' 人）' : '—') + '</dd>' +
         '</dl></div></div>' +
         '<div class="card" style="margin-top:12px"><div class="card-hd"><div class="card-t">区域内的站点</div></div><div class="card-bd">' +
           (a.sts.length
@@ -6204,6 +6390,7 @@ const ACTIONS = {
   toggleStaff: async d => {
     const u = USERS.find(x => x.id === d.id);
     if (!u) return;
+    if (u.deleted) return toast('账号已删除，不能再启用或停用；如需继续使用请到「用户 · 权限 · 日志」点恢复', 'warn');
     const to = u.status === '停用' ? '启用' : '停用';
     const okc = await confirmModal({
       title: to + '账号',
@@ -6225,7 +6412,7 @@ const ACTIONS = {
     const okc = await confirmModal({
       title: to === '已终止' ? '终止合作' : '恢复合作',
       html: to === '已终止'
-        ? '将把 <b>' + esc(p.short) + '</b> 置为「已终止」，并<b>联动停用其 ' + staff.filter(u => u.status !== '停用').length +
+        ? '将把 <b>' + esc(p.short) + '</b> 置为「已终止」，并<b>联动停用其 ' + staff.filter(userIsActive).length +
           ' 个启用账号</b>。已建站点、点位与账务数据保留，恢复合作后账号需逐个重新启用。'
         : '将把 <b>' + esc(p.short) + '</b> 恢复为「合作中」。已停用账号<b>不会自动启用</b>，需人工确认后逐个开启。',
       okText: to,
@@ -7033,14 +7220,15 @@ const ACTIONS = {
       {
         k: 'countyIds', label: '数据区域', type: 'multi', value: [],
         showWhen: { k: 'role', in: ['partner_admin', 'partner_staff', 'partner'] },
-        opts: countyScopeOpts(''),
-        hint: '不选 = 本主体全部区域；选了就只看这些区域（含下级区域）。只能选所属合作方管辖的区域',
+        // 选项跟着「所属合作方」走：普通合作方只列本主体区域，平台最高方（巧储）列全部区域
+        optsFrom: { k: 'partnerId', build: (pid, keep, initial) => countyOptsForPartner(pid, keep, initial) },
+        hint: '数据区域跟着所属合作方走：只列该合作方管辖的区域（含下级）；平台最高方自动全部区域',
         empty: '不选 = 本主体全部区域（含下级）'
       },
       {
         k: 'stationIds', label: '参与站点', type: 'multi', value: [],
         showWhen: { k: 'role', in: ['partner_admin', 'partner_staff', 'partner'] },
-        opts: STATIONS.map(s => ({ v: s.id, t: s.name })),
+        optsFrom: { k: 'partnerId', build: pid => stationOptsForPartner(pid, []) },
         hint: '只影响派单与巡检分派，不影响可见范围',
         empty: '该合作方暂无站点'
       },
@@ -7052,11 +7240,12 @@ const ACTIONS = {
     ],
     submitText: '注册并开通',
     onSubmit: v => {
+      const plat = partnerIsPlatform(PARTNERS.find(p => p.id === (v.partnerId || '')));
       const payload = {
         name: v.name, phone: v.phone, role: v.role, password: v.password,
         username: v.username || '',
         partnerId: v.partnerId || '', tenantId: v.tenantId || '',
-        countyIds: v.countyIds || [], stationIds: v.stationIds || [], title: v.title || ''
+        countyIds: plat ? [] : (v.countyIds || []), stationIds: v.stationIds || [], title: v.title || ''
       };
       return API.req('POST', '/api/users', payload)
         .then(u => {
@@ -7071,7 +7260,7 @@ const ACTIONS = {
   editUser: d => {
     const u = USERS.find(x => x.id === d.id);
     if (!u) return toast('账号不存在', 'bad');
-    const isPartner = !!u.partnerId;
+    if (u.deleted) return toast('账号已删除，不能再编辑；如需继续使用请先点「恢复」', 'warn');    const isPartner = !!u.partnerId;
     const partner = PARTNERS.find(p => p.id === u.partnerId);
     openDrawer({
       title: '编辑账号 · ' + u.name,
@@ -7100,15 +7289,16 @@ const ACTIONS = {
         {
           k: 'countyIds', label: '数据区域', type: 'multi', value: u.countyIds || [],
           showWhen: { k: 'role', in: ['partner_admin', 'partner_staff', 'partner'] },
-          opts: countyScopeOpts(u.partnerId || '', u.countyIds || []),
-          hint: '不选 = 本主体全部区域；选了就只看这些区域，<b>上级区域自动含下级</b>，下级看不到上级',
+          // 选项跟着「所属合作方」走：换合作方就换成那家下面的区域；平台最高方（巧储）列全部区域并锁定
+          optsFrom: { k: 'partnerId', build: (pid, keep, initial) => countyOptsForPartner(pid, keep, initial) },
+          hint: '数据区域跟着所属合作方走；不选 = 本主体全部区域，选了就只看这些区域，上级区域自动含下级，下级看不到上级',
           empty: isPartner ? '不选 = ' + (partner ? partner.short : '本主体') + ' 全部区域（含下级）' : '先选择所属合作方'
         },
         {
           k: 'stationIds', label: '参与站点', type: 'multi', value: u.stationIds || [],
           showWhen: { k: 'role', in: ['partner_admin', 'partner_staff', 'partner'] },
-          opts: isPartner ? STATIONS.filter(s => ownerPartnerOf(s) === u.partnerId).map(s => ({ v: s.id, t: s.name })) : [],
-          hint: partner ? '只影响派单，不改可见范围；不选 = ' + partner.short + ' 全部站点' : ''
+          optsFrom: { k: 'partnerId', build: (pid, keep) => stationOptsForPartner(pid, keep) },
+          hint: partner ? '只影响派单，不改可见范围；不选 = ' + partner.short + ' 全部站点' : '只影响派单与巡检分派，不改可见范围'
         },
         {
           k: 'title', label: '岗位', type: 'select', value: u.title || '选址员',
@@ -7131,7 +7321,11 @@ const ACTIONS = {
           if (v.partnerId !== undefined) patch.partnerId = v.partnerId || '';
           if (v.tenantId !== undefined) patch.tenantId = v.tenantId || '';
         }
-        if (Array.isArray(v.countyIds)) patch.countyIds = v.countyIds;
+        if (Array.isArray(v.countyIds)) {
+          // 平台最高方主体自动全域：不把勾选的区域写回库（服务端也会归零）
+          const plat = partnerIsPlatform(PARTNERS.find(p => p.id === (v.partnerId || u.partnerId || '')));
+          patch.countyIds = plat ? [] : v.countyIds;
+        }
         if (Array.isArray(v.stationIds)) patch.stationIds = v.stationIds;
         return API.req('PUT', '/api/users/' + u.id, patch)
           .then(() => { API.pull(true); render(); toast('账号已更新', 'ok'); return true; })
@@ -7140,9 +7334,46 @@ const ACTIONS = {
     });
   },
 
+  /**
+   * 删除账号（软删除）：打「已删除」标识、状态改「已删除」，账号记录与历史业务数据全部保留。
+   * 删除后不能登录、不能再编辑；手机号仍保留占用，需要继续使用走「恢复」。
+   */
+  deleteUser: async d => {
+    const u = USERS.find(x => x.id === d.id);
+    if (!u) return toast('账号不存在', 'bad');
+    if (u.deleted) return toast('账号已删除', 'warn');
+    if (u.id === me.id) return toast('不能删除自己的账号', 'bad');
+    const okc = await confirmModal({
+      title: '删除账号 · ' + u.name,
+      html: '将把 <b>' + esc(u.name) + '</b>（' + esc(u.id) + ' · ' + esc(u.phone || '—') + '）打上<b>「已删除」标识</b>，状态同时改为「已删除」。' +
+        '<div class="mt10 sm mut">删除后：不能登录 PC 端与小程序、不能再编辑或重置密码；' +
+        '<b>账号记录、历史上报点位、操作日志等业务数据全部保留</b>，列表里仍可查看。' +
+        '手机号保留占用（避免与旧记录串号），需继续使用请点「恢复」。</div>',
+      okText: '确认删除',
+      danger: true
+    });
+    if (!okc) return;
+    await API.push('DELETE', '/api/users/' + u.id, undefined, { toast: '已删除 ' + u.name + '（已打标识，数据保留）' });
+  },
+
+  /** 恢复已删除账号：取消删除标识，状态先置「停用」，确认后再编辑启用 */
+  restoreUser: async d => {
+    const u = USERS.find(x => x.id === d.id);
+    if (!u) return toast('账号不存在', 'bad');
+    const okc = await confirmModal({
+      title: '恢复账号 · ' + u.name,
+      html: '将取消 <b>' + esc(u.name) + '</b> 的「已删除」标识，状态先置为<b>停用</b>；' +
+        '确认无误后请再点「编辑」把状态改为「启用」才会恢复登录。',
+      okText: '恢复'
+    });
+    if (!okc) return;
+    await API.push('POST', '/api/users/' + u.id + '/restore', {}, { toast: '已恢复 ' + u.name + '（状态：停用，确认后再启用）' });
+  },
+
   resetPwd: d => {
     const u = USERS.find(x => x.id === d.id);
     if (!u) return toast('账号不存在', 'bad');
+    if (u.deleted) return toast('账号已删除，不能重置密码；如需继续使用请先点「恢复」', 'warn');
     openDrawer({
       title: '重置密码 · ' + u.name,
       sub: '账号 ' + u.id + (u.phone ? ' · 登录手机号 ' + u.phone : '') + '。重置后原密码立即失效，请通过可靠渠道告知对方。',
@@ -7172,6 +7403,7 @@ const ACTIONS = {
   bindWx: d => {
     const u = USERS.find(x => x.id === d.id);
     if (!u) return toast('账号不存在', 'bad');
+    if (u.deleted) return toast('账号已删除，不能再变更登录方式', 'warn');
     if (u.wxBound) return ACTIONS.unbindWx(d);
     openPanel({
       title: '小程序登录 · ' + u.name,
@@ -7200,6 +7432,7 @@ const ACTIONS = {
   unbindWx: d => {
     const u = USERS.find(x => x.id === d.id);
     if (!u) return toast('账号不存在', 'bad');
+    if (u.deleted) return toast('账号已删除，不能再变更登录方式', 'warn');
     return API.req('DELETE', '/api/users/' + u.id + '/openid')
       .then(() => {
         u.wxBound = false;
@@ -7212,14 +7445,19 @@ const ACTIONS = {
 
   userDetail: d => {
     const u = USERS.find(x => x.id === d.id);
+    if (!u) return toast('账号不存在', 'bad');
     const r = ROLES.find(x => x.id === u.role) || { name: u.role, caps: [] };
     const logs = LOGS.filter(l => l.who === u.name).slice(0, 6);
     openPanel({
       title: '账号详情 · ' + u.name,
       sub: (u.id || '') + ' · ' + r.name + ' · 最近登录 ' + (u.last || '—'),
-      chip: u.role === 'admin' ? '<span class="chip blue">管理员</span>' : '<span class="chip">' + esc(r.name) + '</span>',
+      chip: u.deleted ? '<span class="chip" style="color:#B42318;border-color:#F2C0C0;background:#FEF3F2">已删除</span>'
+        : u.role === 'admin' ? '<span class="chip blue">管理员</span>' : '<span class="chip">' + esc(r.name) + '</span>',
       main: '<div class="card"><div class="card-hd"><div class="card-t">账号信息</div></div><div class="card-bd"><dl class="dl">' +
           '<dt>姓名</dt><dd>' + esc(u.name) + '</dd>' +
+          '<dt>状态</dt><dd>' + (u.deleted
+            ? pill('p-red', '已删除') + ' <span class="mut xs">' + esc((u.deletedAt || '').slice(0, 16)) + ' 删除 · 记录与历史数据保留</span>'
+            : pill(u.status === '停用' ? 'p-grey' : 'p-green', u.status || '启用')) + '</dd>' +
           '<dt>角色</dt><dd>' + esc(r.name) + '</dd>' +
           '<dt>数据范围</dt><dd>' + esc(u.scope) + '</dd>' +
           '<dt>登录手机号</dt><dd class="num">' + esc(u.phone || '—') + ' <span class="mut xs">（两端同一账号）</span></dd>' +
@@ -7228,7 +7466,7 @@ const ACTIONS = {
           '<dt>小程序登录</dt><dd>' + (u.wxBound
             ? '<span class="chip green">微信已绑定</span> <span class="num xs">' + esc(u.wxOpenidMasked || '') + '</span>'
             : '<span class="chip">未绑定微信</span> <span class="mut xs">对方填本账号手机号即可登录，微信会被自动记住</span>') +
-            (canManageUsers() ? ' <button class="link-btn" data-act="' + (u.wxBound ? 'unbindWx' : 'bindWx') + '" data-id="' + u.id + '">' + (u.wxBound ? '解绑' : '登录说明') + '</button>' : '') + '</dd>' +
+            (canManageUsers() && !u.deleted ? ' <button class="link-btn" data-act="' + (u.wxBound ? 'unbindWx' : 'bindWx') + '" data-id="' + u.id + '">' + (u.wxBound ? '解绑' : '登录说明') + '</button>' : '') + '</dd>' +
           '<dt>最近登录</dt><dd class="num">' + esc(u.last || '—') + '</dd>' +
           '<dt>关联主体</dt><dd>' + (u.partnerId ? '合作方 ' + esc(u.partnerId) : u.tenantId ? '租户 ' + esc(u.tenantId) : '<span class="mut">平台内部</span>') + '</dd>' +
         '</dl>' +

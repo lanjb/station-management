@@ -445,7 +445,11 @@ const ENTITIES = {
       wxOpenidAt: { type: 'datetime' },
       last: { type: 'string' },
       createdAt: { type: 'datetime' },
-      createdBy: { type: 'string' }
+      createdBy: { type: 'string' },
+      // 软删除标记（2026-12-30）：true = 已删除（状态同步为「已删除」，记录与历史数据保留，不能登录）
+      deleted: { type: 'boolean' },
+      deletedAt: { type: 'datetime' },
+      deletedBy: { type: 'string' }
     },
     rule: '合作方人员必须绑定 partnerId；数据范围由 partnerId + stationIds 外键决定，不解析 scope 文案'
   },

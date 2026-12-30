@@ -147,24 +147,27 @@ section('[4] 编辑合作方：平台最高方开关与提交值');
   await cfg2.onSubmit({ name: '群力资产管理有限公司', short: '群力资产', countyIds: ['C-B'], contact: '赵敏', phone: '', scope: '', since: '', status: '合作中', isPlatform: '0' });
   check('取消勾选提交 isPlatform: false', captured && captured.body.isPlatform === false, JSON.stringify(captured && captured.body));
 
-  section('[5] 人员表单：平台方不再让配数据区域');
+  section('[5] 人员表单：平台方列全部区域并锁定（默认全域）');
   T.ACTIONS.editStaff({ id: 'U12' });
   const ecfg = T.LAST();
   const ef = fieldOf(ecfg, 'countyIds');
-  check('编辑人员仍有「数据区域」行（只读说明）', !!ef);
-  check('平台方人员区域选项为空', ef && (ef.opts || []).length === 0, JSON.stringify(ef && ef.opts));
-  check('提示写明全部区域（平台最高方自动）', /全部区域（平台最高方自动/.test(ef && ef.empty || ''), ef && ef.empty);
+  check('编辑人员仍有「数据区域」行', !!ef);
+  check('平台方人员列出全部区域', ef && (ef.opts || []).length === T.COUNTIES.length, JSON.stringify(ef && (ef.opts || []).map(o => o.v)));
+  check('平台方人员区域全部锁定不可改', ef && (ef.opts || []).every(o => o.dis === true), JSON.stringify(ef && ef.opts));
+  check('平台方人员区域全部选中（默认全域）', ef && ef.value.length === T.COUNTIES.length, JSON.stringify(ef && ef.value));
+  check('提示写明全部区域（平台最高方自动）', /全部区域/.test(ef && ef.hint || '') && /无需/.test(ef && ef.hint || ''), ef && ef.hint);
 
   T.openStaffDrawer('PA-T');
   const dcfg = T.LAST();
   const df = fieldOf(dcfg, 'countyIds');
   check('新增平台方人员：提示默认全部区域、不用配置', /默认查看<b>全部区域数据<\/b>/.test(dcfg.sub || '') && /不用配置数据区域/.test(dcfg.sub || ''), dcfg.sub);
-  check('新增平台方人员：无区域可选项', df && (df.opts || []).length === 0, JSON.stringify(df && df.opts));
+  check('新增平台方人员：列出全部区域并锁定', df && (df.opts || []).length === T.COUNTIES.length && (df.opts || []).every(o => o.dis === true), JSON.stringify(df && df.opts));
 
   T.openStaffDrawer('PA-O');
   const dcfg2 = T.LAST();
   const df2 = fieldOf(dcfg2, 'countyIds');
   check('新增普通合作方人员：区域选项仍在', df2 && (df2.opts || []).length > 0, JSON.stringify(df2 && (df2.opts || []).map(o => o.v)));
+  check('普通合作方只列本主体区域', df2 && (df2.opts || []).every(o => o.v !== 'C-A'), JSON.stringify(df2 && (df2.opts || []).map(o => o.v)));
 
   console.log('\n────────────────────────────────────');
   console.log('平台最高方（PC 页面）：' + pass + ' 通过 / ' + fail + ' 失败');

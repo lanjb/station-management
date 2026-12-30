@@ -27,7 +27,7 @@ function send(res, status, payload, headers) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, X-User-Id',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Cache-Control': 'no-store'
   }, headers || {}));
   res.end(body);
@@ -133,6 +133,10 @@ function sanitizeUser(u, viewer) {
   // 微信只给「是否已绑定 + 掩码」，完整 openid 是登录凭据，绝不能下发
   out.wxBound = !!u.wxOpenid;
   out.wxOpenidMasked = R.maskOpenid(u.wxOpenid);
+  // 软删除标识：列表要能打「已删除」标并保留查看入口（记录与历史数据都还在库里）
+  out.deleted = R.isUserDeleted(u);
+  out.deletedAt = u.deletedAt || '';
+  out.deletedBy = u.deletedBy || '';
   if (u.phone && canSeeFullPhone(viewer, u)) out.phoneFull = u.phone;
   delete out.passwordHash;
   delete out.wxOpenid;
@@ -677,6 +681,23 @@ route('POST', /^\/api\/users\/([^/]+)\/status$/, async (req, res, m) => {
   const body = await readBody(req);
   const user = who(req, body);
   ok(res, DB.updateUser(user, m[1], { status: body.status }));
+});
+
+/**
+ * 删除账号（软删除）：打删除标识 + 状态改「已删除」，记录与历史业务数据全部保留，
+ * 只是不能再登录 / 调接口 / 被编辑。仅平台管理员（user.manage）可删，不能删自己或最后一个管理员。
+ */
+route('DELETE', /^\/api\/users\/([^/]+)$/, async (req, res, m) => {
+  const body = await readBody(req);
+  const user = who(req, body);
+  ok(res, DB.deleteUser(user, m[1]));
+});
+
+/** 恢复已删除账号：取消删除标识，状态先置「停用」，确认后再启用 */
+route('POST', /^\/api\/users\/([^/]+)\/restore$/, async (req, res, m) => {
+  const body = await readBody(req);
+  const user = who(req, body);
+  ok(res, DB.restoreUser(user, m[1]));
 });
 
 /* --- 账号注册（PC 端）与手机号登录（小程序端） --- */

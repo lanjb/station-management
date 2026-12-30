@@ -84,9 +84,29 @@ const now = () => {
 // 新建账号的初始密码：管理员可告知对方，登录后自行修改；可用环境变量覆盖
 const DEFAULT_PASSWORD = process.env.DEFAULT_PASSWORD || 'Qs@123456';
 
+/** 登录 / 鉴权前置：已删除、已停用账号一律拒绝（已删除优先，提示更准确） */
+function assertAccountUsable(u) {
+  if (R.isUserDeleted(u)) {
+    const e = R.fail('USER_DELETED', '账号已删除，请联系管理员', 403);
+    e.status = 403;
+    throw e;
+  }
+  if (u.status === '停用') {
+    const e = R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+    e.status = 403;
+    throw e;
+  }
+}
+
 function userOf(id) {
   const u = (load().users || []).find(x => x.id === id);
   if (!u) throw R.fail('NO_USER', id ? '身份无效：' + id : '缺少身份：请求未带 userId（云托管网关会剥掉自定义请求头，请用 query 或 body 传）');
+  // 已删除账号：令牌仍在有效期内也一律拒绝，历史数据保留但不能再进入系统
+  if (R.isUserDeleted(u)) {
+    const e = R.fail('USER_DELETED', '账号已删除：' + u.name);
+    e.status = 403;
+    throw e;
+  }
   // 停用账号不能继续操作（合作方终止、离职停用后的兜底）
   if (u.status === '停用') {
     const e = R.fail('USER_DISABLED', '账号已停用：' + u.name);
@@ -1577,7 +1597,8 @@ function updatePartner(user, id, patch) {
 
   let disabled = 0;
   if (p.status === '已终止') {
-    d.users.filter(u => u.partnerId === p.id && u.status !== '停用').forEach(u => {
+    // 只停用正常在岗的账号：已删除 / 已停用的保持原状态（删除记录不能借这里被改成停用）
+    d.users.filter(u => u.partnerId === p.id && R.isUserActive(u)).forEach(u => {
       u.status = '停用';
       disabled++;
     });
@@ -1613,7 +1634,9 @@ function createPartnerStaff(user, input) {
     name: input.name,
     phone: input.phone,
     title: input.title || '选址员',
-    countyIds: Array.isArray(input.countyIds) ? input.countyIds.filter(Boolean) : [],
+    // 平台最高方：主体自动全域，不记区域配置
+    countyIds: R.isPlatformPartner(partner) ? []
+      : (Array.isArray(input.countyIds) ? input.countyIds.filter(Boolean) : []),
     stationIds: Array.isArray(input.stationIds) ? input.stationIds.slice() : []
   };
   const errs = R.validateStaff(d, payload, partner);
@@ -1665,13 +1688,16 @@ function updatePartnerStaff(user, id, patch) {
   if (!partner) throw R.fail('INVALID', '该账号未绑定合作方，请走我方账号管理');
 
   const isSelf = target.id === user.id;
+  if (isSelf && R.isUserDeleted(target)) throw R.fail('USER_DELETED', '账号已删除，请联系管理员', 403);
   // 手机号留空 = 不变更（页面只回显掩码，编辑其他字段时不会带号码过来）
   const phoneGiven = patch.phone !== undefined && String(patch.phone == null ? '' : patch.phone).trim() !== '';
   const next = {
     name: patch.name !== undefined ? String(patch.name).trim() : target.name,
     phone: phoneGiven ? String(patch.phone).trim() : target.phone,
     title: patch.title || target.title,
-    countyIds: Array.isArray(patch.countyIds) ? patch.countyIds.filter(Boolean) : (target.countyIds || []),
+    // 平台最高方：主体自动全域，账号上不保留区域配置
+    countyIds: R.isPlatformPartner(partner) ? []
+      : (Array.isArray(patch.countyIds) ? patch.countyIds.filter(Boolean) : (target.countyIds || [])),
     stationIds: Array.isArray(patch.stationIds) ? patch.stationIds.slice() : (target.stationIds || []),
     status: patch.status || target.status
   };
@@ -1680,7 +1706,7 @@ function updatePartnerStaff(user, id, patch) {
   if (isSelf && JSON.stringify(next.stationIds) !== JSON.stringify(target.stationIds || [])) {
     throw R.fail('FORBIDDEN', '数据范围只能由管理员调整，不能自行扩权', 403);
   }
-  if (isSelf && JSON.stringify(next.countyIds) !== JSON.stringify(target.countyIds || [])) {
+  if (isSelf && JSON.stringify(next.countyIds) !== JSON.stringify(R.isPlatformPartner(partner) ? [] : (target.countyIds || []))) {
     throw R.fail('FORBIDDEN', '数据区域只能由管理员调整，不能自行扩权', 403);
   }
 
@@ -1731,6 +1757,7 @@ function createUser(user, input) {
   const partnerId = R.PARTNER_ROLES.indexOf(role) > -1 ? input.partnerId : '';
   const tenantId = role === 'tenant' ? input.tenantId : '';
   const uid = S.nextId(d, 'users');
+  const newPartner = (d.partners || []).find(p => p.id === partnerId);
 
   const rec = {
     id: uid,
@@ -1740,8 +1767,9 @@ function createUser(user, input) {
     partnerId,
     tenantId,
     title: input.title || '',
-    // 数据区域：合作方账号可限定只看某几个区域（含下级）；空 = 本主体全部
-    countyIds: R.PARTNER_ROLES.indexOf(role) > -1 && Array.isArray(input.countyIds)
+    // 数据区域：合作方账号可限定只看某几个区域（含下级）；空 = 本主体全部。
+    // 平台最高方主体自动全域，账号上不再保留区域配置
+    countyIds: R.PARTNER_ROLES.indexOf(role) > -1 && !R.isPlatformPartner(newPartner) && Array.isArray(input.countyIds)
       ? input.countyIds.filter(Boolean) : [],
     stationIds: Array.isArray(input.stationIds) ? input.stationIds.slice() : [],
     status: input.status || '启用',
@@ -1788,6 +1816,8 @@ function updateUser(user, id, patch) {
   const d = load();
   const target = (d.users || []).find(u => u.id === id);
   if (!target) throw R.fail('NO_USER', '账号不存在：' + id);
+  // 已删除账号冻结：不能再编辑（要改先走恢复）；记录本身保留，供查看与追溯
+  if (R.isUserDeleted(target)) throw R.fail('USER_DELETED', '账号已删除，不能再变更；如需继续使用请先恢复', 403);
 
   const p = patch || {};
   const isOur = R.can(d, user, 'user.manage');
@@ -1864,6 +1894,8 @@ function updateUser(user, id, patch) {
     if (partner.status === '已终止' && (next.status === '启用' || next.role !== target.role)) {
       throw R.fail('INVALID', '合作方已终止合作，不能启用或变更该账号');
     }
+    // 平台最高方：主体本身自动全域，账号上不再保留区域配置（选了也不生效，留着只会误导）
+    if (R.isPlatformPartner(partner)) next.countyIds = [];
   }
 
   const before = {
@@ -1897,6 +1929,51 @@ function updateUser(user, id, patch) {
   return target;
 }
 
+/* ---------- 账号软删除 / 恢复（2026-12-30） ---------- */
+/**
+ * 删除账号：软删除——打 deleted 标记、状态改「已删除」，记录与历史业务数据全部保留。
+ * 删除后不能登录、不能调接口、不能再编辑；手机号仍保留占用（避免新账号与旧记录串号），
+ * 需要继续使用走 restoreUser 恢复。仅我方平台管理员（user.manage）可删；
+ * 不能删自己，也不能删掉最后一个启用的平台管理员。
+ */
+function deleteUser(user, id) {
+  const d = load();
+  guard(user, 'user.manage');
+  const target = (d.users || []).find(u => u.id === id);
+  if (!target) throw R.fail('NO_USER', '账号不存在：' + id, 404);
+  if (R.isUserDeleted(target)) throw R.fail('ALREADY_DELETED', '账号已删除，无需重复操作');
+  if (target.id === user.id) throw R.fail('FORBIDDEN', '不能删除自己的账号', 403);
+  if (target.role === 'admin') {
+    const others = (d.users || []).filter(u => u.role === 'admin' && u.id !== target.id && R.isUserActive(u));
+    if (!others.length) throw R.fail('FORBIDDEN', '至少保留一个启用的平台管理员，不能删除最后一个', 403);
+  }
+  target.deleted = true;
+  target.deletedAt = now();
+  target.deletedBy = user.id;
+  target.status = '已删除';        // 状态同步改掉：列表一眼可见，登录与鉴权都拒绝
+  target.scope = R.scopeText(d, target);
+  pushLog(user, '删除账号：' + target.name + '（已打删除标识，历史数据保留）', target.id);
+  save();
+  return target;
+}
+
+/** 恢复已删除账号：去掉删除标记，状态先置「停用」，确认无误后再人工启用（不会一恢复就能登录） */
+function restoreUser(user, id) {
+  const d = load();
+  guard(user, 'user.manage');
+  const target = (d.users || []).find(u => u.id === id);
+  if (!target) throw R.fail('NO_USER', '账号不存在：' + id, 404);
+  if (!R.isUserDeleted(target)) throw R.fail('NOT_DELETED', '账号未删除，无需恢复');
+  target.deleted = false;
+  target.deletedAt = '';
+  target.deletedBy = '';
+  target.status = '停用';
+  target.scope = R.scopeText(d, target);
+  pushLog(user, '恢复账号：' + target.name + '（已取消删除标识，状态置为停用，确认后再启用）', target.id);
+  save();
+  return target;
+}
+
 /* ---------- 手机号登录 ---------- */
 
 // 验证码：演示环境不接短信服务商，生成后直接回给前端显示在页面上；
@@ -1914,7 +1991,7 @@ function requestLoginCode(phone) {
   if (!R.isPhone(p)) throw R.fail('INVALID', '请输入 11 位手机号');
   const u = R.userByPhone(d, p);
   if (!u) throw R.fail('NO_ACCOUNT', '该手机号尚未开通账号，请联系管理员在平台侧注册', 404);
-  if (u.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+  assertAccountUsable(u);
 
   const box = codeBox.get(p) || { fails: 0, lockUntil: 0 };
   if (box.lockUntil && Date.now() < box.lockUntil) {
@@ -1946,7 +2023,7 @@ function loginByPhone(phone, code) {
 
   const u = R.userByPhone(d, p);
   if (!u) throw R.fail('NO_ACCOUNT', '该手机号尚未开通账号，请联系管理员在平台侧注册', 404);
-  if (u.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+  assertAccountUsable(u);
 
   const box = codeBox.get(p) || { fails: 0, lockUntil: 0 };
   if (box.lockUntil && Date.now() < box.lockUntil) {
@@ -2076,7 +2153,7 @@ function loginByPassword(account, password) {
   const u = byPhone ? R.userByPhone(d, raw) : R.userByUsername(d, raw);
   // 账号不存在与密码错误给同一句提示，避免被拿来探测哪些账号已开通
   if (!u) throw R.fail('BAD_PASSWORD', '账号或密码不正确', 401);
-  if (u.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+  assertAccountUsable(u);
   if (!u.passwordHash) {
     throw R.fail('NO_PASSWORD', '该账号尚未设置密码，请在「登录 → 忘记密码」由管理员重置', 403);
   }
@@ -2108,6 +2185,7 @@ function setPassword(operator, targetId, newPw, oldPw) {
   if (!isSelf && !isOurs) {
     throw R.fail('FORBIDDEN', '无权修改他人密码', 403);
   }
+  if (R.isUserDeleted(target)) throw R.fail('USER_DELETED', '账号已删除，不能重置密码；如需继续使用请先恢复', 403);
   const problem = AUTH.passwordProblem(newPw);
   if (problem) throw R.fail('INVALID', problem);
 
@@ -2135,7 +2213,7 @@ function loginByWxPhone(phone, source) {
   if (!R.isPhone(p)) throw R.fail('WX_PHONE_EMPTY', '未能获取微信手机号，请重新授权', 400);
   const u = R.userByPhone(d, p);
   if (!u) throw R.fail('NO_ACCOUNT', '该微信手机号（' + R.maskPhone(p) + '）尚未开通账号，请联系管理员在平台侧注册', 404);
-  if (u.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+  assertAccountUsable(u);
   return issueSession(u, '微信手机号登录', source || '小程序');
 }
 
@@ -2158,7 +2236,7 @@ function loginByOpenid(openid, phone, source) {
 
   const bound = d.users.find(x => x.wxOpenid && x.wxOpenid === id);
   if (bound) {
-    if (bound.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+    assertAccountUsable(bound);
     return issueSession(bound, '小程序微信登录', source || '小程序');
   }
 
@@ -2177,7 +2255,7 @@ function loginByOpenid(openid, phone, source) {
     throw R.fail('NO_ACCOUNT',
       '手机号 ' + R.maskPhone(p) + ' 还没有开通账号，请联系管理员在 PC 端「用户 · 权限 · 日志」注册', 404);
   }
-  if (u.status === '停用') throw R.fail('USER_DISABLED', '账号已停用，请联系管理员', 403);
+  assertAccountUsable(u);
   // 一个手机号只对一个微信：已被别的微信绑走时不给登，避免两个人互相顶掉
   if (u.wxOpenid && u.wxOpenid !== id) {
     throw R.fail('WX_TAKEN',
@@ -2198,6 +2276,7 @@ function unbindOpenid(user, userId) {
   guard(user, 'user.manage');
   const target = d.users.find(x => x.id === userId);
   if (!target) throw R.fail('NO_USER', '账号不存在：' + userId, 404);
+  if (R.isUserDeleted(target)) throw R.fail('USER_DELETED', '账号已删除，不能再变更', 403);
   if (!target.wxOpenid) return { id: target.id, wxBound: false };
   target.wxOpenid = '';
   target.wxOpenidAt = '';
@@ -3015,7 +3094,7 @@ module.exports = {
   dispatchOrder, acceptOrder, submitOrder, closeOrder,
   submitInspection, submitRepair,
   createPartner, updatePartner, createPartnerStaff, updatePartnerStaff,
-  createUser, updateUser, requestLoginCode, loginByPhone, logout,
+  createUser, updateUser, deleteUser, restoreUser, requestLoginCode, loginByPhone, logout,
   loginByPassword, loginByWxPhone, loginByOpenid, unbindOpenid, setPassword, issueSession,
   listRegions, saveRegion, deleteRegion,
   backupDb, restoreDb, purgeBusiness,

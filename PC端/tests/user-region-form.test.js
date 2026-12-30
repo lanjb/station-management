@@ -45,6 +45,7 @@ global.setTimeout = fn => { try { fn && fn(); } catch (e) {} return 0; };
 
 const runnable = code + '\n;globalThis.__T = { ACTIONS, API, openStaffEditor, openStaffDrawer, page_system, ' +
   'countyScopeOpts, countyScopeOptsRaw: countyScopeOpts, partnerScopeIdsOf, userRegionText, staffScopeText, ' +
+  'countyOptsForPartner, stationOptsForPartner, countyFilterSelect, countyFilterVal, countyFilterLabel, myCountyIds, ' +
   'replaceAll, setIdentity, POINTS, STATIONS, PARTNERS, COUNTIES, USERS, ROLES, TENANTS, ENUM, S, ' +
   'ME: () => me, LAST: () => globalThis.__lastCfg };';
 // 捕获抽屉配置：openDrawer 是顶层函数声明（挂在全局），改掉它就能拿到 fields
@@ -121,8 +122,29 @@ section('[3] 注册账号表单：数据区域字段');
   check('有「数据区域」字段', !!f, Object.keys(T.LAST()));
   check('是合作方角色才显示', JSON.stringify(f.showWhen.in) === JSON.stringify(['partner_admin', 'partner_staff', 'partner']), JSON.stringify(f.showWhen));
   check('默认不选 = 全部区域', Array.isArray(f.value) && f.value.length === 0);
-  check('选项按层级缩进', (f.opts || []).some(o => o.t.indexOf('└') > -1), (f.opts || []).map(o => o.t).join('|'));
+  // 选项跟着所属合作方走：由 optsFrom.build(partnerId, keep, initial) 生成
+  const built = f.optsFrom && f.optsFrom.k === 'partnerId' && f.optsFrom.build('PA-T', [], true);
+  check('区域选项由「所属合作方」联动生成', !!built, JSON.stringify(f.optsFrom));
+  check('选项按层级缩进', (built.opts || []).some(o => o.t.indexOf('└') > -1), (built.opts || []).map(o => o.t).join('|'));
+  check('未选合作方时暂列全部区域（含别家），选定后只列本主体', (T.countyOptsForPartner('', [], true).opts || []).length === T.COUNTIES.length &&
+    built.opts.every(o => o.v !== 'C-B'), (built.opts || []).map(o => o.v).join(','));
   check('说明写清「含下级」', /含下级/.test(f.hint), f.hint);
+  // 平台最高方（巧储）主体：数据区域列全部区域并全部锁定（默认全域）
+  T.PARTNERS[0].isPlatform = true;
+  const platBuilt = T.countyOptsForPartner('PA-T', [], true);
+  check('平台最高方：数据区域列全部区域', (platBuilt.opts || []).length === T.COUNTIES.length, (platBuilt.opts || []).map(o => o.v).join(','));
+  check('平台最高方：区域选项全部锁定不可改', (platBuilt.opts || []).every(o => o.dis === true), JSON.stringify(platBuilt.opts));
+  check('平台最高方：默认全部选中', (platBuilt.value || []).length === T.COUNTIES.length, JSON.stringify(platBuilt.value));
+  check('平台最高方提示写明自动全域、无需配置', /全部区域/.test(platBuilt.hint) && /无需/.test(platBuilt.hint), platBuilt.hint);
+  T.PARTNERS[0].isPlatform = false;
+  // 切换合作方：旧区域若不在新主体范围内要丢弃，避免提交被服务端拒绝
+  T.replaceAll(T.PARTNERS, [
+    { id: 'PA-T', name: '测试主体有限公司', short: '测试主体', countyIds: ['C-A'], status: '合作中' },
+    { id: 'PA-O', name: '别家主体有限公司', short: '别家', countyIds: ['C-B'], status: '合作中' }
+  ]);
+  const switched = T.countyOptsForPartner('PA-O', ['C-A1'], false);
+  check('切换合作方后只保留新主体内的区域', switched.value.indexOf('C-A1') === -1, JSON.stringify(switched.value));
+  check('切换合作方后列新主体的区域', (switched.opts || []).some(o => o.v === 'C-B') && (switched.opts || []).every(o => o.v !== 'C-A1'), (switched.opts || []).map(o => o.v).join(','));
 }
 
 /* ---------------- 4. 编辑账号：手机号脱敏、留空不变 ---------------- */
@@ -138,7 +160,8 @@ section('[4] 编辑账号：手机号不用重填');
   check('说明写清留空即保留原号', /留空即保留原号/.test(ph.hint), ph.hint);
   const rg = fieldOf(cfg, 'countyIds');
   check('有数据区域字段且回填当前值', !!rg && JSON.stringify(rg.value) === JSON.stringify(['C-A1']), rg && rg.value);
-  check('区域选项只列本主体', (rg.opts || []).every(o => o.v !== 'C-B'), (rg.opts || []).map(o => o.v).join(','));
+  const rgBuilt = rg && rg.optsFrom ? rg.optsFrom.build('PA-T', rg.value, true) : { opts: [] };
+  check('区域选项只列本主体', (rgBuilt.opts || []).length > 0 && (rgBuilt.opts || []).every(o => o.v !== 'C-B'), (rgBuilt.opts || []).map(o => o.v).join(','));
   check('说明写清上级含下级、下级看不到上级', /上级区域自动含下级/.test(rg.hint) && /下级看不到上级/.test(rg.hint), rg.hint);
 }
 
