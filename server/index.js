@@ -146,7 +146,8 @@ function sanitizeUser(u, viewer) {
 function bootstrap(userId) {
   const db = DB.load();
   const user = userId ? DB.userOf(userId) : db.users[0];
-  const ours = R.isOurUser(user);
+  // 平台最高方（总部主体）与我方同口径：全域可见，不再按单主体 / 账号区域裁剪
+  const ours = R.isOurUser(user) || R.isPlatformUser(db, user);
   const partner = R.partnerOfUser(db, user);
 
   const pts = R.scopedPoints(db, user);
@@ -183,6 +184,8 @@ function bootstrap(userId) {
       tenantId: user.tenantId || '', stationIds: user.stationIds || [],
       // 账号的区域属性：空 = 本主体全部（主体级账号）；有值 = 只看这些区域（含下级）
       countyIds: R.userCountyIds(user),
+      // 平台最高方（总部主体）标记：该主体人员默认全域可见，不受区域配置限制
+      isPlatform: R.isPlatformUser(db, user),
       status: user.status || '启用',
       scope: R.scopeText(db, user) || user.scope || '',
       caps: (R.roleOf(db, user) || { caps: [] }).caps || []
@@ -616,7 +619,8 @@ route('GET', /^\/api\/partners\/([^/]+)$/, (req, res, m, q) => {
   const viewer = q.userId ? DB.userOf(q.userId) : db.users[0];
   const p = (db.partners || []).find(x => x.id === m[1]);
   if (!p) return bad(res, 'NO_PARTNER', '合作方不存在', 404);
-  if (!R.isOurUser(viewer) && viewer.partnerId !== p.id) {
+  // 我方与平台最高方可查看任意合作方主体；其余合作方账号只能看自己这一家
+  if (!R.isOurUser(viewer) && !R.isPlatformUser(db, viewer) && viewer.partnerId !== p.id) {
     return bad(res, 'FORBIDDEN', '只能查看本合作方主体（REQ-038）', 403);
   }
   // 详情页同样按账号范围裁剪：区域受限的合作方账号不该在这里看到别区域的人与站点
@@ -631,7 +635,9 @@ route('GET', /^\/api\/partners\/([^/]+)$/, (req, res, m, q) => {
   ok(res, {
     partner: p,
     // 合作方可见区域（管辖 + 下级）：小程序分配「数据区域」时要用到，只给本级会选不到下级
-    counties: db.counties.filter(c => R.partnerScopeCountyIds(db, p).indexOf(c.id) > -1),
+    // 平台最高方视同全域，直接给全部区域
+    counties: R.isPlatformPartner(p) ? db.counties
+      : db.counties.filter(c => R.partnerScopeCountyIds(db, p).indexOf(c.id) > -1),
     admin: staff.find(u => u.id === p.adminUserId) || null,
     staff,
     stations: sts,

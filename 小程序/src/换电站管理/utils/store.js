@@ -636,12 +636,14 @@ function done(data, extra) {
 // 数据范围与状态映射
 // ---------------------------------------------------------------------------
 
-/** 数据范围：合作方仅本合作方 + 所辖区县；我方按授权；租户不见点位 */
+/** 数据范围：合作方仅本合作方 + 所辖区县；平台最高方（总部主体）全域；我方按授权；租户不见点位 */
 function inScope(user, point) {
   if (!user || !point) return false;
   if (user.role === 'our') return true;
   if (user.role === 'partner') {
     const s = user.scope || {};
+    // 平台最高方（总部主体）人员默认查看全部区域数据，不受主体 / 区域限制
+    if (s.isPlatform) return true;
     const countyOk = !s.counties || s.counties.length === 0 || s.counties.indexOf(point.county) > -1;
     return point.partnerId === s.partnerId && countyOk;
   }
@@ -1275,6 +1277,8 @@ function listStations(user, keyword) {
       if (user.role === 'tenant') return s.cabinets.some(c => c.tenantId === user.scope.tenantId);
       if (user.role === 'our') return true;
       const scope = user.scope || {};
+      // 平台最高方（总部主体）默认查看全部区域站点
+      if (scope.isPlatform) return true;
       const countyOk = !scope.counties || scope.counties.indexOf(s.county) > -1;
       return s.partnerId === scope.partnerId && countyOk;
     })

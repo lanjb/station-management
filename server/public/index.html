@@ -2794,7 +2794,7 @@ function page_ledger() {
     body = '<div class="filters"><div class="field-inline">规则：<span class="chip blue">一个区县唯一合作方</span>（REQ-043，同区县第二家建档将被拒绝）</div>' +
       '<div class="sp"></div><button class="btn btn-sm" data-act="newPartner">新建合作方</button></div>' +
       tableHTML([
-        { t: '合作单元', render: r => '<b>' + partnerCountyNames(r).map(n => esc(n)).join('、') + '</b>' },
+        { t: '合作单元', render: r => '<b>' + esc(partnerCountyLabel(r)) + '</b>' + (partnerIsPlatform(r) ? '<div class="tt-s">平台最高方 · 全部区域</div>' : '') },
         { t: '合作方', render: r => esc(r.name) + '<div class="tt-s">合同主体 · ' + esc(r.short || '') + '</div>' },
         { t: '管理员', render: r => { const a = partnerAdminOf(r); return a ? esc(a.name) + '<div class="tt-s num">' + esc(a.phone) + '</div>' : '<span class="chip warn">未开通</span>'; } },
         { t: '合作范围', render: r => '<span class="sm mut">' + esc(r.scope) + '</span>' },
@@ -4957,6 +4957,21 @@ function partnerCountyNames(p) {
   return ids.length ? ids.map(countyNameOf) : [p.county].filter(Boolean);
 }
 function partnerStaffOf(p) { return USERS.filter(u => u.partnerId === (p && p.id)); }
+/** 平台最高方（总部主体）：主体上的标记，该主体人员默认全域可见，不用逐个配数据区域 */
+function partnerIsPlatform(p) { return !!(p && p.isPlatform); }
+/** 管辖区域的展示 chips：平台最高方显示「全部区域 · 平台最高方」 */
+function partnerRegionChips(p) {
+  if (partnerIsPlatform(p)) {
+    return '<span class="chip blue">全部区域</span>' +
+      '<span class="chip" title="平台最高方主体下的人员默认查看全部区域数据，不用逐个配置">平台最高方</span>';
+  }
+  return partnerCountyNames(p).map(n => '<span class="chip blue">' + esc(n) + '</span>').join(' ');
+}
+/** 管辖区域的纯文本（下拉选项 / 表格单元格用） */
+function partnerCountyLabel(p) {
+  if (partnerIsPlatform(p)) return '全部区域（平台最高方）';
+  return partnerCountyNames(p).join('、');
+}
 function partnerAdminOf(p) {
   if (!p) return null;
   return USERS.find(u => u.id === p.adminUserId) ||
@@ -4995,8 +5010,10 @@ function countyScopeOpts(partnerId, keepIds) {
   return opts;
 }
 
-/** 人员数据区域的展示文案：空 = 本主体全部区域 */
+/** 人员数据区域的展示文案：空 = 本主体全部区域；平台最高方主体自动全域 */
 function userRegionText(u) {
+  const p = PARTNERS.find(x => x.id === (u && u.partnerId));
+  if (partnerIsPlatform(p)) return '全部区域（平台方自动）';
   const ids = (u && u.countyIds) || [];
   if (!ids.length) return '本主体全部区域';
   return ids.map(countyNameOf).join('、');
@@ -5338,7 +5355,7 @@ function page_partner() {
       tableHTML([
         { t: '编码', cls: 'nowrap', render: r => '<span class="num b">' + esc(r.id) + '</span>' },
         { t: '合作方', render: r => '<b>' + esc(r.name) + '</b><div class="tt-s">' + esc(r.short) + ' · 合作起始 ' + esc(r.since || '—') + '</div>' },
-        { t: '管辖区域', render: r => partnerCountyNames(r).map(n => '<span class="chip blue">' + esc(n) + '</span>').join(' ') },
+        { t: '管辖区域', render: r => partnerRegionChips(r) },
         { t: '联系人', render: r => esc(r.contact || '—') + '<div class="tt-s num">' + esc(r.phone || '') + '</div>' },
         { t: '管理员', render: r => { const a = partnerAdminOf(r); return a ? '<b>' + esc(a.name) + '</b><div class="tt-s num">' + esc(a.phone) + '</div>' : '<span class="chip warn">未开通</span>'; } },
         { t: '站点 / 人员', cls: 'num', render: r => partnerStationsOf(r.id).length + ' / ' + partnerStaffOf(r).length },
@@ -5389,6 +5406,7 @@ function page_partner() {
           '看本主体、且在本账号数据区域内的全部业务数据',
           '区域未设 = 本主体全部区域（主体级账号）',
           '看不到任何别家主体的数据（按归属主体隔离）',
+          '平台最高方（总部主体）的人员默认查看全部区域数据，不用配置数据区域',
           '我方运营在全域可见，不受主体与区域限制'
         ]) +
         partRuleCard('合作方 · 管理员', [
@@ -5415,7 +5433,7 @@ function page_partner() {
   }
 
   return '<div class="page-hd"><div><div class="page-t">合作方与人员</div>' +
-    '<div class="page-d">合作方是四级台账的第二级：一个区县唯一合作方（REQ-043）。建档即开通管理员账号；管理员可管本主体人员与参与站点。<b>合作方三种角色的可见范围一致：只看所属主体</b>，角色只决定能不能改（REQ-038）。</div></div></div>' +
+    '<div class="page-d">合作方是四级台账的第二级：一个区县唯一合作方（REQ-043）。建档即开通管理员账号；管理员可管本主体人员与参与站点。<b>合作方三种角色的可见范围一致：只看所属主体</b>，角色只决定能不能改（REQ-038）。<b>平台最高方（总部主体）</b>：该主体人员默认查看全部区域数据，不用逐个配数据区域。</div></div></div>' +
     stats + '<div class="card mt18"><div class="tabbar">' + tabs + '</div>' + body + '</div>';
 }
 
@@ -5436,7 +5454,10 @@ function showPartnerPanel(id) {
       '<div class="card-bd"><dl class="dl">' +
         '<dt>合同主体</dt><dd>' + esc(p.name) + '</dd>' +
         '<dt>简称</dt><dd>' + esc(p.short) + '</dd>' +
-        '<dt>管辖区域</dt><dd>' + partnerCountyNames(p).map(n => '<span class="chip blue">' + esc(n) + '</span>').join(' ') + '</dd>' +
+        '<dt>管辖区域</dt><dd>' + partnerRegionChips(p) + '</dd>' +
+        '<dt>主体级别</dt><dd>' + (partnerIsPlatform(p)
+          ? '<span class="chip blue">平台最高方</span> <span class="mut xs">该主体人员默认查看全部区域数据，不用配置数据区域</span>'
+          : '合作方 <span class="mut xs">人员按所属主体 + 数据区域限定</span>') + '</dd>' +
         '<dt>合作范围</dt><dd>' + esc(p.scope || '—') + '</dd>' +
         '<dt>联系人</dt><dd>' + esc(p.contact || '—') + '　<span class="num">' + esc(p.phone || '') + '</span></dd>' +
         '<dt>合作起始</dt><dd class="num">' + esc(p.since || '—') + '</dd>' +
@@ -5497,20 +5518,29 @@ function openStaffDrawer(pid) {
   if (!p) return toast('请先选择合作方', 'bad');
   if (p.status !== '合作中') return toast('合作方状态为「' + p.status + '」，不能新增人员', 'bad');
   const sts = partnerStationsOf(p.id);
+  const plat = partnerIsPlatform(p);
   openDrawer({
     title: '新增人员 · ' + p.short,
-    sub: '人员除所属主体外还有<b>数据区域</b>：只看这些区域（含下级）的点位、站点、柜位与工单；不选 = 本主体全部区域。' +
-      '「参与站点」只影响派单与巡检分派。',
+    sub: plat
+      ? '该主体是<b>平台最高方</b>：新增人员默认查看<b>全部区域数据</b>，不用配置数据区域。' +
+        '「参与站点」只影响派单与巡检分派。'
+      : '人员除所属主体外还有<b>数据区域</b>：只看这些区域（含下级）的点位、站点、柜位与工单；不选 = 本主体全部区域。' +
+        '「参与站点」只影响派单与巡检分派。',
     fields: [
       { k: 'name', label: '姓名', req: true },
       { k: 'phone', label: '手机号', req: true, hint: '全站唯一，用于登录与接收通知' },
       { k: 'title', label: '岗位', type: 'select', opts: STAFF_TITLES.map(t => ({ v: t, t: t })), value: '选址员' },
-      {
-        k: 'countyIds', label: '数据区域', type: 'multi', value: [],
-        opts: countyScopeOpts(p.id),
-        hint: '上级区域自动含下级区域；不选 = 本主体全部区域',
-        empty: '不选 = ' + p.short + ' 全部区域（含下级）'
-      },
+      plat
+        ? {
+            k: 'countyIds', label: '数据区域', type: 'multi', value: [], opts: [],
+            empty: '全部区域（平台最高方自动，无需配置）'
+          }
+        : {
+            k: 'countyIds', label: '数据区域', type: 'multi', value: [],
+            opts: countyScopeOpts(p.id),
+            hint: '上级区域自动含下级区域；不选 = 本主体全部区域',
+            empty: '不选 = ' + p.short + ' 全部区域（含下级）'
+          },
       {
         k: 'stationIds', label: '参与站点', type: 'multi',
         opts: sts.map(s => ({ v: s.id, t: s.name + (s.state === '已启用' ? '' : '（' + s.state + '）') })),
@@ -5521,7 +5551,7 @@ function openStaffDrawer(pid) {
     submitText: '开通账号',
     onSubmit: v => API.push('POST', '/api/partners/' + p.id + '/staff', {
       name: v.name, phone: v.phone, title: v.title,
-      countyIds: v.countyIds || [], stationIds: v.stationIds
+      countyIds: plat ? [] : (v.countyIds || []), stationIds: v.stationIds
     }).then(d => {
       if (!d) return false;                       // 失败已 toast，抽屉保留
       toast('已开通 ' + v.name + '（' + v.title + '）', 'ok');
@@ -5550,13 +5580,21 @@ function openStaffEditor(id) {
     },
     { k: 'title', label: '岗位', type: 'select', opts: STAFF_TITLES.map(t => ({ v: t, t: t })), value: u.title || '选址员' }
   ];
+  const plat = partnerIsPlatform(p);
   if (canRange) {
-    fields.splice(2, 0, {
-      k: 'countyIds', label: '数据区域', type: 'multi', value: u.countyIds || [],
-      opts: countyScopeOpts(u.partnerId, u.countyIds || []),
-      hint: '不选 = 本主体全部区域；选了就只看这些区域，<b>上级区域自动含下级</b>',
-      empty: '不选 = ' + (p.short || '本主体') + ' 全部区域（含下级）'
-    });
+    if (plat) {
+      fields.splice(2, 0, {
+        k: 'countyIds', label: '数据区域', type: 'multi', value: [], opts: [],
+        empty: '全部区域（平台最高方自动，无需配置）'
+      });
+    } else {
+      fields.splice(2, 0, {
+        k: 'countyIds', label: '数据区域', type: 'multi', value: u.countyIds || [],
+        opts: countyScopeOpts(u.partnerId, u.countyIds || []),
+        hint: '不选 = 本主体全部区域；选了就只看这些区域，<b>上级区域自动含下级</b>',
+        empty: '不选 = ' + (p.short || '本主体') + ' 全部区域（含下级）'
+      });
+    }
     fields.push({
       k: 'stationIds', label: '参与站点', type: 'multi',
       opts: sts.map(s => ({ v: s.id, t: s.name })),
@@ -5576,7 +5614,7 @@ function openStaffEditor(id) {
       // 只有真的换了号才提交：原号已在表单里，原样提交会被当成「改号」（旧号失效 + 留痕）
       if (v.phone && v.phone !== u.phoneFull) body.phone = v.phone;
       if (canRange) {
-        body.countyIds = v.countyIds || [];
+        body.countyIds = plat ? [] : (v.countyIds || []);
         body.stationIds = v.stationIds || [];
       }
       return API.push('PUT', '/api/users/' + u.id, body).then(d => {
@@ -6068,6 +6106,11 @@ const ACTIONS = {
           k: 'status', label: '状态', type: 'select',
           opts: [{ v: '合作中', t: '合作中' }, { v: '待启用', t: '待启用' }], value: '合作中'
         },
+        {
+          k: 'isPlatform', label: '平台最高方', type: 'radio',
+          opts: [{ v: '0', t: '否' }, { v: '1', t: '是' }], value: '0',
+          hint: '设为平台最高方（总部主体）后，该主体下全部人员默认查看全部区域数据，不用逐个配置数据区域；全库只能设一家'
+        },
         { k: 'adminName', label: '管理员姓名', req: true, ph: '该合作方第一负责人' },
         { k: 'adminPhone', label: '管理员手机号', req: true, ph: '全站唯一，用于登录与接收通知' }
       ],
@@ -6076,6 +6119,7 @@ const ACTIONS = {
         name: v.name, short: v.short, countyIds: v.countyIds,
         contact: v.contact || v.adminName, phone: v.phone || v.adminPhone,
         scope: v.scope, since: v.since, status: v.status,
+        isPlatform: v.isPlatform === '1',
         adminName: v.adminName, adminPhone: v.adminPhone
       }).then(d => {
         if (!d) return false;
@@ -6115,12 +6159,18 @@ const ACTIONS = {
           k: 'status', label: '状态', type: 'select',
           opts: [{ v: '合作中', t: '合作中' }, { v: '待启用', t: '待启用' }, { v: '已终止', t: '已终止' }],
           value: p.status || '合作中'
+        },
+        {
+          k: 'isPlatform', label: '平台最高方', type: 'radio',
+          opts: [{ v: '0', t: '否' }, { v: '1', t: '是' }], value: p.isPlatform ? '1' : '0',
+          hint: '设为平台最高方（总部主体）后，该主体下全部人员默认查看全部区域数据，不用逐个配置数据区域；全库只能设一家'
         }
       ],
       submitText: '保存',
       onSubmit: v => API.push('PUT', '/api/partners/' + p.id, {
         name: v.name, short: v.short, countyIds: v.countyIds,
-        contact: v.contact, phone: v.phone, scope: v.scope, since: v.since, status: v.status
+        contact: v.contact, phone: v.phone, scope: v.scope, since: v.since, status: v.status,
+        isPlatform: v.isPlatform === '1'
       }).then(x => {
         if (!x) return false;
         toast('合作方已更新', 'ok');
@@ -6142,7 +6192,7 @@ const ACTIONS = {
       sub: '我方代建账号时须先选定所属合作方，人员只能绑定一个主体。',
       fields: [{
         k: 'partnerId', label: '所属合作方', type: 'select',
-        opts: pool.map(p => ({ v: p.id, t: p.short + ' · ' + partnerCountyNames(p).join('、') }))
+        opts: pool.map(p => ({ v: p.id, t: p.short + ' · ' + partnerCountyLabel(p) }))
       }],
       submitText: '下一步',
       onSubmit: v => { setTimeout(() => openStaffDrawer(v.partnerId), 60); return true; }

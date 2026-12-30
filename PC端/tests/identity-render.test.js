@@ -87,9 +87,19 @@ const CASES = [
 ];
 
 (async () => {
+  // 2026-12-30：PA-01 杭州巧储是平台最高方（总部主体），人员默认全域可见。
+  // 临时库显式打标，保证无论从 db.json 还是 seed 起库，都按新口径测。
+  try {
+    const f = process.env.DATA_FILE;
+    const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+    const pa = (j.partners || []).find(p => p.id === 'PA-01');
+    if (pa) { pa.isPlatform = true; fs.writeFileSync(f, JSON.stringify(j)); }
+  } catch (e) { /* 无库文件时由 seed 兜底，下面 boot 会报错 */ }
+
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   BASE = 'http://127.0.0.1:' + server.address().port;
 
+  let platSizes = null;
   for (const [uid, label] of CASES) {
     console.log('\n[' + uid + '] ' + label);
     let d;
@@ -130,15 +140,27 @@ const CASES = [
     }
     if (uid === 'U04') {
       check('合作方管理员可见合作方与人员页', T.routeAllowed('partner'));
-      // 合作方管理员只能看到本主体
-      check('只返回本合作方主体', d.partners.length === 1 && d.partners[0].id === 'PA-01', d.partners.length);
-      check('人员只含本主体', d.users.every(u => u.partnerId === 'PA-01'));
+      // 2026-12-30 新口径：杭州巧储是平台最高方（总部主体），人员默认全域可见
+      check('平台方管理员：viewer.isPlatform = true', d.viewer.isPlatform === true);
+      check('平台方管理员可见全部合作方主体（≥2 家）', d.partners.length >= 2, d.partners.map(p => p.id));
+      check('平台方人员含别家主体', d.users.some(u => u.partnerId !== 'PA-01'));
+      check('平台方点位为全量（≥22）', d.points.length >= 22, d.points.length);
+      platSizes = { points: d.points.length, stations: d.stations.length };
     }
     if (uid === 'U06') {
-      // 现场人员只被裁剪到负责的站点（U06 负责 2 个）。业务数据清空时这里是 0，
-      // 断言用 ≤2 而不是 ==2：测的是「裁剪生效」，不是「库里一定有几个站点」。
-      check('站点裁剪为负责的范围（≤2 个）', d.stations.length <= 2, d.stations.map(s => s.id));
-      check('点位裁剪后少于全量', d.points.length < 22, d.points.length);
+      // 平台方现场人员与管理员同口径（全域），不再按负责站点 / 本人上报裁剪
+      check('平台方现场人员同样是全量（与管理员同条数）',
+        !!platSizes && d.points.length === platSizes.points && d.stations.length === platSizes.stations,
+        { cur: { p: d.points.length, s: d.stations.length }, plat: platSizes });
+    }
+    if (uid === 'U09') {
+      // 普通合作方口径不变：只看本主体（PA-02），跨主体隔离仍生效
+      check('普通合作方只返回本主体（PA-02）',
+        d.partners.length === 1 && d.partners[0].id === 'PA-02' &&
+        d.points.every(p => p.partnerId === 'PA-02') &&
+        d.users.every(u => !u.partnerId || u.partnerId === 'PA-02'),
+        { partners: d.partners.map(p => p.id), points: d.points.length });
+      check('普通合作方点位不超过全量', d.points.length <= 80, d.points.length);
     }
   }
 

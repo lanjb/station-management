@@ -149,6 +149,8 @@ function fromServer(u) {
     scope: {
       partnerId: u.partnerId || null,
       tenantId: u.tenantId || null,
+      // 平台最高方（总部主体）：该主体人员默认查看全部区域数据，不受主体/区域裁剪
+      isPlatform: !!u.isPlatform,
       // 账号的区域属性：空 = 本主体全部（主体级账号）；有值 = 只看这些区域（含下级）
       countyIds: u.countyIds || [],
       counties: u.counties || [],
@@ -230,6 +232,7 @@ function syncViewer(v) {
   const key = u => [
     u.role || '',
     u.partnerId || (u.scope && u.scope.partnerId) || '',
+    (u.scope && u.scope.isPlatform) ? 'platform' : '',
     (u.stationIds || (u.scope && u.scope.stations) || []).join(','),
     (u.caps || []).join(',')
   ].join('|');

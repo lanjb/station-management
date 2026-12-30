@@ -37,6 +37,19 @@ function isPartnerAdmin(user) { return !!user && user.role === 'partner_admin'; 
 function isPartnerStaff(user) { return !!user && user.role === 'partner_staff'; }
 function isOurUser(user) { return !!user && OUR_ROLES.indexOf(user.role) > -1; }
 
+/**
+ * 平台最高方（2026-12-30）：总部主体（如杭州巧储）的公司级标记。
+ * 该主体下的人员默认查看全部区域数据，不需要给每个人配「数据区域」；
+ * 写法上按「归属主体」判，新加人员自动生效，不靠逐个账号配置。
+ */
+function isPlatformPartner(p) { return !!(p && p.isPlatform); }
+function isPlatformUser(db, user) {
+  if (!isPartnerUser(user)) return false;
+  return isPlatformPartner(partnerOfUser(db, user));
+}
+/** 全域可见身份：我方账号 + 平台方合作方账号（读范围一致，能做什么仍由角色 caps 决定） */
+function isUniversalUser(db, user) { return isOurUser(user) || isPlatformUser(db, user); }
+
 /** 租户可见站点：其已租柜位所在站点（外键判断，不看 scope 文案） */
 function tenantStationIds(db, user) {
   const cabs = (db.cabinets || []).filter(c => c.tenantId === user.tenantId);
@@ -138,6 +151,7 @@ function objCountyId(db, obj) {
  */
 function inUserRegion(db, user, obj) {
   if (!isPartnerUser(user)) return true;
+  if (isPlatformUser(db, user)) return true;   // 平台最高方：全域，不看区域配置
   const scope = userScopeCountyIds(db, user);
   if (!scope.length) return true;
   const cid = objCountyId(db, obj);
@@ -155,6 +169,10 @@ function scopeText(db, user) {
     const scope = userScopeCountyIds(db, user);
     const pts = scopedPoints(db, user).length;
     const sts = scopedStations(db, user).length;
+    // 平台最高方：主体级标记，人员自动全域可见，不看账号上的区域配置
+    if (isPlatformPartner(p)) {
+      return '平台方 · ' + p.short + ' · 全部区域（点位 ' + pts + ' / 站点 ' + sts + '）';
+    }
     const head = '合作方 · ' + p.short;
     // 主体级账号：没有区域属性，看本主体全部
     if (!own.length) {
@@ -187,6 +205,7 @@ function scopeText(db, user) {
  */
 function scopedPoints(db, user) {
   if (!user) return [];
+  if (isUniversalUser(db, user)) return db.points || [];
   if (isPartnerUser(user)) {
     if (!user.partnerId) return [];
     return (db.points || []).filter(pt =>
@@ -200,6 +219,7 @@ function scopedPoints(db, user) {
 }
 function scopedStations(db, user) {
   if (!user) return [];
+  if (isUniversalUser(db, user)) return db.stations || [];
   if (isPartnerUser(user)) {
     if (!user.partnerId) return [];
     // 与点位同一口径：归属本主体、且在本账号区域内
@@ -214,7 +234,7 @@ function scopedStations(db, user) {
 }
 function scopedOrders(db, user) {
   const stIds = scopedStations(db, user).map(s => s.id);
-  if (isOurUser(user)) return db.orders || [];
+  if (isUniversalUser(db, user)) return db.orders || [];
   return (db.orders || []).filter(o =>
     stIds.includes(o.stationId) ||
     // 指派给自己的工单：站点不在本主体（跨主体协同）也要能处理，与角色无关
@@ -222,16 +242,16 @@ function scopedOrders(db, user) {
 }
 function scopedInspections(db, user) {
   const stIds = scopedStations(db, user).map(s => s.id);
-  if (isOurUser(user)) return db.inspections || [];
+  if (isUniversalUser(db, user)) return db.inspections || [];
   return (db.inspections || []).filter(i => stIds.includes(i.stationId));
 }
 function scopedContracts(db, user) {
   const stIds = scopedStations(db, user).map(s => s.id);
-  if (isOurUser(user)) return db.contracts || [];
+  if (isUniversalUser(db, user)) return db.contracts || [];
   return (db.contracts || []).filter(c => stIds.includes(c.stationId));
 }
 function scopedBills(db, user) {
-  if (isOurUser(user)) return db.bills || [];
+  if (isUniversalUser(db, user)) return db.bills || [];
   if (user && user.role === 'tenant') {
     const cabIds = (db.cabinets || []).filter(c => c.tenantId === user.tenantId).map(c => c.id);
     return (db.bills || []).filter(b => b.tenantId === user.tenantId || cabIds.includes(b.cabinetId));
@@ -240,7 +260,7 @@ function scopedBills(db, user) {
   return (db.bills || []).filter(b => stIds.includes(b.stationId));
 }
 function scopedMeters(db, user) {
-  if (isOurUser(user)) return db.meters || [];
+  if (isUniversalUser(db, user)) return db.meters || [];
   const stIds = scopedStations(db, user).map(s => s.id);
   return (db.meters || []).filter(m => {
     if (m.stationId) return stIds.includes(m.stationId);
@@ -258,7 +278,7 @@ function scopedMeters(db, user) {
  */
 function scopedUsers(db, user) {
   if (!user) return [];
-  if (isOurUser(user)) return db.users || [];
+  if (isUniversalUser(db, user)) return db.users || [];
   if (isPartnerUser(user)) {
     const scope = userScopeCountyIds(db, user);
     return (db.users || []).filter(u => {
@@ -273,7 +293,7 @@ function scopedUsers(db, user) {
   return (db.users || []).filter(u => u.id === user.id);
 }
 function scopedLogs(db, user) {
-  if (isOurUser(user)) return db.logs || [];
+  if (isUniversalUser(db, user)) return db.logs || [];
   return (db.logs || []).filter(l => l.who === user.name);
 }
 
@@ -745,6 +765,11 @@ function validateNewPartner(db, input, excludePartnerId) {
   if (input.status && ENUM.PARTNER_STATUS.indexOf(input.status) === -1) {
     errs.push('合作方状态取值不在字典内：' + input.status);
   }
+  // 平台最高方全库只能有一家：总部主体唯一，否则「谁看全域」说不清
+  if (input.isPlatform) {
+    const other = (db.partners || []).find(p => p.id !== excludePartnerId && p.isPlatform);
+    if (other) errs.push('平台最高方只能设一家，当前已是：' + (other.short || other.name));
+  }
   return errs;
 }
 
@@ -801,6 +826,7 @@ module.exports = {
   sameSiteName, normSiteName,
   PARTNER_ROLES, OUR_ROLES,
   isPartnerUser, isPartnerAdmin, isPartnerStaff, isOurUser,
+  isPlatformPartner, isPlatformUser, isUniversalUser,
   partnerOfUser, partnerStationIds, tenantStationIds, scopeText,
   countyOwnerId, ownerPartnerId,
   userCountyIds, userScopeCountyIds, objCountyId, inUserRegion, badUserCounties,

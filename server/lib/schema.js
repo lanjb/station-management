@@ -103,6 +103,8 @@ const ENTITIES = {
       scope: { type: 'string' },
       // 合作方管理员账号（合作方建档时自动开通，可管理本主体人员与数据范围）
       adminUserId: { type: 'string', ref: 'users' },
+      // 平台最高方（总部主体）：该主体下的人员默认查看全部区域数据，不用逐个配数据区域
+      isPlatform: { type: 'boolean' },
       status: { type: 'enum', values: ENUM.PARTNER_STATUS, required: true },
       since: { type: 'date' },
       createdAt: { type: 'datetime' },

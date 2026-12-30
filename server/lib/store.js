@@ -120,6 +120,8 @@ function guard(user, cap) {
 function assertRegion(user, obj, what) {
   if (!R.isPartnerUser(user)) return;
   const d = load();
+  // 平台最高方：全域数据可见可管，不受归属主体与区域限制（能力仍由角色 caps 决定）
+  if (R.isPlatformUser(d, user)) return;
   const label = what || '该数据';
   const owner = R.ownerPartnerId(d, obj);
   if (user.partnerId && owner && owner !== user.partnerId) {
@@ -314,7 +316,8 @@ function submitPoint(user, input, source) {
   guard(user, 'point.submit');
 
   // 合作方只能报本主体管辖区域内的点位（按 partnerId / countyIds 外键，不解析文案）
-  if (R.isPartnerUser(user)) {
+  // 平台最高方（总部主体）人员默认全域，可选任意区域，不按本主体管辖区域限制
+  if (R.isPartnerUser(user) && !R.isPlatformUser(d, user)) {
     if (!user.partnerId) throw R.fail('FORBIDDEN', '当前账号未绑定合作方主体');
     const partner = (d.partners || []).find(p => p.id === user.partnerId);
     if (!partner) throw R.fail('FORBIDDEN', '所属合作方不存在');
@@ -448,7 +451,11 @@ function submitPoint(user, input, source) {
     powerAcc: power.powerAcc,
     powerAt: power.powerAt,
     countyId: input.countyId,
-    partnerId: input.partnerId || (ownerPartner && ownerPartner.id) || county.partnerId,
+    // 平台最高方代报别家区域时，归属按所选区域的主体走（不能一律挂到自己主体上）；
+    // 普通合作方维持原口径：客户端带 partnerId 优先，其次区域归属。
+    partnerId: R.isPlatformUser(d, user)
+      ? ((ownerPartner && ownerPartner.id) || R.countyOwnerId(d, input.countyId) || county.partnerId)
+      : (input.partnerId || (ownerPartner && ownerPartner.id) || county.partnerId),
     lng: Number(input.lng), lat: Number(input.lat),
     acc: Number(input.acc) || 0,
     stage: '初选', planResult: '', archive: '', received: false,
@@ -496,7 +503,8 @@ function revisePoint(user, id, input, source) {
   assertRegion(user, p, '该点位');
 
   // 数据范围与上报同口径：合作方只能改本主体点位；现场人员只改本人上报的那条
-  if (R.isPartnerUser(user)) {
+  // 平台最高方全域可管（报错文案/归属限制对平台方不生效）
+  if (R.isPartnerUser(user) && !R.isPlatformUser(d, user)) {
     if (!user.partnerId || p.partnerId !== user.partnerId) {
       throw R.fail('FORBIDDEN', '该点位不属于本合作方，不能修改');
     }
@@ -619,7 +627,7 @@ function deletePoint(user, id, input, source) {
   assertRegion(user, p, '该点位');
 
   // 数据范围与上报、修订同口径：合作方只动本主体；现场人员只动本人上报的那条
-  if (R.isPartnerUser(user)) {
+  if (R.isPartnerUser(user) && !R.isPlatformUser(d, user)) {
     if (!user.partnerId || p.partnerId !== user.partnerId) {
       throw R.fail('FORBIDDEN', '该点位不属于本合作方，不能删除');
     }
@@ -1488,6 +1496,8 @@ function createPartner(user, input) {
     contact: String(input.adminName || input.contact || '').trim(),
     phone: String(input.adminPhone || input.phone || '').trim(),
     scope: input.scope || (names.join('、') + '全域（换电柜场地 / 供电）'),
+    // 平台最高方（总部主体）：人员自动全域可见，不需要逐个配数据区域
+    isPlatform: !!input.isPlatform,
     adminUserId: adminId,
     status: input.status || '合作中',
     since: input.since || now().slice(0, 10),
@@ -1550,6 +1560,8 @@ function updatePartner(user, id, patch) {
     scope: patch.scope !== undefined ? String(patch.scope).trim() : p.scope,
     status: patch.status || p.status,
     since: patch.since || p.since,
+    // 平台最高方标记：勾选后该主体下全部人员自动查看全部区域数据（读全域，能做什么仍按角色）
+    isPlatform: patch.isPlatform !== undefined ? !!patch.isPlatform : !!p.isPlatform,
     countyIds: Array.isArray(patch.countyIds) && patch.countyIds.length ? patch.countyIds.slice() : (p.countyIds || [p.countyId])
   };
   next.countyId = next.countyIds[0];
@@ -1971,6 +1983,36 @@ function issueSession(u, label, source) {
   const tok = AUTH.sign(u.id);
   // 小程序端用 counties（区域名）做本地范围判定，必须给「账号实际可见的区域」：
   // 只给主体管辖区域的话，区域受限账号会把自己范围内的点位判成越界而隐藏。
+  // 平台最高方：默认全域，与 admin 同口径（counties 空 = 无固定管辖范围，可选全部区域；
+  // 小程序上报页据此不锁区域，账号上的区域配置也不生效）
+  if (R.isPlatformUser(d, u)) {
+    return {
+      token: tok.token,
+      exp: tok.exp,
+      userId: u.id,
+      user: {
+        id: u.id,
+        name: u.name,
+        role: u.role,
+        partnerRole: u.partnerRole || '',
+        partnerId: u.partnerId || '',
+        tenantId: u.tenantId || '',
+        countyIds: R.userCountyIds(u),
+        stationIds: (u.stationIds || []).slice(),
+        status: u.status,
+        title: u.title || '',
+        org: partner ? partner.short || partner.name : '我方',
+        isPlatform: true,
+        username: u.username || '',
+        phone: R.maskPhone(u.phone),
+        scope: R.scopeText(d, u) || u.scope || '',
+        counties: [],
+        caps: role.caps || [],
+        last: u.last,
+        hasPassword: !!u.passwordHash
+      }
+    };
+  }
   const myCountyIds = R.userScopeCountyIds(d, u);
   const effCountyIds = myCountyIds.length ? myCountyIds
     : (partner ? R.partnerScopeCountyIds(d, partner) : []);
@@ -1991,6 +2033,8 @@ function issueSession(u, label, source) {
       title: u.title || '',
       // 展示用：所属主体名称（合作方简称 / 租户名 / 我方）
       org: partner ? partner.short || partner.name : tenant ? tenant.name : '我方',
+      // 平台最高方（总部主体）标记：小程序/PC 的本地范围判定据此放行全域
+      isPlatform: R.isPlatformUser(d, u),
       username: u.username || '',
       phone: R.maskPhone(u.phone),
       scope: R.scopeText(d, u) || u.scope || '',
@@ -2246,7 +2290,8 @@ function listRegions(user) {
   const d = load();
   let rows = d.counties || [];
   let inheritedIds = [];
-  if (!R.isOurUser(user)) {
+  // 我方与平台最高方都看全部区域（平台方是总部主体，不受单主体管辖区域限制）
+  if (!R.isUniversalUser(d, user)) {
     const p = R.partnerOfUser(d, user);
     const scope = p ? R.partnerScopeCountyIds(d, p) : [];
     const own = p ? R.partnerCountyIds(p) : [];

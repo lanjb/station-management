@@ -79,9 +79,20 @@ async function main() {
     console.log('\n结果：' + pass + ' 通过 / ' + fail + ' 失败');
     process.exit(1);
   }
+  // 身份以登录返回为准（含服务端裁剪后的 counties）：DEMO 样例里写死的范围只是演示值。
+  // 2026-12-30 起杭州巧储（PA-01）是平台最高方，该账号 counties 下发为空 = 全域可选。
+  const loginUser = (lg.data && lg.data.user) || {};
+  const realUser = Object.assign({}, user, {
+    scope: Object.assign({}, user.scope, {
+      partnerId: loginUser.partnerId || null,
+      counties: loginUser.counties || [],
+      isPlatform: !!loginUser.isPlatform
+    })
+  });
+  const isPlatform = !!loginUser.isPlatform;
 
   console.log('\n[1] 链路连通');
-  const linked = await api.refresh(user, true);
+  const linked = await api.refresh(realUser, true);
   check('连上线上统一库', linked === true, api.linkInfo());
   check('链路状态 online', api.linkState() === 'online', api.linkInfo());
   check('请求 URL 已带 sharecode', reqLog.length > 0 && reqLog[0].indexOf('sharecode=') > -1, reqLog.slice(0, 1));
@@ -93,16 +104,21 @@ async function main() {
   }
 
   console.log('\n[2] 读到的是线上统一库（与 PC 端同一份）');
-  const pts = await api.listPoints(user, {});
+  const pts = await api.listPoints(realUser, {});
   check('点位列表可读', pts && pts.ok === true, pts && pts.code);
   const rows = (pts && pts.data && (pts.data.list || pts.data.rows)) || (pts && pts.data) || [];
   const list = Array.isArray(rows) ? rows : [];
-  // 业务数据可能已被清空（准备录真实数据），所以断言「不越界」而不是「必须有 N 个」
-  check('合作方身份只看到本方点位（数据范围生效）', list.length <= 22, list.length);
+  const localDb = store.db();
+  // 平台最高方（杭州巧储）默认全域；普通合作方仍按主体 + 区域裁剪
+  if (isPlatform) {
+    check('平台最高方身份：默认全域点位（不按本主体/区域裁剪）',
+      list.length === localDb.points.length, { local: localDb.points.length, remote: list.length });
+  } else {
+    check('合作方身份只看到本方点位（数据范围生效）', list.length <= 22, list.length);
+  }
 
   // 关键证据：回灌后本机数据仓里的点位应与该身份在服务端可见的点位一致，
   // 说明小程序拿到的不是自己那套演示数据，而是 PC 端同一个库（差异仅来自按身份裁剪）。
-  const localDb = store.db();
   check('本机视图层已回灌统一库数据（同身份点数一致）',
     localDb.points.length === list.length,
     { local: localDb.points.length, remote: list.length });
@@ -119,14 +135,14 @@ async function main() {
     Array.isArray(allRows) && allRows.length >= partnerCount,
     { mine: (allRows && allRows.length) || 0, partner: partnerCount });
 
-  const stations = await api.listStations(user, '');
+  const stations = await api.listStations(realUser, '');
   check('站点列表可读', stations && stations.ok === true, stations && stations.code);
 
-  const orders = await api.listWorkorders(user, 'todo');
+  const orders = await api.listWorkorders(realUser, 'todo');
   check('工单列表可读', orders && orders.ok === true, orders && orders.code);
 
   console.log('\n[3] 写通路可达（缺参请求应被服务端以 JSON 拒绝，而不是 403 网关页）');
-  const bad = await api.submitPoint(user, { name: '', address: '' });
+  const bad = await api.submitPoint(realUser, { name: '', address: '' });
   check('写接口返回业务化拒绝', bad && bad.ok === false && !!bad.code, bad);
   check('链路仍判定为 online（业务拒绝不等于离线）', api.linkState() === 'online', api.linkInfo());
 
