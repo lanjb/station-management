@@ -569,6 +569,13 @@ route('POST', /^\/api\/stations\/([^/]+)\/activate$/, async (req, res, m) => {
   ok(res, DB.activateStation(user, m[1], body.source || 'PC'));
 });
 
+/** 调整站点柜位数量（落柜数 N）：增减柜位并同步柜位明细，已租柜位不可移除 */
+route('POST', /^\/api\/stations\/([^/]+)\/cabinets$/, async (req, res, m) => {
+  const body = await readBody(req);
+  const user = who(req, body);
+  ok(res, DB.adjustStationN(user, m[1], body, body.source || 'PC'));
+});
+
 /* --- 工单 --- */
 route('POST', /^\/api\/orders\/([^/]+)\/dispatch$/, async (req, res, m) => {
   const body = await readBody(req);

@@ -1607,7 +1607,8 @@ const STATION_STATE = {
 const CAB_STATE = {
   '已租': { pill: 'p-blue', txt: '已租' },
   '可租赁': { pill: 'p-green', txt: '可租赁' },
-  '未启用': { pill: 'p-grey', txt: '未启用' }
+  '未启用': { pill: 'p-grey', txt: '未启用' },
+  '停用': { pill: 'p-amber', txt: '停用' }
 };
 /* ==========================================================================
  * 应用层 1/2：通用组件、路由、导航、工作台、台账、初选接收
@@ -3432,7 +3433,7 @@ function stationDetail(s) {
       '<dt>现场坐标</dt><dd class="num">' + Number(s.lng).toFixed(6) + ', ' + Number(s.lat).toFixed(6) + '　<span class="mut xs">GCJ-02</span>' +
         '　<button class="link-btn sm" data-act="openMap" data-pid="' + (s.pointId || '') + '" data-lng="' + Number(s.lng).toFixed(6) +
         '" data-lat="' + Number(s.lat).toFixed(6) + '" data-name="' + esc(s.name) + '">地图</button></dd>' +
-      '<dt>落柜数 N</dt><dd><b>' + s.N + '</b> 台　<span class="mut xs">应付场租与空置成本均按 N 计，不按已租数</span></dd>' +
+      '<dt>落柜数 N</dt><dd><b>' + s.N + '</b> 台　<span class="mut xs">应付场租与空置成本均按 N 计，不按已租数；调整入口在右侧「柜位总数」</span></dd>' +
       '<dt>启用时间</dt><dd class="num">' + esc(s.state === '已启用' ? s.opened : '未启用') + '</dd>' +
       '<dt>绑定点位</dt><dd>' + (s.pointId ? esc((pointById(s.pointId) || {}).code || s.pointId) : '<span class="mut">—</span>') + '</dd>' +
     '</dl></div></div>' +
@@ -3447,7 +3448,10 @@ function stationDetail(s) {
 
   const side = '<div class="card"><div class="card-hd"><div class="card-t">租赁与计费</div></div><div class="card-bd">' +
       '<dl class="dl">' +
-        '<dt>柜位总数</dt><dd>' + s.N + ' 台</dd>' +
+        '<dt>柜位总数</dt><dd><b>' + s.N + '</b> 台' +
+          (can('station.activate')
+            ? '　<button class="link-btn sm" data-act="adjustStationN" data-id="' + s.id + '">调整</button>'
+            : '') + '</dd>' +
         '<dt>可租 / 已租</dt><dd>' + s.rentable + ' / ' + s.rented + ' 台</dd>' +
         '<dt>出租率</dt><dd>' + rate + '%<span class="mut xs">（按已租 ÷ N）</span></dd>' +
         '<dt>空置成本</dt><dd>' + money(vacancyCost(s.rentable, s.rented)) + '<div class="xs mut">空置柜位按 N × R_in 单列，不抹平</div></dd>' +
@@ -6969,6 +6973,51 @@ const ACTIONS = {
     log('启用站点（N=' + st.N + '）', st.code);
     render(); toast('站点已启用，' + st.N + ' 个柜位转为可租赁', 'ok');
     showStationPanel(st.id);
+  },
+
+  /**
+   * 调整站点柜位数量（落柜数 N）。
+   * 不只是改一个数字：增加会补建柜位记录，减少会移除空闲柜位（可租赁 / 未启用）；
+   * 已租 / 在租约中的柜位不能移除，减到低于在租数会被服务端拒绝。
+   */
+  adjustStationN: async d => {
+    if (!can('station.activate')) return toast('当前身份无调整柜位数量权限', 'bad');
+    await API.pull(true);
+    const st = stationById(d.id);
+    if (!st) return toast('站点不存在（页面数据已过期，请刷新后重试）', 'bad');
+    const cabs = cabinetsOf(st.id);
+    const locked = cabs.filter(c => c.state === '已租' || c.tenant || c.contract);
+    const minN = Math.max(1, locked.length);
+    openDrawer({
+      title: '调整柜位数量 · ' + st.name,
+      sub: '改的是站点的<b>柜位总数（落柜数 N）</b>：增加会补建柜位，减少会移除空闲柜位（可租赁 / 未启用），' +
+        '落柜数 N、可租 / 已租、出租率与柜位明细同步刷新。' +
+        (locked.length
+          ? '<b>已租 / 占用柜位 ' + locked.length + ' 个不能移除</b>，最多只能减到 ' + minN + ' 个。'
+          : '当前没有已租柜位，可在 1–20 之间调整。'),
+      fields: [
+        { k: 'N', label: '柜位总数', type: 'number', req: true, value: String(st.N),
+          hint: '1–20 的整数；当前柜位明细 ' + cabs.length + ' 个' + (locked.length ? '，已租 / 占用 ' + locked.length + ' 个' : '') }
+      ],
+      submitText: '保存调整',
+      onSubmit: v => {
+        const N = Number(v.N);
+        if (!Number.isInteger(N) || N < 1 || N > 20) return '柜位数量请填 1–20 的整数';
+        if (N === st.N && N === cabs.length) return '柜位数量没有变化';
+        if (N < minN) return '还有 ' + locked.length + ' 个已租 / 占用柜位不能移除，柜位数量最多只能减到 ' + minN + ' 个';
+        return API.push('POST', '/api/stations/' + encodeURIComponent(st.id) + '/cabinets', { N })
+          .then(x => {
+            if (!x) return false;
+            const bits = [];
+            if (x.added) bits.push('新增 ' + x.added + ' 个柜位');
+            if (x.removed) bits.push('移除 ' + x.removed + ' 个柜位');
+            toast('柜位总数已调整为 ' + N + ' 个' + (bits.length ? '，' + bits.join('、') : '') +
+              '；落柜数 N 与柜位明细已同步', 'ok');
+            showStationPanel(st.id);
+            return true;
+          });
+      }
+    });
   },
 
   newContract: () => {

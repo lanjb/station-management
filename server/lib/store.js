@@ -1370,6 +1370,110 @@ function activateStation(user, id, source) {
   return { station: st, cabinets: cabs.length };
 }
 
+/**
+ * 调整站点柜位数量（落柜数 N）
+ *
+ * 站点的柜位总数（N）建站后并非一成不变：现场加装 / 撤柜都要能改，
+ * 而且改 N 不能只改数字——「柜位明细」里得有对应的柜位记录，否则
+ * 台账、空置成本与租赁合同算的是两套数。
+ *
+ * 规则：
+ *   - 增：按现有最大柜位序号继续补柜位；已启用站点补的柜位直接「可租赁」，未启用站点补「未启用」；
+ *   - 减：只移除空闲柜位（可租赁 / 未启用），从序号最大的开始移除；
+ *     已租、带租户/合同或存在生效中合同的柜位不能移除，减到低于在租数直接拒绝；
+ *   - 同步 station.N 与 station.rentable，写操作日志与点位轨迹。
+ */
+function adjustStationN(user, id, input, source) {
+  const d = load();
+  guard(user, 'station.activate');
+  const st = findStation(id);
+  assertRegion(user, st, '站点');
+
+  const N = Number(input && input.N);
+  if (!Number.isInteger(N) || N < 1 || N > 20) throw R.fail('INVALID', '柜位数量请填 1–20 的整数');
+
+  const cabs = d.cabinets.filter(c => c.stationId === st.id);
+  const cur = cabs.length;
+  const beforeN = Number(st.N) || 0;
+  if (N === cur && beforeN === N) return { station: st, cabinets: cabs, added: 0, removed: 0, changed: false };
+
+  // 在租 / 占用：已租、挂了租户或合同、或仍有生效中合同引用的柜位都不能被移除
+  const activeCt = new Set((d.contracts || []).filter(ct => ct.status === '生效中').map(ct => ct.cabinetId));
+  const locked = cabs.filter(c => c.state === '已租' || !!c.tenantId || !!c.contractId || activeCt.has(c.id));
+  const removable = cabs.filter(c => locked.indexOf(c) === -1);
+
+  const toRemove = Math.max(0, cur - N);
+  const toAdd = Math.max(0, N - cur);
+
+  if (toRemove > removable.length) {
+    const minN = cur - removable.length;
+    throw R.fail('IN_USE',
+      '还有 ' + locked.length + ' 个已租 / 占用柜位不能移除，柜位数量最多只能减到 ' + minN + ' 个（当前 ' + cur + ' 个）');
+  }
+
+  // 减少：从柜位序号最大的空闲柜位开始移除
+  const seqOf = c => Number((/-C(\d+)$/.exec(String(c.code || '')) || [])[1]) || 0;
+  const rmIds = removable.slice().sort((a, b) => seqOf(b) - seqOf(a)).slice(0, toRemove).map(c => c.id);
+  const rmSet = new Set(rmIds);
+  const remaining = d.cabinets.filter(c => !rmSet.has(c.id));
+
+  // 增加：接在剩余柜位的最大序号之后补，编码全局唯一（避开手工加过的非常规编码）
+  const addCabs = [];
+  if (toAdd > 0) {
+    const usedCodes = new Set(remaining.map(c => c.code));
+    let maxSeq = remaining
+      .filter(c => c.stationId === st.id)
+      .reduce((m, c) => Math.max(m, seqOf(c)), 0);
+    let cbSeq = (d.cabinets || []).reduce((m, c) => Math.max(m, Number(String(c.id).replace(/\D/g, '')) || 0), 0);
+    const newState = st.state === '已启用' ? '可租赁' : (st.state === '已停用' ? '停用' : '未启用');
+    for (let i = 0; i < toAdd; i++) {
+      let code;
+      do { maxSeq += 1; code = st.code + '-C' + maxSeq; } while (usedCodes.has(code));
+      usedCodes.add(code);
+      cbSeq += 1;
+      addCabs.push({
+        id: 'CB' + String(cbSeq).padStart(2, '0'),
+        code,
+        stationId: st.id,
+        state: newState,
+        tenantId: '',
+        contractId: ''
+      });
+    }
+    const probe = Object.assign({}, d, { cabinets: remaining.concat(addCabs) });
+    addCabs.forEach(c => {
+      const ce = S.validate('cabinets', c, probe);
+      if (ce.length) throw R.fail('INVALID', ce.join('；'));
+    });
+  }
+
+  // 先全算好再落库：校验失败不会留下半个调整
+  for (let i = d.cabinets.length - 1; i >= 0; i--) {
+    if (rmSet.has(d.cabinets[i].id)) d.cabinets.splice(i, 1);
+  }
+  d.cabinets.push(...addCabs);
+
+  st.N = N;
+  const after = d.cabinets.filter(c => c.stationId === st.id);
+  st.rentable = after.filter(c => c.state !== '未启用' && c.state !== '停用').length;
+
+  const p = d.points.find(x => x.id === st.pointId);
+  if (p) {
+    p.updatedAt = now();
+    if (!Array.isArray(p.logs)) p.logs = [];
+    p.logs.push({
+      at: now(),
+      text: '调整柜位数量：' + beforeN + ' → ' + N + '（' + st.code + '，柜位 ' + cur + ' → ' + after.length +
+        (toAdd ? '，新增 ' + toAdd + ' 个' : '') + (toRemove ? '，移除 ' + toRemove + ' 个' : '') + '）',
+      source: source || 'PC'
+    });
+  }
+  pushLog(user, '调整柜位数量：' + st.name + '（' + st.code + '）' + beforeN + ' → ' + N +
+    (toAdd ? '，新增 ' + toAdd + ' 个' : '') + (toRemove ? '，移除 ' + toRemove + ' 个' : ''), st.id, source);
+  save();
+  return { station: st, cabinets: after, added: toAdd, removed: toRemove, changed: true };
+}
+
 /* ============================ 工单动作 ============================ */
 
 function dispatchOrder(user, id, input, source) {
@@ -3112,7 +3216,7 @@ module.exports = {
   userOf,
   submitPoint, revisePoint, deletePoint, assignPoint, receivePoint, submitPlan, reactivatePoint, issueScheme, updateScheme,
   submitConstruction, holdPoint, resumePoint, submitSiteRecord, judgeAccept,
-  createStationForPoint, activateStation,
+  createStationForPoint, activateStation, adjustStationN,
   dispatchOrder, acceptOrder, submitOrder, closeOrder,
   submitInspection, submitRepair,
   createPartner, updatePartner, createPartnerStaff, updatePartnerStaff,
