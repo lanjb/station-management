@@ -1,6 +1,7 @@
 const api = require('../../services/api');
 const auth = require('../../utils/auth');
 const pageUtil = require('../../utils/page');
+const filters = require('../../utils/filters');
 
 const FILTERS = [
   { key: 'all', label: '全部' },
@@ -29,6 +30,10 @@ Page({
     list: [],
     all: [],
     counts: {},
+    // 区域筛选（2026-12-31）：选项只列登录人员拥有的区域；默认「全部区域」
+    countyOptions: [filters.ALL],
+    countyIndex: 0,
+    county: '',
     loading: true,
     canReport: false
   },
@@ -54,10 +59,13 @@ Page({
     this.setData({ loading: !refresh });
     api.listPoints(user).then(res => {
       const all = res.ok ? res.data : [];
-      const counts = {};
-      all.forEach(p => { counts[p.statusKey] = (counts[p.statusKey] || 0) + 1; });
-      this.setData({ all, counts, loading: false });
-      this.applyFilter(this.data.filter, all);
+      // 区域选项跟着登录人员的区域走：本人范围外的区县即便有数据也不列；
+      // 原来选的区县不在了（换身份/区域调整）就自动退回「全部区域」
+      const countyOptions = filters.countyOptions(all, user);
+      const countyIndex = filters.indexOfCounty(countyOptions, this.data.county);
+      const county = filters.countyOf(countyOptions, countyIndex);
+      this.setData({ all, countyOptions, countyIndex, county, loading: false });
+      this.applyFilter(this.data.filter);
       if (refresh) wx.stopPullDownRefresh();
     });
   },
@@ -65,17 +73,41 @@ Page({
   onFilter(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ filter: key });
-    this.applyFilter(key, this.data.all);
+    this.applyFilter(key);
   },
 
-  applyFilter(key, all) {
-    let list = all;
+  onCountyChange(e) {
+    const countyIndex = Number(e.detail.value) || 0;
+    const county = filters.countyOf(this.data.countyOptions, countyIndex);
+    this.setData({ countyIndex, county });
+    this.applyFilter(this.data.filter);
+  },
+
+  /** 重置区域与状态筛选（空态里的「重置筛选」） */
+  resetFilter() {
+    this.setData({ filter: 'all', county: '', countyIndex: 0 });
+    this.applyFilter('all');
+  },
+
+  onEmptyAction() {
+    if (this.data.county || this.data.filter !== 'all') { this.resetFilter(); return; }
+    this.goReport();
+  },
+
+  /** 先按区域收窄，再按状态筛；顶部各状态条数随所选区域一起变 */
+  applyFilter(key) {
+    const all = this.data.all || [];
+    const county = this.data.county || '';
+    const inCounty = all.filter(p => filters.matchCounty(p, county));
+    const counts = { all: inCounty.length };
+    inCounty.forEach(p => { counts[p.statusKey] = (counts[p.statusKey] || 0) + 1; });
+    let list = inCounty;
     if (key === 'todo') {
-      list = all.filter(p => ['PENDING_PLAN', 'PLANNING', 'APPROVED', 'BUILDING', 'RECTIFY'].indexOf(p.statusKey) > -1);
+      list = inCounty.filter(p => ['PENDING_PLAN', 'PLANNING', 'APPROVED', 'BUILDING', 'RECTIFY'].indexOf(p.statusKey) > -1);
     } else if (key !== 'all') {
-      list = all.filter(p => p.statusKey === key);
+      list = inCounty.filter(p => p.statusKey === key);
     }
-    this.setData({ list });
+    this.setData({ list, counts });
   },
 
   goDetail(e) {

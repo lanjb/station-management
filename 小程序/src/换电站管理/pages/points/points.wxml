@@ -9,20 +9,32 @@
     </view>
   </view>
 
+  <!-- 筛选条件（2026-12-31）：区域只列登录人员拥有的区域，默认全部区域 -->
+  <view class="flt-bar">
+    <picker mode="selector" range="{{countyOptions}}" value="{{countyIndex}}" bindchange="onCountyChange">
+      <view class="flt-pick">
+        <text class="flt-lab">区域</text>
+        <text class="flt-val">{{countyOptions[countyIndex] || '全部区域'}}</text>
+        <text class="flt-arrow">▾</text>
+      </view>
+    </picker>
+    <text class="flt-note">{{county ? '仅看该区域，点此可切换' : '按本人数据区域筛选'}}</text>
+  </view>
+
   <scroll-view scroll-x class="segment" enable-flex>
     <view class="segment-item {{filter === item.key ? 'on' : ''}}"
           wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="onFilter">
-      {{item.label}}{{item.key === 'all' ? ' ' + all.length : (counts[item.key] ? ' ' + counts[item.key] : '')}}
+      {{item.label}}{{counts[item.key] ? ' ' + counts[item.key] : ''}}
     </view>
   </scroll-view>
 
   <view wx:if="{{list.length === 0 && !loading}}">
     <view class="card">
       <empty-state glyph="○"
-                  title="{{filter === 'all' ? '还没有初选点位' : '该状态下暂无点位'}}"
-                  desc="{{filter === 'all' ? '现场取点并上传三类照片即可上报' : '切换其他状态查看'}}"
-                  actionText="{{canReport && filter === 'all' ? '去上报初选点位' : ''}}"
-                  bind:action="goReport"></empty-state>
+                  title="{{(county || filter !== 'all') ? '该条件下暂无点位' : '还没有初选点位'}}"
+                  desc="{{(county || filter !== 'all') ? '切换区域或状态查看' : '现场取点并上传三类照片即可上报'}}"
+                  actionText="{{(county || filter !== 'all') ? '重置筛选' : (canReport ? '去上报初选点位' : '')}}"
+                  bind:action="onEmptyAction"></empty-state>
     </view>
   </view>
 

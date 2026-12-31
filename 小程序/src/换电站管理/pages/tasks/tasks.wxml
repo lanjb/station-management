@@ -3,9 +3,32 @@
     <text>建设中的站点都在这里：先核对 PC 端下达的方案，现场具备条件就采集照片与电表首读、提交验收；条件不满足就申请挂起，等平台处理后恢复，别自行按原方案硬上。</text>
   </view>
 
-  <view wx:if="{{list.length === 0 && !loading}}">
+  <!-- 筛选条件（2026-12-31）：区域只列登录人员拥有的区域；状态直接筛选显示 -->
+  <view class="flt-bar">
+    <picker mode="selector" range="{{countyOptions}}" value="{{countyIndex}}" bindchange="onCountyChange">
+      <view class="flt-pick">
+        <text class="flt-lab">区域</text>
+        <text class="flt-val">{{countyOptions[countyIndex] || '全部区域'}}</text>
+        <text class="flt-arrow">▾</text>
+      </view>
+    </picker>
+    <text class="flt-note">{{county ? '仅看该区域，点此可切换' : '按本人数据区域筛选'}}</text>
+  </view>
+
+  <scroll-view scroll-x class="segment" enable-flex>
+    <view class="segment-item {{statusFilter === item.key ? 'on' : ''}}"
+          wx:for="{{statusFilters}}" wx:key="key" data-key="{{item.key}}" bindtap="onStatusFilter">
+      {{item.label}}{{statusCounts[item.key] ? ' ' + statusCounts[item.key] : ''}}
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{empty && !loading}}">
     <view class="card">
-      <empty-state glyph="○" title="暂无建设任务" desc="规划结论为「建设」并下达方案后会出现在这里"></empty-state>
+      <empty-state glyph="○"
+                  title="{{list.length === 0 ? '暂无建设任务' : '该条件下暂无建设任务'}}"
+                  desc="{{list.length === 0 ? '规划结论为「建设」并下达方案后会出现在这里' : '切换区域或状态查看'}}"
+                  actionText="{{list.length && (county || statusFilter !== 'all') ? '重置筛选' : ''}}"
+                  bind:action="onEmptyAction"></empty-state>
     </view>
   </view>
 
@@ -82,7 +105,7 @@
   </block>
 
   <!-- 已启用等不在建设/验收环节的点位，仅列出便于核对 -->
-  <view class="card card-flat" wx:if="{{others.length}}">
+  <view class="card card-flat" wx:if="{{others.length && statusFilter === 'all'}}">
     <view class="t-sm strong">其他状态（{{others.length}}）</view>
     <view class="t-xs faint mt-8">规划中、已启用等不在此页处理；若已经有建设方案却出现在这里，说明点位还没推进到建设态，请联系平台确认。</view>
     <view class="t-xs muted mt-8" wx:for="{{others}}" wx:key="id">{{item.name}}（{{item.statusLabel}}）</view>

@@ -652,3 +652,51 @@ view, text, image, scroll-view, button, input, textarea, picker {
 
 /* ---------- 吸底安全区 ---------- */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- 列表筛选条（区域选择，2026-12-31） ---------- */
+.flt-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.flt-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 12rpx 24rpx;
+  background: #fff;
+  border-radius: 999rpx;
+  box-shadow: 0 4rpx 16rpx rgba(23, 43, 77, 0.05);
+  font-size: 26rpx;
+  color: #1F2733;
+}
+
+.flt-lab {
+  color: #8A94A6;
+  font-size: 24rpx;
+}
+
+.flt-val {
+  font-weight: 600;
+  color: #1565C0;
+  max-width: 320rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flt-arrow {
+  color: #8A94A6;
+  font-size: 22rpx;
+}
+
+.flt-note {
+  font-size: 22rpx;
+  color: #8A94A6;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
