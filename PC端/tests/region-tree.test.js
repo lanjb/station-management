@@ -47,7 +47,8 @@ global.fetch = () => Promise.resolve({ ok: false, json: () => Promise.resolve({ 
 global.setTimeout = fn => { try { fn && fn(); } catch (e) {} return 0; };
 
 code += '\n;globalThis.__T = { COUNTIES, PARTNERS, POINTS, STATIONS, S, ACTIONS, page_region, pointDetail,' +
-  ' countyPath, countyChain, countySubtreeIds, countyChildCount, parentRegionOpts, regionTreeOrder, regionSubtreeAgg };';
+  ' countyPath, countyChain, countySubtreeIds, countyChildCount, parentRegionOpts, regionTreeOrder, regionSubtreeAgg,' +
+  ' countyTreeOrder, countyScopeOpts, countyFilterSelect, countyOptsForPartner, countyFilterLabel };';
 try {
   vm.runInThisContext(code, { filename: 'pc-inline.js' });
 } catch (e) {
@@ -165,6 +166,41 @@ check('动作里请求 /api/points/:id/assign', /['"]POST['"],\s*['"]\/api\/poin
 check('同时提交 countyId 与 partnerId', /\{ countyId: v\.countyId, partnerId: v\.partnerId \}/.test(src), '');
 check('需要 point.receive 才能改', /assignPoint:[\s\S]{0,160}point\.receive/.test(src), '');
 check('无变化时不提交', /都没有变化/.test(src), '');
+
+console.log('\n[8] 下拉树序：子区域紧跟上级（南太湖应排在湖州区下面）');
+
+// 模拟线上真实数据：先有别的市，再有「湖州区 → 南太湖」，id 排序上南太湖在最后
+T.COUNTIES.push(
+  { id: 'C-01', name: '湖州区', city: '湖州市', partnerId: 'PA-03' },
+  { id: 'C-02', name: '南太湖', city: '南太湖', parentId: 'C-01', partnerId: 'PA-03' }
+);
+const pOpts = T.parentRegionOpts('');
+const pVals = pOpts.map(o => o.t);
+const iHz = pVals.findIndex(t => /湖州区$/.test(t));
+const iNth = pVals.findIndex(t => /南太湖$/.test(t));
+check('上级区域下拉里南太湖紧跟在湖州区之后', iHz > -1 && iNth === iHz + 1, pVals.join(' | '));
+check('南太湖带缩进与树枝符号', iNth > -1 && /└ 南太湖$/.test(pVals[iNth]), pVals[iNth]);
+check('不再按层级数把二级区域甩到末尾（南太湖后面还有同级区域）',
+  pVals.slice(iNth + 1).some(t => /萧山区|余杭区|临平区|吴兴区/.test(t)), pVals.join(' | '));
+
+// 人员数据区域多选同样按树序
+const scopeOpts = T.countyScopeOpts('', []);
+const sVals = scopeOpts.map(o => o.t);
+const sHz = sVals.findIndex(t => /湖州区$/.test(t));
+const sNth = sVals.findIndex(t => /南太湖$/.test(t));
+check('人员数据区域：南太湖紧跟湖州区并带缩进', sHz > -1 && sNth === sHz + 1 && /└ 南太湖/.test(sVals[sNth]), sVals.join(' | '));
+
+// 点位「调整归属」的区县下拉与区域筛选下拉也是树序
+check('区域筛选下拉按树序输出（南太湖紧随湖州区）', (() => {
+  const htmlStr = T.countyFilterSelect('regionTreeProbe', '');
+  return htmlStr.indexOf('湖州区') > -1 && htmlStr.indexOf('湖州区') < htmlStr.indexOf('南太湖');
+})(), '');
+check('countyTreeOrder 返回树序与层级', (() => {
+  const r = T.countyTreeOrder(null);
+  const a = r.findIndex(x => x.c.id === 'C-01');
+  const b = r.findIndex(x => x.c.id === 'C-02');
+  return a > -1 && b === a + 1 && r[a].d === 1 && r[b].d === 2;
+})(), JSON.stringify(T.countyTreeOrder(null).map(x => x.c.name + ':' + x.d)));
 
 console.log('\n────────────────────────────────────');
 console.log('区域层级 + 归属调整（PC）：' + pass + ' 通过 / ' + fail + ' 失败');

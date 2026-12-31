@@ -76,9 +76,18 @@ const check = (name, cond, extra) => {
   else { fail++; console.log('  ✗ ' + name + (extra === undefined ? '' : ' :: ' + String(extra).slice(0, 300))); }
 };
 
+// 演示账号可能被后台软删除（U01 / U03）：不在岗就换一个同角色的在岗账号，别让用例被数据状态带红
+const _allUsers = (() => {
+  try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../server/data/db.json'), 'utf8')).users || []; } catch (e) { return []; }
+})();
+const _pick = (id, roles) => {
+  const alive = _allUsers.filter(u => !u.deleted && u.status === '启用');
+  const hit = alive.find(u => u.id === id) || alive.find(u => roles.indexOf(u.role) > -1);
+  return hit ? hit.id : id;
+};
 const CASES = [
-  ['U01', '我方 · 运营管理员'],
-  ['U03', '我方 · 结算'],
+  [_pick('U01', ['admin']), '我方 · 运营管理员'],
+  [_pick('U03', ['finance', 'admin']), '我方 · 结算'],
   ['U04', '合作方 · 管理员（巧储）'],
   ['U06', '合作方 · 现场人员（2 站）'],
   ['U09', '合作方 · 现场人员（群力全部站点）'],

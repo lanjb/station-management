@@ -5,7 +5,22 @@
 (function isolateDb() {
   const os = require('os'), fs = require('fs'), path = require('path');
   const tmp = path.join(os.tmpdir(), 'qs-pc-test-db-' + process.pid + '.json');
-  try { fs.copyFileSync(path.resolve(__dirname, '../../server/data/db.json'), tmp); } catch (e) { /* 没有正式库就让 store 用 seed */ }
+  try {
+    fs.copyFileSync(path.resolve(__dirname, '../../server/data/db.json'), tmp);
+    // 库里的演示账号可能被后台软删除（如 U01 沈立群）：挑一个在岗管理员，并把密码重置成测试口令
+    const raw = JSON.parse(fs.readFileSync(tmp, 'utf8'));
+    const admin = (raw.users || []).find(u => u.id === 'U01' && !u.deleted && u.status === '启用') ||
+      (raw.users || []).find(u => u.role === 'admin' && !u.deleted && u.status === '启用');
+    if (admin) {
+      // U11（Admin）的口令是 Admin，测试里专门验「用户名登录」；其它演示账号重置成默认测试口令
+      if (admin.id !== 'U11') {
+        const AUTH = require('../../server/lib/auth');
+        admin.passwordHash = AUTH.hashPassword(process.env.DEFAULT_PASSWORD || 'Qs@123456');
+      }
+      admin.deleted = false; admin.status = '启用';
+      fs.writeFileSync(tmp, JSON.stringify(raw));
+    }
+  } catch (e) { /* 没有正式库就让 store 用 seed */ }
   process.env.DATA_FILE = tmp;
 })();
 /**
@@ -77,8 +92,14 @@ const { server } = require('../../server/index');
 const DB = require('../../server/lib/store');
 let BASE = '';
 // 用我方管理员账号测：既走完整登录链路，又能顺带验「重置密码」入口
-const ADMIN_PHONE = DB.load().users.find(u => u.id === 'U01').phone;
-const PW = process.env.DEFAULT_PASSWORD || 'Qs@123456';
+const ADMIN = (() => {
+  const us = DB.load().users;
+  return us.find(u => u.id === 'U01' && !u.deleted && u.status === '启用') ||
+    us.find(u => u.role === 'admin' && !u.deleted && u.status === '启用');
+})();
+const ADMIN_ID = ADMIN.id;
+const ADMIN_PHONE = ADMIN.phone;
+const PW = ADMIN_ID === 'U11' ? 'Admin' : (process.env.DEFAULT_PASSWORD || 'Qs@123456');
 
 const tests = [];
 const test = (n, f) => tests.push({ name: n, fn: f });
@@ -146,7 +167,7 @@ test('密码正确：令牌落本地，登录层关闭，身份与数据就位',
   ok(T.API.token.split('.').length === 4, '令牌未写入内存');
   ok(ls['qs.pc.token'] && ls['qs.pc.token'].split('.').length === 4, '令牌未写入 localStorage');
   ok(!el('loginRoot').classList.contains('on'), '登录层应关闭');
-  ok(T.me().id === 'U01', '当前身份应为登录账号，实际 ' + T.me().id);
+  ok(T.me().id === ADMIN_ID, '当前身份应为登录账号，实际 ' + T.me().id);
   ok(el('whoName').textContent === T.me().name, '顶部姓名未同步');
   // 业务数据可能被清空（准备录真实数据的正常状态），所以只校验「数据已灌入」，
   // 不假设库里一定有点位
@@ -155,7 +176,7 @@ test('密码正确：令牌落本地，登录层关闭，身份与数据就位',
 
 test('登录后请求自动带令牌，不再依赖 userId', async () => {
   const d = await T.API.req('GET', '/api/bootstrap');
-  ok(d && d.viewer && d.viewer.id === 'U01', '读到的身份不对：' + JSON.stringify(d && d.viewer));
+  ok(d && d.viewer && d.viewer.id === ADMIN_ID, '读到的身份不对：' + JSON.stringify(d && d.viewer));
 });
 
 test('退出登录：令牌与本地存储一起清空', async () => {

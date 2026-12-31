@@ -5085,10 +5085,7 @@ function partnerScopeIdsOf(pid) {
 function countyScopeOpts(partnerId, keepIds) {
   const scope = partnerId ? partnerScopeIdsOf(partnerId) : null;
   const keep = Array.isArray(keepIds) ? keepIds.filter(Boolean) : [];
-  const opts = COUNTIES
-    .filter(c => !scope || scope.indexOf(c.id) > -1)
-    .map(c => ({ c: c, d: countyChain(c.id).length }))
-    .sort((a, b) => a.d - b.d || String(a.c.id).localeCompare(String(b.c.id)))
+  const opts = countyTreeOrder(scope ? COUNTIES.map(c => c.id).filter(id => scope.indexOf(id) > -1) : null)
     .map(x => ({
       v: x.c.id,
       t: new Array(x.d).join('　　') + (x.d > 1 ? '└ ' : '') + x.c.name
@@ -5177,7 +5174,8 @@ function countyFilterVal(key) {
 /** 区域筛选下拉（value = 区域 id；默认「全部区域」）：选项只含登录用户拥有的区域 */
 function countyFilterSelect(key, title) {
   const ids = myCountyIds();
-  const list = COUNTIES.filter(c => ids === null || ids.indexOf(c.id) > -1);
+  // 树序排列：子区域紧跟上级（湖州区 → 南太湖），同级按 id
+  const list = countyTreeOrder(ids === null ? null : ids).map(x => x.c);
   const cur = countyFilterVal(key);
   return '<select class="sel" data-filter="' + esc(key) + '" title="' + esc(title || '按区域筛选（只列本人拥有的区域）') + '"' +
     (list.length ? '' : ' disabled') + '>' +
@@ -5317,16 +5315,27 @@ function countyChildCount(id) {
 }
 
 /**
- * 「上级区域」下拉：按层级排，子项缩进成树，选中哪个都能一眼看出挂在哪一级。
+ * 区域按树序排（子项紧跟上级、同级按 id）：返回 [{c, d}]，d 为层级（顶级 = 1）。
+ * 只按「层级数」排序会把二级区域整体甩到末尾（南太湖掉到余杭区后面），看不出挂在湖州区下面。
+ * ids 传了就先按它收敛（人员区域、合作方范围、排除子树等场景共用）。
+ */
+function countyTreeOrder(ids) {
+  const allow = ids ? ids.reduce((m, id) => { m[id] = 1; return m; }, {}) : null;
+  const rows = COUNTIES
+    .filter(c => !allow || allow[c.id])
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+    .map(c => ({ c: c, d: 0 }));
+  return regionTreeOrder(rows).map(r => ({ c: r.c, d: r._depth + 1 }));
+}
+
+/**
+ * 「上级区域」下拉：树序排，子项紧跟上级并缩进，选中哪个都能一眼看出挂在哪一级。
  * excludeId 用来剔除自己与自己的整棵子树——挂到自己的下级下面会成环。
  */
 function parentRegionOpts(excludeId) {
   const block = excludeId ? countySubtreeIds(excludeId) : [];
   const opts = [{ v: '', t: '（无）顶级区域' }];
-  // 父在前、子在后：按上级链长度排序，同级的再按 id
-  COUNTIES.filter(c => block.indexOf(c.id) === -1)
-    .map(c => ({ c: c, d: countyChain(c.id).length }))
-    .sort((a, b) => a.d - b.d || String(a.c.id).localeCompare(String(b.c.id)))
+  countyTreeOrder(block.length ? COUNTIES.map(c => c.id).filter(id => block.indexOf(id) === -1) : null)
     .forEach(x => {
       opts.push({ v: x.c.id, t: new Array(x.d).join('　　') + (x.d > 1 ? '└ ' : '') + x.c.name });
     });
@@ -5942,9 +5951,7 @@ const ACTIONS = {
 
     // 区县下拉按层级缩进，并直接标出该区县当前归哪家合作方——
     // 「改区县」与「改合作方」经常要一起改，标在同一行里省一次试错
-    const countyOpts = COUNTIES
-      .map(c => ({ c: c, d: countyChain(c.id).length }))
-      .sort((a, b) => a.d - b.d || String(a.c.id).localeCompare(String(b.c.id)))
+    const countyOpts = countyTreeOrder(null)
       .map(x => {
         const ptn = regionPartnerOf(x.c);
         return {
