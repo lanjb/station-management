@@ -194,11 +194,12 @@ function mk(cfg, data) {
   const tp = mk(tasksCfg);
   tp.load(our);
   await wait();
-  check('默认分三组：待建设 / 待验收 / 已验收',
-    JSON.stringify(tp.data.groups.map(g => g.key)) === JSON.stringify(['pending', 'accepting', 'passed']), JSON.stringify(tp.data.groups.map(g => g.key)));
-  check('待建设含挂起（保持原分组口径）', tp.data.groups[0].items.length === 2);
-  check('状态筛选条数：全部5 / 待建设2 / 已挂起1 / 待验收1 / 已验收1',
-    JSON.stringify(tp.data.statusCounts) === JSON.stringify({ all: 5, pending: 2, hold: 1, accepting: 1, passed: 1 }),
+  check('默认分四组：待建设 / 已挂起 / 待验收 / 已验收',
+    JSON.stringify(tp.data.groups.map(g => g.key)) === JSON.stringify(['pending', 'hold', 'accepting', 'passed']), JSON.stringify(tp.data.groups.map(g => g.key)));
+  check('待建设不含挂起（挂起单独成组）', tp.data.groups[0].items.length === 1 && tp.data.groups[0].items[0].id === 'T1' &&
+    tp.data.groups[1].items.length === 1 && tp.data.groups[1].items[0].id === 'T2');
+  check('状态筛选条数：全部5 / 待建设1 / 已挂起1 / 待验收1 / 已验收1',
+    JSON.stringify(tp.data.statusCounts) === JSON.stringify({ all: 5, pending: 1, hold: 1, accepting: 1, passed: 1 }),
     JSON.stringify(tp.data.statusCounts));
   check('区域选项列出数据里全部区县',
     JSON.stringify(tp.data.countyOptions) === JSON.stringify(['全部区域', '萧山区', '余杭区']), JSON.stringify(tp.data.countyOptions));
@@ -207,10 +208,10 @@ function mk(cfg, data) {
 
   // 区域筛选
   tp.onCountyChange({ detail: { value: 2 } });
-  check('选余杭区后只剩余杭任务', tp.data.county === '余杭区' && tp.data.groups.length === 1 &&
-    tp.data.groups[0].key === 'pending' && tp.data.groups[0].items.length === 1 && tp.data.groups[0].items[0].id === 'T2');
-  check('区域筛选后状态条数跟着变（全部1/待建设1/已挂起1）',
-    JSON.stringify(tp.data.statusCounts) === JSON.stringify({ all: 1, pending: 1, hold: 1, accepting: 0, passed: 0 }),
+  check('选余杭区后只剩余杭任务（挂起项落在已挂起组）', tp.data.county === '余杭区' && tp.data.groups.length === 1 &&
+    tp.data.groups[0].key === 'hold' && tp.data.groups[0].items.length === 1 && tp.data.groups[0].items[0].id === 'T2');
+  check('区域筛选后状态条数跟着变（全部1/待建设0/已挂起1）',
+    JSON.stringify(tp.data.statusCounts) === JSON.stringify({ all: 1, pending: 0, hold: 1, accepting: 0, passed: 0 }),
     JSON.stringify(tp.data.statusCounts));
   check('区域筛选后「其他状态」也为空', tp.data.others.length === 0);
 
@@ -231,11 +232,12 @@ function mk(cfg, data) {
   check('区域 + 状态无结果 → 空态', tp.data.groups.length === 0 && tp.data.empty === true);
   tp.onEmptyAction();
   check('空态「重置筛选」恢复全部与默认状态', tp.data.statusFilter === 'all' && tp.data.county === '' && tp.data.countyIndex === 0 &&
-    tp.data.groups.length === 3 && tp.data.empty === false);
+    tp.data.groups.length === 4 && tp.data.empty === false);
 
-  // 待建设筛选（含挂起）
+  // 待建设筛选（不含挂起）
   tp.onStatusFilter({ currentTarget: { dataset: { key: 'pending' } } });
-  check('选「待建设」保留待建设组（含挂起）', tp.data.groups.length === 1 && tp.data.groups[0].key === 'pending' && tp.data.groups[0].items.length === 2);
+  check('选「待建设」只列可动手的待建设项（挂起项不混入）', tp.data.groups.length === 1 && tp.data.groups[0].key === 'pending' &&
+    tp.data.groups[0].items.length === 1 && tp.data.groups[0].items[0].id === 'T1');
 
   // 合作方账号：区域选项只列自己区域
   const tp2 = mk(tasksCfg, { county: '', countyIndex: 0 });

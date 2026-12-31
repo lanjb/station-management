@@ -3,7 +3,8 @@ const pageUtil = require('../../utils/page');
 const C = require('../../utils/constants');
 const filters = require('../../utils/filters');
 
-// 状态筛选（2026-12-31）：与分组同口径；「已挂起」是把待建设里等平台处理的单独捞出来看
+// 状态筛选（2026-12-31）：待建设 / 已挂起 / 待验收 / 已验收互不重叠；
+// 「已挂起」是建设阶段等平台处理的，归自己一组，不再混在待建设里
 const STATUS_FILTERS = [
   { key: 'all', label: '全部' },
   { key: 'pending', label: '待建设' },
@@ -90,25 +91,23 @@ Page({
     const inCounty = list.filter(x => filters.matchCounty(x, county));
     // 按现场要做的动作分组：待建设要现场做决定，待验收只需看进度，已验收就是等平台启用
     // 方案已下达但点位仍停在「规划」的，对现场来说也是待建设，不能沉到「其他状态」里
-    const pending = inCounty.filter(x => x.stage === '建设' || (x.task && x.stage === '规划'));
-    const hold = pending.filter(x => !!x.holdInfo);
+    const pendingAll = inCounty.filter(x => x.stage === '建设' || (x.task && x.stage === '规划'));
+    // 挂起的不算待建设（2026-12-31 反馈）：已申请挂起等平台处理的单独归「已挂起」组，
+    // 待建设组只留现场还能动手的，避免挂起项混在待建设里看着像没处理
+    const hold = pendingAll.filter(x => !!x.holdInfo);
+    const pending = pendingAll.filter(x => !x.holdInfo);
     const accepting = inCounty.filter(x => x.stage === '验收' && !x.acceptPassed);
     const passed = inCounty.filter(x => x.stage === '验收' && x.acceptPassed);
-    const others = inCounty.filter(x => pending.indexOf(x) < 0 && accepting.indexOf(x) < 0 && passed.indexOf(x) < 0);
+    const others = inCounty.filter(x => pendingAll.indexOf(x) < 0 && accepting.indexOf(x) < 0 && passed.indexOf(x) < 0);
     const baseGroups = [
       { key: 'pending', title: '待建设', desc: '具备条件就反馈建设结果，不具备就挂起', items: pending },
+      { key: 'hold', title: '已挂起', desc: '现场条件暂不满足、已申请挂起，等平台处理后恢复', items: hold },
       { key: 'accepting', title: '待验收', desc: '建设结果已提交，等我方判定', items: accepting },
       { key: 'passed', title: '已验收', desc: '我方已判定合格，等启用站点后柜位才可租', items: passed }
     ];
     const sf = statusKey || 'all';
-    let groups;
-    if (sf === 'hold') {
-      groups = [{ key: 'hold', title: '已挂起', desc: '现场条件暂不满足、已申请挂起，等平台处理后恢复', items: hold }];
-    } else if (sf === 'all') {
-      groups = baseGroups;
-    } else {
-      groups = baseGroups.filter(g => g.key === sf);
-    }
+    // 「全部」也按组分别展示（含已挂起组），任一状态筛选只留对应组
+    let groups = sf === 'all' ? baseGroups : baseGroups.filter(g => g.key === sf);
     groups = groups.filter(g => g.items.length);
     const statusCounts = {
       all: inCounty.length,
