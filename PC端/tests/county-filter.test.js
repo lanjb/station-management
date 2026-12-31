@@ -317,12 +317,12 @@ section('[9] 用户与角色：按数据区域筛选人员（下拉只列本人�
   check('默认全部区域：在岗账号都在（含我方、合作方、租户）',
     html.indexOf('巧储 · 王海') > -1 && html.indexOf('赵敏') > -1 && html.indexOf('沈立群') > -1 && html.indexOf('极兔 · 李锐') > -1);
 
-  // 筛萧山区：该区合作方人员 + 全域账号（我方）；余杭人员与租户不在
+  // 筛萧山区：只列数据区域在萧山区的人员；我方 / 余杭 / 租户都不在
   resetFilters();
   T.S.f.userCounty = 'C-XS';
   html = T.page_system();
   check('筛萧山区：列出萧山合作方人员', html.indexOf('巧储 · 王海') > -1 && html.indexOf('张伟') > -1 && html.indexOf('巧储 · 周敏') > -1);
-  check('筛萧山区：全域账号（我方）仍在', html.indexOf('沈立群') > -1);
+  check('筛萧山区：我方（全域）不在', html.indexOf('沈立群') === -1);
   check('筛萧山区：余杭合作方人员不在', html.indexOf('赵敏') === -1 && html.indexOf('刘洋') === -1);
   check('筛萧山区：无区域概念的租户不在', html.indexOf('极兔 · 李锐') === -1);
   check('下拉回显已选区域', /value="C-XS" selected/.test(html));
@@ -331,18 +331,19 @@ section('[9] 用户与角色：按数据区域筛选人员（下拉只列本人�
   resetFilters();
   T.S.f.userCounty = 'C-YH';
   html = T.page_system();
-  check('筛余杭区：只剩余杭合作方人员 + 全域账号', html.indexOf('赵敏') > -1 && html.indexOf('刘洋') > -1 &&
-    html.indexOf('巧储 · 王海') === -1 && html.indexOf('张伟') === -1 && html.indexOf('沈立群') > -1);
+  check('筛余杭区：只剩余杭合作方人员（不含我方与萧山人员）', html.indexOf('赵敏') > -1 && html.indexOf('刘洋') > -1 &&
+    html.indexOf('巧储 · 王海') === -1 && html.indexOf('张伟') === -1 && html.indexOf('沈立群') === -1);
 
-  // 上级含下级：账号管临平区，筛北苑街道也要出来；账号只管北苑街道，筛临平区也要出来
+  // 选上级含全部下级、选下级只列该下级：上级人员只管临平区（含北苑街道），子区人员只管北苑街道
   resetFilters();
   T.S.f.userCounty = 'C-LP-BY';
   html = T.page_system();
-  check('上级含下级：筛子区域能带出管上级的账号', html.indexOf('上级人员') > -1);
+  check('选下级区域：只列数据区域就在该下级的人员（上级人员不列）', html.indexOf('子区人员') > -1 && html.indexOf('上级人员') === -1 && html.indexOf('沈立群') === -1);
   resetFilters();
   T.S.f.userCounty = 'C-LP';
   html = T.page_system();
-  check('上级含下级：筛上级能带出只管下级的账号', html.indexOf('子区人员') > -1 && html.indexOf('上级人员') > -1);
+  check('选上级区域：下级人员一并列出（上级人员 + 子区人员）', html.indexOf('子区人员') > -1 && html.indexOf('上级人员') > -1);
+  check('选上级区域：其他区域人员仍不在', html.indexOf('巧储 · 王海') === -1 && html.indexOf('赵敏') === -1);
 
   // 无匹配：空态带条件提示，仍保留筛选器
   resetFilters();
@@ -376,6 +377,15 @@ section('[9] 用户与角色：按数据区域筛选人员（下拉只列本人�
   // 源码级：userInCounty 覆盖口径（全域 / 主体管辖 / 显式区域）
   check('全域账号（我方/平台方）视为覆盖全部区域', T.userCoverageIds(T.USERS.find(u => u.id === 'U01')) === null);
   check('未设区域的主体账号按本主体管辖区域算', JSON.stringify(T.userCoverageIds(T.USERS.find(u => u.id === 'U04'))) === JSON.stringify(['C-XS']));
+  check('全域账号（我方）不命中任何具体区县筛选', !T.userInCounty(T.USERS.find(u => u.id === 'U01'), 'C-XS') && !T.userInCounty(T.USERS.find(u => u.id === 'U01'), 'C-LP'));
+  const pa01 = T.PARTNERS.find(p => p.id === 'PA-01');
+  pa01.isPlatform = true;
+  check('平台最高方账号按主体所在区域归属（萧山命中、湖州/余杭不命中）',
+    T.userInCounty(T.USERS.find(u => u.id === 'U04'), 'C-XS') &&
+    !T.userInCounty(T.USERS.find(u => u.id === 'U04'), 'C-YH') &&
+    !T.userInCounty(T.USERS.find(u => u.id === 'U04'), 'C-LP'));
+  pa01.isPlatform = false;
+  check('合作方人员命中本主体区域', T.userInCounty(T.USERS.find(u => u.id === 'U04'), 'C-XS'));
   T.setIdentity('U01');
   resetFilters();
 }

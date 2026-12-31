@@ -4952,7 +4952,7 @@ function page_system() {
       .filter(u => userInCounty(u, userCounty));
     body = '<div class="filters"><div class="field-inline">单级授权（REQ-049）· 手机号即小程序登录账号</div><div class="sp"></div>' +
       '<div class="field-inline"><span class="xs mut">数据区域</span>' +
-      countyFilterSelect('userCounty', '按数据区域筛选人员（只列本人拥有的区域）；全域账号（我方 / 平台方）覆盖所选区域时也会列出') + '</div>' +
+      countyFilterSelect('userCounty', '按数据区域筛选人员（只列本人拥有的区域）；选上级区域含全部下级，选下级只列该下级的人员；我方 / 平台方账号只在「全部区域」显示') + '</div>' +
       '<div class="field-inline"><span class="xs mut">账号范围</span><select class="sel" data-filter="userScope" title="已删除账号默认不显示，需要查看或恢复时切到「含已删除」">' +
       '<option value="active"' + (userScope === 'active' ? ' selected' : '') + '>在岗账号</option>' +
       '<option value="all"' + (userScope === 'all' ? ' selected' : '') + '>' + (deletedCnt ? '含已删除（' + deletedCnt + '）' : '含已删除') + '</option>' +
@@ -5208,30 +5208,37 @@ function pointInCounty(p, cid) {
   return countySubtreeIds(cid).indexOf(pid) > -1;
 }
 
-/** 人员的数据区域覆盖范围：null = 全域（我方 / 平台最高方 / 未设区域的主体账号视为本主体全部区域） */
+/**
+ * 人员的数据区域（用于区域筛选与展示）：
+ *   null = 没有区县归属（我方账号 / 租户，只在「全部区域」显示）；
+ *   其余 = 账号显式设置的数据区域展开下级；未设置时取所属主体自身的管辖区域展开下级
+ *   （平台最高方账号数据上全域可见，但归属仍按其主体所在区域，如杭州巧储 → 萧山区）。
+ */
 function userCoverageIds(u) {
   if (!u) return null;
-  if (u.role === 'tenant') return []; // 租户没有区域概念（只看本人所租柜位），不参与区域筛选命中
+  if (u.role === 'tenant') return [];
   if (!u.partnerId) return null;
   const p = PARTNERS.find(x => x.id === u.partnerId);
-  if (partnerIsPlatform(p)) return null;
   const own = Array.isArray(u.countyIds) ? u.countyIds.filter(Boolean) : [];
-  if (!own.length) return partnerScopeIdsOf(u.partnerId);
+  const seeds = own.length ? own
+    : ((p && Array.isArray(p.countyIds) && p.countyIds.length) ? p.countyIds : (p && p.countyId ? [p.countyId] : [])).filter(Boolean);
   const out = [];
-  own.forEach(id => countySubtreeIds(id).forEach(x => { if (out.indexOf(x) === -1) out.push(x); }));
+  seeds.forEach(id => countySubtreeIds(id).forEach(x => { if (out.indexOf(x) === -1) out.push(x); }));
   return out;
 }
 /**
- * 人员是否与所选区域相关（用户列表区域筛选用）：
- * 全域账号（我方 / 平台方）数据范围覆盖所有区域，一律保留；
- * 其余看账号可见区域与所选区域是否有上下级交集（上级含下级：账号管湖州区，筛南太湖也算）。
+ * 人员是否与所选区域相关（用户列表区域筛选用，严格向下）：
+ * 所选区域视为一个范围（含它的全部下级），账号的数据区域要**整个落在范围内**才算命中——
+ *   · 选上级区域（湖州区）→ 湖州区及下级（南太湖 / 南浔区 / 吴兴区 / 织里）的人员都列出；
+ *   · 选下级区域（南浔区）→ 只列数据区域就在南浔区的人员，只管上级湖州区的不列。
+ * 我方 / 平台最高方（全域）与租户没有具体区县归属，只在「全部区域」时显示。
  */
 function userInCounty(u, cid) {
   if (!cid) return true;
   const ids = userCoverageIds(u);
-  if (ids === null) return true;
-  if (ids.indexOf(cid) > -1) return true;
-  return ids.some(id => countyChain(id).some(x => x.id === cid));
+  if (!ids || !ids.length) return false;
+  const scope = countySubtreeIds(cid);
+  return ids.every(id => scope.indexOf(id) > -1);
 }
 
 /** 人员数据区域的展示文案：空 = 本主体全部区域；平台最高方主体自动全域 */
