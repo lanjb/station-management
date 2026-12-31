@@ -46,7 +46,7 @@ global.setTimeout = fn => { try { fn && fn(); } catch (e) {} return 0; };
 
 const runnable = code + '\n;globalThis.__T = { myCountyIds, countyFilterSelect, countyFilterVal, countyFilterLabel, ' +
   'pointCountyId, countySubtreeIds, partnerScopeIdsOf, page_intake, page_plan, page_scheme, page_build, page_ledger, ' +
-  'replaceAll, setIdentity, COUNTIES, PARTNERS, USERS, POINTS, SCHEMES, STATIONS, ROLES, S, page_system, userInCounty, userCoverageIds, ' +
+  'replaceAll, setIdentity, COUNTIES, PARTNERS, USERS, POINTS, SCHEMES, STATIONS, ROLES, S, page_system, userInCounty, userCoverageIds, pointInCounty, planPickRows, ' +
   'ME: () => me };';
 vm.runInThisContext(runnable, { filename: 'pc-inline.js' });
 const T = globalThis.__T;
@@ -376,6 +376,86 @@ section('[9] 用户与角色：按数据区域筛选人员（下拉只列本人�
   // 源码级：userInCounty 覆盖口径（全域 / 主体管辖 / 显式区域）
   check('全域账号（我方/平台方）视为覆盖全部区域', T.userCoverageIds(T.USERS.find(u => u.id === 'U01')) === null);
   check('未设区域的主体账号按本主体管辖区域算', JSON.stringify(T.userCoverageIds(T.USERS.find(u => u.id === 'U04'))) === JSON.stringify(['C-XS']));
+  T.setIdentity('U01');
+  resetFilters();
+}
+
+/* ---------------- 10. 选上级区域时同时显示全部下级区域数据 ---------------- */
+section('[10] 上级区域含下级：选湖州区能带出南太湖 / 南浔区 / 吴兴区 / 织里的点位');
+{
+  T.COUNTIES.push(
+    { id: 'C-HZ', name: '湖州区', city: '湖州市' },
+    { id: 'C-NTH', name: '南太湖', city: '湖州市', parentId: 'C-HZ' },
+    { id: 'C-NX', name: '南浔区', city: '湖州市', parentId: 'C-HZ' },
+    { id: 'C-WX', name: '吴兴区', city: '湖州市', parentId: 'C-HZ' },
+    { id: 'C-ZL', name: '织里', city: '湖州市', parentId: 'C-HZ' }
+  );
+  const base = T.POINTS[0];
+  const mk = (id, name, cid, cname, plan) => Object.assign({}, base, {
+    id: id, code: 'HZ-' + id, name: name, countyId: cid, county: cname,
+    address: cname + '测试路 1 号', lng: 120.1, lat: 30.8, stage: '规划', received: true,
+    plan: plan || '', archive: '', judges: [], photos: [], incomplete: []
+  });
+  T.POINTS.push(mk('PT-HZ1', '南太湖测试点', 'C-NTH', '南太湖'),
+    mk('PT-HZ2', '南浔测试点', 'C-NX', '南浔区'),
+    mk('PT-HZ3', '湖州本级测试点', 'C-HZ', '湖州区'),
+    Object.assign(mk('PT-HZ4', '织里建设点', 'C-ZL', '织里', '建设'), { stage: '建设' }));
+
+  T.setIdentity('U01');
+  resetFilters();
+  T.S.tabs.system = 'user';
+  // pointInCounty 基础口径
+  check('pointInCounty：上级区域命中下级点位', ['PT-HZ1', 'PT-HZ2', 'PT-HZ3', 'PT-HZ4'].every(id =>
+    T.pointInCounty(T.POINTS.find(x => x.id === id), 'C-HZ')));
+  check('pointInCounty：下级区域不命中上级/兄弟点位', !T.pointInCounty(T.POINTS.find(x => x.id === 'PT-HZ3'), 'C-NTH') &&
+    !T.pointInCounty(T.POINTS.find(x => x.id === 'PT-HZ2'), 'C-NTH'));
+  check('pointInCounty：不选区域全部命中', T.pointInCounty(T.POINTS.find(x => x.id === 'PT-HZ1'), ''));
+
+  // 规划工作台地图：选湖州区 → 地图统计与点位列表含 4 个下级/本级点位，选中点也在范围内
+  resetFilters();
+  T.S.tabs.plan = 'map';
+  T.S.f.planCounty = 'C-HZ';
+  let html = T.page_plan();
+  check('规划地图：选上级区域显示全部下级点位（地图点位计数 4）', /4 个点位/.test(html), (html.match(/\d+ 个点位/) || [''])[0]);
+  check('规划地图：选点下拉包含下级点位', html.indexOf('南太湖测试点') > -1 && html.indexOf('南浔测试点') > -1 &&
+    html.indexOf('湖州本级测试点') > -1 && html.indexOf('织里建设点') > -1);
+  const picks = T.planPickRows('');
+  check('选点候选列表跟随上级区域（含 4 条）', (picks.match(/data-act="pickPoint"/g) || []).length === 4,
+    String((picks.match(/data-act="pickPoint"/g) || []).length));
+  check('选上级区域不会落到空态', !/该区域暂无可规划点位/.test(html));
+  check('下拉回显已选上级区域', /value="C-HZ" selected/.test(html));
+
+  // 只选下级区域：只该下级点位
+  resetFilters();
+  T.S.f.planCounty = 'C-NTH';
+  html = T.page_plan();
+  check('选下级区域只显示该下级点位（1 个）', /1 个点位/.test(html) && html.indexOf('南太湖测试点') > -1 &&
+    html.indexOf('南浔测试点') === -1, (html.match(/\d+ 个点位/) || [''])[0]);
+
+  // 初选接收 / 建设方案 / 建设与验收同口径
+  resetFilters();
+  T.S.f.intakeCounty = 'C-HZ';
+  html = T.page_intake();
+  check('初选接收：选上级区域带出下级点位', html.indexOf('南太湖测试点') > -1 && html.indexOf('南浔测试点') > -1);
+
+  resetFilters();
+  T.SCHEMES.push({ id: 'SC-HZ', pointId: 'PT-HZ1', ver: 'V1.0', cabinets: 2, power: 'x', spec: 'y', issuedAt: '2026-12-01', issuedBy: 'z', files: [] });
+  T.S.f.schemeCounty = 'C-HZ';
+  html = T.page_scheme();
+  check('建设方案：选上级区域带出下级点位的方案', html.indexOf('南太湖测试点') > -1 && /共 1 条/.test(html));
+  T.SCHEMES.pop();
+
+  resetFilters();
+  T.S.f.buildCounty = 'C-HZ';
+  html = T.page_build();
+  check('建设与验收：选上级区域带出下级建设点位', html.indexOf('织里建设点') > -1);
+
+  // 合作方视角：下拉只列本人区域（不越界），选本级照常
+  T.setIdentity('U04');
+  resetFilters();
+  T.S.f.planCounty = 'C-XS';
+  html = T.page_plan();
+  check('合作方账号选本级区域仍正常（不命中湖州点位）', html.indexOf('南太湖测试点') === -1);
   T.setIdentity('U01');
   resetFilters();
 }

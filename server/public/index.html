@@ -2881,7 +2881,7 @@ function page_intake() {
   const cid = countyFilterVal('intakeCounty');
   const countySel = countyFilterSelect('intakeCounty', '按区域筛选（只列本人拥有的区域）');
   const rows = POINTS.filter(p => {
-    if (cid && pointCountyId(p) !== cid) return false;
+    if (!pointInCounty(p, cid)) return false;
     if (S.f.stage && S.f.stage !== '全部' && p.stage !== S.f.stage) return false;
     if (S.f.received === '未接收' && p.received) return false;
     if (S.f.received === '已接收' && !p.received) return false;
@@ -3537,7 +3537,7 @@ function page_plan() {
   const stageSel = '<select class="sel" data-filter="planStage">' +
     ['全部', '初选', '规划', '建设', '验收', '启用'].map(o => '<option' + ((S.f.planStage || '全部') === o ? ' selected' : '') + '>' + o + '</option>').join('') +
     '</select>';
-  const basePts = POINTS.filter(x => !cid || pointCountyId(x) === cid);
+  const basePts = POINTS.filter(x => pointInCounty(x, cid));
   const p = basePts.find(x => x.id === S.selPoint) || basePts[0];
   if (!p) {
     return '<div class="page-hd"><div><div class="page-t">规划工作台</div>' +
@@ -3671,7 +3671,7 @@ function planPicker(list) {
 function planPickRows(kw) {
   const stage = S.f.planStage || '全部';
   const cid = countyFilterVal('planCounty');
-  const pool = POINTS.filter(x => (stage === '全部' || x.stage === stage) && (!cid || pointCountyId(x) === cid));
+  const pool = POINTS.filter(x => (stage === '全部' || x.stage === stage) && pointInCounty(x, cid));
   const q = String(kw || '').trim().toLowerCase();
   const rows = q ? pool.filter(x =>
     (x.name + x.code + (x.address || '') + (x.county || '')).toLowerCase().indexOf(q) > -1) : pool;
@@ -4387,7 +4387,7 @@ function page_scheme() {
   // 区域筛选：方案按绑定点位所在区域筛，选项只列登录用户拥有的区域
   const cid = countyFilterVal('schemeCounty');
   const countySel = countyFilterSelect('schemeCounty', '按区域筛选（只列本人拥有的区域）');
-  const inCounty = p => !cid || pointCountyId(p) === cid;
+  const inCounty = p => pointInCounty(p, cid);
   const cand = POINTS.filter(p => p.plan === '建设' && !schemeOf(p.id) && inCounty(p));
   const rows = SCHEMES.filter(r => inCounty(pointById(r.pointId)));
   return '<div class="page-hd"><div><div class="page-t">建设方案</div>' +
@@ -4421,7 +4421,7 @@ function page_build() {
   const countySel = countyFilterSelect('buildCounty', '按区域筛选（只列本人拥有的区域）');
   const list = POINTS.filter(p => p.plan === '建设' &&
     (p.stage === '建设' || p.stage === '验收' || p.stage === '启用') &&
-    (!cid || pointCountyId(p) === cid));
+    pointInCounty(p, cid));
   const wantId = S.f.buildSel || 'PT003';
   const p = list.find(x => x.id === wantId) || list[0];
   if (!p) {
@@ -5195,6 +5195,17 @@ function pointCountyId(p) {
   if (p.countyId) return p.countyId;
   const c = COUNTIES.find(x => x.name === (p.county || ''));
   return c ? c.id : '';
+}
+/**
+ * 点位是否落在所选筛选区域下：选上级区域时同时命中它的全部下级区域
+ * （湖州区 → 含南太湖 / 南浔区 / 吴兴区 / 织里），与账号「上级区域自动含下级」口径一致。
+ */
+function pointInCounty(p, cid) {
+  if (!cid) return true;
+  const pid = pointCountyId(p);
+  if (!pid) return false;
+  if (pid === cid) return true;
+  return countySubtreeIds(cid).indexOf(pid) > -1;
 }
 
 /** 人员的数据区域覆盖范围：null = 全域（我方 / 平台最高方 / 未设区域的主体账号视为本主体全部区域） */
