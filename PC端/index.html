@@ -3374,9 +3374,8 @@ function pointDetail(p, opt) {
           '　<button class="link-btn sm" data-act="openMap" data-pid="' + p.id + '" data-lng="' + p.lng.toFixed(6) + '" data-lat="' + p.lat.toFixed(6) +
           '" data-name="' + esc(p.name) + '">地图</button></dd>' +
         '<dt>所属区县</dt><dd>' + esc(countyPath(p.countyId)) + '　合作方：' + esc((partnerOf(p.partnerId) || {}).name || '—') +
-          (!ro && !p.received && p.stage === '初选' && can('point.receive')
-            ? '　<button class="link-btn sm" data-act="assignPoint" data-id="' + p.id + '">调整</button>' +
-              '　<span class="mut xs">上报时选错区县/合作方，规划前可改</span>'
+          (!ro && can('point.receive') && ((!p.received && p.stage === '初选') || isAdminRole())
+            ? '　<button class="link-btn sm" data-act="assignPoint" data-id="' + p.id + '">调整</button>'
             : '') + '</dd>' +
         '<dt>上报人</dt><dd>' + esc(p.reporter) + '（' + esc(p.reporterRole) + '）· ' + esc(p.createdAt) + '</dd>' +
         (p.revisedCount
@@ -3397,9 +3396,10 @@ function pointDetail(p, opt) {
           : '<button class="btn btn-pri" data-act="receivePoint" data-id="' + p.id + '"' + (p.received || lack || !can('point.receive') ? ' disabled' : '') + '>接收并进入规划</button>' +
             '<button class="btn" data-act="jump" data-to="plan">去规划工作台</button>') + '</div>' +
       // 归属错了要能就地改：现场把「南浔」报成「吴兴」很常见，
-      // 接收前发现最好改，接收后整条规划链就绑在这个区县上了
-      (!ro && !p.received && p.stage === '初选' && can('point.receive')
-        ? '<div class="row mt10"><button class="btn btn-sm" data-act="assignPoint" data-id="' + p.id + '">调整区县 / 合作方</button></div>'
+      // 接收前谁都能改；接收/进入规划后只有 Admin 能改（改完同步点位与关联站点）
+      (!ro && can('point.receive') && ((!p.received && p.stage === '初选') || isAdminRole())
+        ? '<div class="row mt10"><button class="btn btn-sm" data-act="assignPoint" data-id="' + p.id + '">调整区县 / 合作方</button>' +
+          (isAdminRole() && (p.received || p.stage !== '初选') ? '<span class="mut xs">Admin 可改，保存后同步其它页面</span>' : '') + '</div>'
         : '') +
       (!ro && readonly() && !can('point.receive') ? '<div class="f-hint mt10">当前身份为只读，不可接收（REQ-054 合作方只读对账）。</div>' : '') +
     '</div></div>' +
@@ -5201,6 +5201,8 @@ function userRegionText(u) {
   return ids.map(countyNameOf).join('、');
 }
 function isOurRole() { return me.role === 'admin' || me.role === 'planner' || me.role === 'finance'; }
+/** Admin 账号：点位已接收/进入规划后仍允许调整所属区域（普通规划岗不可以） */
+function isAdminRole() { return !!me && me.role === 'admin'; }
 function canManageStaffOf(p) {
   if (can('*')) return true;
   return me.role === 'partner_admin' && !!p && me.partnerId === p.id;
@@ -5945,8 +5947,11 @@ const ACTIONS = {
     await API.pull(true);
     const p = POINTS.find(x => x.id === d.id);
     if (!p) return toast('点位不存在（页面数据已过期，请刷新后重试）', 'bad');
-    if (p.received || p.stage !== '初选') {
-      return toast('该点位已进入规划（当前阶段：' + (p.stage || '—') + '），归属不可再调整', 'bad');
+    const admin = isAdminRole();
+    const flowLocked = p.received || p.stage !== '初选';
+    // 已接收 / 进入规划：普通规划岗不可改；Admin 登录时放行，改完同步点位与关联站点
+    if (flowLocked && !admin) {
+      return toast('该点位已进入规划（当前阶段：' + (p.stage || '—') + '），归属不可再调整；如需纠正请用 Admin 账号', 'bad');
     }
 
     // 区县下拉按层级缩进，并直接标出该区县当前归哪家合作方——
@@ -5962,11 +5967,17 @@ const ACTIONS = {
       });
     const pOpts = PARTNERS.filter(x => x.status !== '已终止')
       .map(x => ({ v: x.id, t: x.short + ' · ' + x.name }));
+    const linkedSt = STATIONS.filter(s => s.pointId === p.id);
 
     openDrawer({
       title: '调整归属 · ' + p.name,
       sub: '改的是<b>这条点位归哪个区县、记在哪家合作方名下</b>：区县决定台账与考核口径，合作方决定谁能看到它。' +
-        '只有「已上报、尚未接收」的点位能改，进入规划后归属会绑住整条链路。编号 ' + esc(p.code) + ' 保持不变。',
+        (flowLocked
+          ? '<b>Admin 纠正已进入「' + esc(p.stage || '规划') + '」阶段的点位</b>：保存后点位与' +
+            (linkedSt.length ? '关联站点（' + linkedSt.map(s => esc(s.name)).join('、') + '）' : '关联站点（如果有）') +
+            '的区域 / 合作方一起同步，方案、任务、验收、台账、区域统计与数据范围随即按新区县刷新。'
+          : '只有「已上报、尚未接收」的点位能改，进入规划后归属会绑住整条链路（Admin 登录时可纠正）。') +
+        '编号 ' + esc(p.code) + ' 保持不变。',
       fields: [
         { k: 'countyId', label: '所属区县', type: 'select', req: true, value: p.countyId || '',
           opts: countyOpts, hint: '括号里是该区县当前归属的合作方' },
@@ -5982,7 +5993,10 @@ const ACTIONS = {
             if (!x) return false;
             const cName = (COUNTIES.find(c => c.id === v.countyId) || {}).name || v.countyId;
             const pShort = (PARTNERS.find(y => y.id === v.partnerId) || {}).short || '—';
-            toast('归属已改为「' + cName + ' / ' + pShort + '」', 'ok');
+            const synced = (x && x.syncedStations) || [];
+            toast('归属已改为「' + cName + ' / ' + pShort + '」' +
+              (synced.length ? '，已同步站点 ' + synced.join('、') : '') +
+              '；台账、区域统计与各页面已同步刷新', 'ok');
             return true;
           });
       }

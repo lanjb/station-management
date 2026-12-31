@@ -483,7 +483,7 @@ route('POST', /^\/api\/points\/([^/]+)\/delete$/, async (req, res, m) => {
   ok(res, DB.deletePoint(user, m[1], body, body.source || '小程序'));
 });
 
-/** 调整点位归属（区县 / 合作方）：只允许「已上报、尚未接收」的阶段（我方运营） */
+/** 调整点位归属（区县 / 合作方）：规划岗仅「已上报、尚未接收」阶段可改；Admin 任意阶段可改（同步关联站点） */
 route('POST', /^\/api\/points\/([^/]+)\/assign$/, async (req, res, m) => {
   const body = await readBody(req);
   const user = who(req, body);

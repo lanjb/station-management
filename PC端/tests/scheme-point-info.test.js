@@ -145,8 +145,12 @@ check('默认（非只读）仍有接收按钮', /data-act="receivePoint"/.test(
 check('默认仍有去规划工作台', /data-to="plan"/.test(normal.side), '');
 check('默认不带只读说明', !/不会改变点位状态/.test(normal.side), '');
 const roDetail = T.pointDetail(T.pointById(pt.id), { readonly: true });
-check('只读的 main 与常规详情逐字一致（资料不变，只少按钮）', roDetail.main === normal.main,
-  roDetail.main.length + ' vs ' + normal.main.length);
+// 2026-12-31：Admin 在已接收 / 建设阶段也能调所属区县，常规 main 会多一个「调整」按钮；
+// 只读视图不允许出现它，资料行其余部分仍需与常规逐字一致
+check('Admin 在建设阶段仍可见「调整」入口', /data-act="assignPoint"/.test(normal.main), '');
+const normalNoBtn = normal.main.replace(/　<button class="link-btn sm" data-act="assignPoint"[^>]*>调整<\/button>/, '');
+check('只读的 main 与常规详情逐字一致（资料不变，只少按钮）', roDetail.main === normalNoBtn,
+  roDetail.main.length + ' vs ' + normalNoBtn.length);
 
 /* ---------- ⑥ 关掉只读层：抽屉接着用 ---------- */
 console.log('\n[6] 关掉只读层后继续填表');

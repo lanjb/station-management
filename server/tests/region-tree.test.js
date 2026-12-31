@@ -340,11 +340,53 @@ test('合作方身份不能改归属（403）', async () => {
   ok(r.status === 403 || r.json.code === 'FORBIDDEN', '应 403，实际 ' + r.status + ' ' + r.json.code);
 });
 
-test('已接收 / 已进入规划的点位不能改归属（LOCKED）', async () => {
+test('已接收 / 已进入规划：普通规划岗不能再改（LOCKED，提示找 Admin）', async () => {
   const p = mkPoint('C-XS', 'PA-01', { received: true, stage: '规划' });
-  const r = await call('POST', '/api/points/' + p.id + '/assign', { countyId: 'C-YH' }, U_ADMIN);
+  const r = await call('POST', '/api/points/' + p.id + '/assign', { countyId: 'C-YH' }, U_PLANNER);
   ok(r.json.code === 'LOCKED', '应为 LOCKED，实际 ' + r.status + ' ' + r.json.code);
-  ok(/规划/.test(r.json.message), '提示要说清当前阶段：' + r.json.message);
+  ok(/规划/.test(r.json.message) && /Admin/.test(r.json.message), '提示要说清当前阶段与请找 Admin：' + r.json.message);
+  ok(DB.load().points.find(x => x.id === p.id).countyId === 'C-XS', '被拒后归属不应变化');
+});
+
+test('Admin 可纠正已进入规划的点位归属（区县 / 合作方一起变）', async () => {
+  const p = mkPoint('C-XS', 'PA-01', { received: true, stage: '规划' });
+  const r = await call('POST', '/api/points/' + p.id + '/assign', { countyId: countyOf('余杭区').id }, U_ADMIN);
+  ok(r.json.ok, 'Admin 应可改：' + r.json.message);
+  ok(r.json.data.changed === true, '应 changed:true');
+  const after = DB.load().points.find(x => x.id === p.id);
+  ok(after.countyId === countyOf('余杭区').id && after.partnerId === 'PA-02',
+    '区县/合作方应一起更新：' + after.countyId + '/' + after.partnerId);
+  ok(after.logs.some(l => /调整归属/.test(l.text)), '点位日志应记调整');
+  const hit = (DB.load().logs || []).find(l => String(l.action || '').indexOf(p.code) > -1 && /调整点位归属/.test(l.action));
+  ok(!!hit && /管理员/.test(hit.action), '审计日志应标出管理员调整：' + (hit && hit.action));
+});
+
+test('Admin 调整后：关联站点的区县 / 合作方同步更新', async () => {
+  const d = DB.load();
+  const p = mkPoint('C-XS', 'PA-01', { received: true, stage: '启用', stationId: 'ST-SYNC-1' });
+  d.stations.push({
+    id: 'ST-SYNC-1', code: 'TEST-ST-1', name: '同步测试站', pointId: p.id,
+    countyId: 'C-XS', partnerId: 'PA-01', address: '测试路 1 号', lng: 120.1, lat: 30.1,
+    N: 2, state: '已启用', openedAt: DB.now(), rentable: 2
+  });
+  DB.save();
+  const r = await call('POST', '/api/points/' + p.id + '/assign', { countyId: countyOf('余杭区').id }, U_ADMIN);
+  ok(r.json.ok, '应成功：' + r.json.message);
+  const after = DB.load();
+  const st = after.stations.find(s => s.id === 'ST-SYNC-1');
+  ok(st.countyId === countyOf('余杭区').id, '站点区县应同步：' + st.countyId);
+  ok(st.partnerId === 'PA-02', '站点合作方应同步：' + st.partnerId);
+  ok(Array.isArray(r.json.data.syncedStations) && r.json.data.syncedStations.indexOf('ST-SYNC-1') > -1,
+    '返回应带 syncedStations：' + JSON.stringify(r.json.data.syncedStations));
+  const pp = after.points.find(x => x.id === p.id);
+  ok(pp.logs.some(l => /同步站点/.test(l.text) && /ST-SYNC-1/.test(l.text)), '点位日志应写明同步了哪些站点');
+  // 数据范围随即按新区县走：新主体（PA-02）能看到，原主体（PA-01）看不到（bootstrap 按身份裁剪）
+  const b2 = await call('GET', '/api/bootstrap?userId=U08');
+  ok(b2.json.ok && (b2.json.data.points || []).some(x => x.id === p.id), '新区县合作方应能看到该点位');
+  const b1 = await call('GET', '/api/bootstrap?userId=U04');
+  ok(b1.json.ok && !(b1.json.data.points || []).some(x => x.id === p.id), '原合作方不应再看到该点位');
+  ok(!(b1.json.data.stations || []).some(x => x.id === 'ST-SYNC-1'), '原合作方不应再看到同步后的站点');
+  ok((b2.json.data.stations || []).some(x => x.id === 'ST-SYNC-1'), '新区县合作方应能看到同步后的站点');
 });
 
 test('区县不存在给 400，且不改动点位', async () => {

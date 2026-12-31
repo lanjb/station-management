@@ -48,7 +48,7 @@ global.setTimeout = fn => { try { fn && fn(); } catch (e) {} return 0; };
 
 code += '\n;globalThis.__T = { COUNTIES, PARTNERS, POINTS, STATIONS, S, ACTIONS, page_region, pointDetail,' +
   ' countyPath, countyChain, countySubtreeIds, countyChildCount, parentRegionOpts, regionTreeOrder, regionSubtreeAgg,' +
-  ' countyTreeOrder, countyScopeOpts, countyFilterSelect, countyOptsForPartner, countyFilterLabel };';
+  ' countyTreeOrder, countyScopeOpts, countyFilterSelect, countyOptsForPartner, countyFilterLabel, setIdentity, USERS, isAdminRole };';
 try {
   vm.runInThisContext(code, { filename: 'pc-inline.js' });
 } catch (e) {
@@ -156,8 +156,18 @@ check('所属区县一行显示完整路径', /萧山区/.test(pd.main), '');
 
 const pDone = Object.assign({}, pPre, { id: 'PT-DONE', received: true, stage: '规划' });
 T.POINTS.push(pDone);
+// 已接收 / 进入规划：Admin 登录时仍可改（纠正错报），并提示同步；普通规划岗不给入口
+T.setIdentity('U01');
 const pd2 = T.pointDetail(pDone);
-check('已接收：不给调整入口', !/data-act="assignPoint"/.test(pd2.side + pd2.main), '');
+check('Admin：已接收点位仍可见调整入口，并提示会同步', T.isAdminRole() && /data-act="assignPoint"/.test(pd2.side + pd2.main) &&
+  /同步/.test(pd2.side + pd2.main), '');
+const plannerU = T.USERS.find(u => u.role === 'planner' && !u.deleted && u.status === '启用') || T.USERS.find(u => u.role === 'planner');
+if (plannerU) {
+  T.setIdentity(plannerU.id);
+  const pd3 = T.pointDetail(pDone);
+  check('非 Admin 规划岗：已接收点位不给调整入口', !T.isAdminRole() && !/data-act="assignPoint"/.test(pd3.side + pd3.main), plannerU.id);
+}
+T.setIdentity('U01');
 
 console.log('\n[7] 接线：调的是 /assign 而不是新建点位');
 
@@ -166,6 +176,12 @@ check('动作里请求 /api/points/:id/assign', /['"]POST['"],\s*['"]\/api\/poin
 check('同时提交 countyId 与 partnerId', /\{ countyId: v\.countyId, partnerId: v\.partnerId \}/.test(src), '');
 check('需要 point.receive 才能改', /assignPoint:[\s\S]{0,160}point\.receive/.test(src), '');
 check('无变化时不提交', /都没有变化/.test(src), '');
+check('已接收 / 规划阶段仅 Admin 放行（isAdminRole 判定）',
+  /flowLocked && !admin/.test(src) && /isAdminRole\(\)/.test(src), '');
+check('调整成功后提示同步站点与其它页面刷新', /syncedStations/.test(src) && /同步刷新/.test(src), '');
+check('服务端 assignPoint 同步关联站点（stations 的 countyId/partnerId）',
+  (() => { const s = fs.readFileSync(path.resolve(__dirname, '../../server/lib/store.js'), 'utf8');
+    return /syncedStations/.test(s) && /s\.countyId = countyId/.test(s) && /s\.partnerId = partnerId/.test(s); })(), '');
 
 console.log('\n[8] 下拉树序：子区域紧跟上级（南太湖应排在湖州区下面）');
 

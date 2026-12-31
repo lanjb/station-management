@@ -715,8 +715,9 @@ function deletePoint(user, id, input, source) {
  * 合作方管理员在自己的列表里就看不到这条（数据范围按 partnerId + 区县过滤），
  * 等于把点位扔进了无人区。
  *
- * 闸门与「修订」同口径：只有已上报、尚未接收、未出规划结论时能改归属；
- * 一旦进入规划，改归属会让结论与合同主体对不上。
+ * 闸门：一般规划岗只在「已上报、尚未接收、未出规划结论」时能改归属；
+ * 进入规划后只有 Admin（角色 admin）能改回来（现场报错区县/合作方时兜底），
+ * 改完点位与关联站点（若有）的区县、合作方一起同步，日志留痕。
  */
 function assignPoint(user, id, input, source) {
   const d = load();
@@ -724,12 +725,17 @@ function assignPoint(user, id, input, source) {
   guard(user, 'point.receive');
   const p = findPoint(id);
 
-  if (p.received || p.stage !== '初选' || p.planResult ||
+  // 已接收 / 已进入规划的点位：普通规划岗不可再改，避免结论与合同主体对不上；
+  // 但 Admin（角色 admin）登录时允许随时纠正——现场报错区县/合作方时要能改回来，
+  // 改完把点位与关联站点（若有）的区域、合作方一起同步（2026-12-31 反馈）
+  const isAdmin = user.role === 'admin';
+  const lockedByFlow = p.received || p.stage !== '初选' || p.planResult ||
       (d.schemes || []).some(s => s.pointId === p.id) ||
-      (d.tasks || []).some(t => t.pointId === p.id)) {
+      (d.tasks || []).some(t => t.pointId === p.id);
+  if (lockedByFlow && !isAdmin) {
     throw R.fail('LOCKED',
       '该点位已进入规划评估（当前阶段：' + (p.stage || '—') + '），归属不可再调整；' +
-      '如需换主体请联系我方运营管理员在台账里处理');
+      '如需换主体请联系我方运营管理员（Admin）处理');
   }
 
   const countyId = String((input && input.countyId) || p.countyId || '').trim();
@@ -778,14 +784,30 @@ function assignPoint(user, id, input, source) {
   p.assignAt = now();
   p.assignBy = user.name;
   p.updatedAt = now();
+
+  // 下游同步（2026-12-31）：站点自己存了一份 countyId / partnerId（台账、区域统计、数据范围都读它），
+  // 方案 / 任务 / 验收 / 完工资料都按 pointId 挂，跟着点位走不用动；
+  // 站点若不同步，点位已搬到新区县、站点还挂在旧区县，台账与可见范围立刻对不上。
+  const syncedStations = [];
+  (d.stations || []).forEach(s => {
+    if (s.pointId !== p.id && !(p.stationId && s.id === p.stationId)) return;
+    if (s.countyId === countyId && s.partnerId === partnerId) return;
+    s.countyId = countyId;
+    s.partnerId = partnerId;
+    syncedStations.push(s.id);
+  });
+
   p.logs.push({
     at: now(),
-    text: '调整归属：' + bits.join('，') + '（第 ' + p.assignCount + ' 次）',
+    text: '调整归属：' + bits.join('，') + '（第 ' + p.assignCount + ' 次）' +
+      (syncedStations.length ? '；已同步站点 ' + syncedStations.join('、') + ' 的区域 / 合作方' : ''),
     source: source || 'PC'
   });
-  pushLog(user, '调整点位归属：' + p.code + '（' + bits.join('，') + '）', p.id, source || 'PC');
+  pushLog(user, '调整点位归属：' + p.code + '（' + bits.join('，') + '）' +
+    (syncedStations.length ? '，同步站点 ' + syncedStations.join('、') : '') +
+    (lockedByFlow ? '【' + (p.stage || '已接收') + '阶段管理员调整】' : ''), p.id, source || 'PC');
   save();
-  return Object.assign({}, p, { changed: true, before: before });
+  return Object.assign({}, p, { changed: true, before: before, syncedStations: syncedStations });
 }
 
 /** 接收初选点位 → 进入规划 */
