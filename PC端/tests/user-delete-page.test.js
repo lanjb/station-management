@@ -102,18 +102,28 @@ T.S.tabs.system = 'user';
 T.S.tabs.partner = 'staff';
 
 /* ---------------- 1. 用户列表渲染 ---------------- */
-section('[1] 用户·权限·日志：删除 / 恢复入口与已删除标识');
+section('[1] 用户列表默认不显示已删除账号（账号范围：在岗 / 含已删除）');
 {
+  T.S.f.userScope = '';
   const html = T.page_system();
   check('在岗账号有「删除」按钮', /data-act="deleteUser" data-id="U07"/.test(html));
   check('不能删除自己的账号（U01 无删除按钮）', !/data-act="deleteUser" data-id="U01"/.test(html));
-  check('已删除账号进入「恢复」入口，不再给编辑/重置密码/删除', /data-act="restoreUser" data-id="U08"/.test(html) &&
-    !/data-act="editUser" data-id="U08"/.test(html) &&
-    !/data-act="resetPwd" data-id="U08"/.test(html) &&
-    !/data-act="deleteUser" data-id="U08"/.test(html));
-  check('已删除账号状态列显示「已删除」与「数据保留」', /已删除<\/span>/.test(html) && /数据保留/.test(html));
-  check('已删除账号名称旁有「已删除」标记', /李强|赵敏/.test(html) && html.indexOf('已删除</span>') > -1);
-  check('页面说明写清软删除语义（打标、改状态、数据保留）', /软删除/.test(html) && /数据保留/.test(html));
+  check('已删除账号默认不在用户列表显示', html.indexOf('赵敏') === -1 && !/data-act="restoreUser" data-id="U08"/.test(html));
+  check('在岗账号正常显示', html.indexOf('李强') > -1 && html.indexOf('巧储 · 王海') > -1);
+  check('账号范围切换器默认「在岗账号」，并带已删除数量', /data-filter="userScope"/.test(html) && /<option value="active" selected>在岗账号<\/option>/.test(html) && /含已删除（1）/.test(html));
+  check('页面说明写清软删除语义与默认隐藏', /软删除/.test(html) && /全部保留/.test(html) && /默认不在列表显示/.test(html));
+
+  T.S.f.userScope = 'all';
+  const all = T.page_system();
+  check('切到「含已删除」后出现已删除账号', all.indexOf('赵敏') > -1 && /data-act="restoreUser" data-id="U08"/.test(all));
+  check('已删除账号进入「恢复」入口，不再给编辑/重置密码/删除', /data-act="restoreUser" data-id="U08"/.test(all) &&
+    !/data-act="editUser" data-id="U08"/.test(all) &&
+    !/data-act="resetPwd" data-id="U08"/.test(all) &&
+    !/data-act="deleteUser" data-id="U08"/.test(all));
+  check('已删除账号状态列显示「已删除」与「数据保留」', /已删除<\/span>/.test(all) && /数据保留/.test(all));
+  check('已删除账号名称旁有「已删除」标记', all.indexOf('赵敏') > -1 && all.indexOf('已删除</span>') > -1);
+  check('切换器回显「含已删除」', /<option value="all" selected>/.test(all));
+  T.S.f.userScope = '';
 }
 
 section('[2] 非管理员：看不到删除 / 恢复入口');
@@ -187,6 +197,8 @@ section('[2] 非管理员：看不到删除 / 恢复入口');
   check('用户列表含 deleteUser / restoreUser 动作', /data-act="deleteUser"/.test(src) && /data-act="restoreUser"/.test(src));
   check('删除接口为 DELETE /api/users/:id', /'DELETE', '\/api\/users\/' \+ u\.id/.test(src));
   check('恢复接口为 POST /api/users/:id/restore', /'\/api\/users\/' \+ u\.id \+ '\/restore'/.test(src));
+  check('用户列表有「账号范围」切换器（在岗 / 含已删除）', /data-filter="userScope"/.test(src) && /userScope === 'all' \? USERS : USERS\.filter\(u => !u\.deleted\)/.test(src));
+  check('删除确认框提示默认不再显示、切含已删除可恢复', /含已删除/.test(src) && /默认不在列表显示/.test(src));
 
   console.log('\n────────────────────────────────────');
   console.log('账号删除（PC 页面）：' + pass + ' 通过 / ' + fail + ' 失败');

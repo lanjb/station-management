@@ -4944,9 +4944,17 @@ function page_system() {
   let body = '';
 
   if (tab === 'user') {
+    // 已删除账号默认不在列表显示：右上角「账号范围」切到「含已删除」才展示，便于查看与恢复
+    const deletedCnt = USERS.filter(u => u.deleted).length;
+    const userScope = S.f.userScope === 'all' ? 'all' : 'active';
+    const userRows = userScope === 'all' ? USERS : USERS.filter(u => !u.deleted);
     body = '<div class="filters"><div class="field-inline">单级授权（REQ-049）· 手机号即小程序登录账号</div><div class="sp"></div>' +
+      '<div class="field-inline"><span class="xs mut">账号范围</span><select class="sel" data-filter="userScope" title="已删除账号默认不显示，需要查看或恢复时切到「含已删除」">' +
+      '<option value="active"' + (userScope === 'active' ? ' selected' : '') + '>在岗账号</option>' +
+      '<option value="all"' + (userScope === 'all' ? ' selected' : '') + '>' + (deletedCnt ? '含已删除（' + deletedCnt + '）' : '含已删除') + '</option>' +
+      '</select></div>' +
       '<button class="btn btn-sm" data-act="newUser">注册账号</button></div>' +
-      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知；<b>删除为软删除</b>：打「已删除」标识、状态改「已删除」，账号记录、历史上报与日志全部保留，可随时查看或恢复。</div></div>' +
+      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知；<b>删除为软删除</b>：打「已删除」标识、状态改「已删除」，账号记录、历史上报与日志全部保留；<b>已删除账号默认不在列表显示</b>，右上角「账号范围」切到「含已删除」即可查看或恢复。</div></div>' +
       tableHTML([
         { t: '用户', render: r => '<div class="row"><div class="avatar" style="width:26px;height:26px;font-size:11px">' + esc(r.name.slice(0, 1)) + '</div><div><div class="b">' + esc(r.name) + (r.deleted ? ' <span class="chip">已删除</span>' : '') + '</div><div class="tt-s">' + esc(r.id) + (r.title ? ' · ' + esc(r.title) : '') + '</div></div></div>' },
         { t: '角色', render: r => '<span class="chip blue">' + esc((ROLES.find(x => x.id === r.role) || {}).name || r.role) + '</span>' },
@@ -4967,7 +4975,7 @@ function page_system() {
                 (canManageUsers() ? '<button class="link-btn" data-act="resetPwd" data-id="' + r.id + '">重置密码</button>' : '') +
                 (canManageUsers() ? '<button class="link-btn" data-act="bindWx" data-id="' + r.id + '">' + (r.wxBound ? '解绑微信' : '登录说明') + '</button>' : '') +
                 (canManageUsers() && r.id !== me.id ? '<button class="link-btn danger" data-act="deleteUser" data-id="' + r.id + '">删除</button>' : '')) + '</div>' }
-      ], USERS);
+      ], userRows);
   } else if (tab === 'perm') {
     // 能力矩阵直接由角色定义推导，避免「页面一套、代码一套」
     const CAPS = [
@@ -7347,13 +7355,13 @@ const ACTIONS = {
       title: '删除账号 · ' + u.name,
       html: '将把 <b>' + esc(u.name) + '</b>（' + esc(u.id) + ' · ' + esc(u.phone || '—') + '）打上<b>「已删除」标识</b>，状态同时改为「已删除」。' +
         '<div class="mt10 sm mut">删除后：不能登录 PC 端与小程序、不能再编辑或重置密码；' +
-        '<b>账号记录、历史上报点位、操作日志等业务数据全部保留</b>，列表里仍可查看。' +
+        '<b>账号记录、历史上报点位、操作日志等业务数据全部保留</b>，但默认不在列表显示，右上角「账号范围」切到「含已删除」即可查看与恢复。' +
         '手机号保留占用（避免与旧记录串号），需继续使用请点「恢复」。</div>',
       okText: '确认删除',
       danger: true
     });
     if (!okc) return;
-    await API.push('DELETE', '/api/users/' + u.id, undefined, { toast: '已删除 ' + u.name + '（已打标识，数据保留）' });
+    await API.push('DELETE', '/api/users/' + u.id, undefined, { toast: '已删除 ' + u.name + '（已打标识，数据保留；已从默认列表隐藏）' });
   },
 
   /** 恢复已删除账号：取消删除标识，状态先置「停用」，确认后再编辑启用 */
