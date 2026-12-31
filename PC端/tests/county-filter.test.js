@@ -46,7 +46,7 @@ global.setTimeout = fn => { try { fn && fn(); } catch (e) {} return 0; };
 
 const runnable = code + '\n;globalThis.__T = { myCountyIds, countyFilterSelect, countyFilterVal, countyFilterLabel, ' +
   'pointCountyId, countySubtreeIds, partnerScopeIdsOf, page_intake, page_plan, page_scheme, page_build, page_ledger, ' +
-  'replaceAll, setIdentity, COUNTIES, PARTNERS, USERS, POINTS, SCHEMES, STATIONS, ROLES, S, ' +
+  'replaceAll, setIdentity, COUNTIES, PARTNERS, USERS, POINTS, SCHEMES, STATIONS, ROLES, S, page_system, userInCounty, userCoverageIds, ' +
   'ME: () => me };';
 vm.runInThisContext(runnable, { filename: 'pc-inline.js' });
 const T = globalThis.__T;
@@ -296,6 +296,88 @@ section('[8] 台账站点点：区县筛选只列本人区域');
   T.S.tabs.ledger = 'station';
   html = T.page_ledger();
   check('我方台账区县选项含全部区县', html.indexOf('>萧山区<') > -1 && html.indexOf('>余杭区<') > -1 && html.indexOf('>临平区<') > -1);
+}
+
+/* ---------------- 9. 用户·权限·日志：人员按区域筛选 ---------------- */
+section('[9] 用户与角色：按数据区域筛选人员（下拉只列本人区域）');
+{
+  // 加一个下级区域与一个只在子区域有权限的账号，验证「上级含下级」
+  T.COUNTIES.push({ id: 'C-LP-BY', name: '北苑街道', city: '杭州市', parentId: 'C-LP' });
+  T.USERS.push(
+    { id: 'U-T1', name: '子区人员', role: 'partner_staff', partnerId: 'PA-01', partnerRole: 'staff', countyIds: ['C-LP-BY'], scope: 'x', status: '启用' },
+    { id: 'U-T2', name: '上级人员', role: 'partner_staff', partnerId: 'PA-01', partnerRole: 'staff', countyIds: ['C-LP'], scope: 'x', status: '启用' }
+  );
+  T.setIdentity('U01');
+  resetFilters();
+  T.S.tabs.system = 'user';
+  let html = T.page_system();
+  check('用户列表有「数据区域」筛选下拉', /data-filter="userCounty"/.test(html));
+  const selAll = (html.match(/<select class="sel" data-filter="userCounty"[\s\S]*?<\/select>/) || [''])[0];
+  check('我方账号下拉列出全部区域（含树序下级）', /全部区域/.test(selAll) && /萧山区/.test(selAll) && /余杭区/.test(selAll) && /临平区/.test(selAll) && /北苑街道/.test(selAll), selAll);
+  check('默认全部区域：在岗账号都在（含我方、合作方、租户）',
+    html.indexOf('巧储 · 王海') > -1 && html.indexOf('赵敏') > -1 && html.indexOf('沈立群') > -1 && html.indexOf('极兔 · 李锐') > -1);
+
+  // 筛萧山区：该区合作方人员 + 全域账号（我方）；余杭人员与租户不在
+  resetFilters();
+  T.S.f.userCounty = 'C-XS';
+  html = T.page_system();
+  check('筛萧山区：列出萧山合作方人员', html.indexOf('巧储 · 王海') > -1 && html.indexOf('张伟') > -1 && html.indexOf('巧储 · 周敏') > -1);
+  check('筛萧山区：全域账号（我方）仍在', html.indexOf('沈立群') > -1);
+  check('筛萧山区：余杭合作方人员不在', html.indexOf('赵敏') === -1 && html.indexOf('刘洋') === -1);
+  check('筛萧山区：无区域概念的租户不在', html.indexOf('极兔 · 李锐') === -1);
+  check('下拉回显已选区域', /value="C-XS" selected/.test(html));
+
+  // 筛余杭区：反过来
+  resetFilters();
+  T.S.f.userCounty = 'C-YH';
+  html = T.page_system();
+  check('筛余杭区：只剩余杭合作方人员 + 全域账号', html.indexOf('赵敏') > -1 && html.indexOf('刘洋') > -1 &&
+    html.indexOf('巧储 · 王海') === -1 && html.indexOf('张伟') === -1 && html.indexOf('沈立群') > -1);
+
+  // 上级含下级：账号管临平区，筛北苑街道也要出来；账号只管北苑街道，筛临平区也要出来
+  resetFilters();
+  T.S.f.userCounty = 'C-LP-BY';
+  html = T.page_system();
+  check('上级含下级：筛子区域能带出管上级的账号', html.indexOf('上级人员') > -1);
+  resetFilters();
+  T.S.f.userCounty = 'C-LP';
+  html = T.page_system();
+  check('上级含下级：筛上级能带出只管下级的账号', html.indexOf('子区人员') > -1 && html.indexOf('上级人员') > -1);
+
+  // 无匹配：空态带条件提示，仍保留筛选器
+  resetFilters();
+  T.USERS.push({ id: 'U-DEL-X', name: '已删人员', role: 'partner_staff', partnerId: 'PA-02', deleted: true, status: '已删除', deletedAt: '2026-12-30 08:35', scope: 'x' });
+  T.S.f.userCounty = 'C-YH';
+  html = T.page_system();
+  check('区域筛选与「账号范围」叠加：已删除账号默认仍隐藏', html.indexOf('已删人员') === -1);
+  T.S.f.userScope = 'all';
+  html = T.page_system();
+  check('切到含已删除后，该区域的已删除账号出现', html.indexOf('已删人员') > -1 && /data-act="restoreUser" data-id="U-DEL-X"/.test(html));
+  T.USERS.pop();
+
+  // 合作方账号视角：下拉只列本人拥有的区域（萧山），越界值归零
+  T.setIdentity('U04');
+  resetFilters();
+  T.S.tabs.system = 'user';
+  html = T.page_system();
+  const sel04 = (html.match(/<select class="sel" data-filter="userCounty"[\s\S]*?<\/select>/) || [''])[0];
+  check('合作方账号下拉只列本人区域（萧山区）', /萧山区/.test(sel04) && !/余杭区|临平区|北苑街道/.test(sel04), sel04);
+  T.S.f.userCounty = 'C-YH';
+  T.page_system();
+  check('合作方传入越界区域被归零为全部区域', T.S.f.userCounty === '');
+
+  // 租户：没有区域概念，下拉禁用
+  T.setIdentity('U05');
+  resetFilters();
+  html = T.page_system();
+  const sel05 = (html.match(/<select class="sel" data-filter="userCounty"[^>]*>/) || [''])[0];
+  check('租户账号区域下拉禁用', /disabled/.test(sel05) && T.myCountyIds().length === 0, sel05);
+
+  // 源码级：userInCounty 覆盖口径（全域 / 主体管辖 / 显式区域）
+  check('全域账号（我方/平台方）视为覆盖全部区域', T.userCoverageIds(T.USERS.find(u => u.id === 'U01')) === null);
+  check('未设区域的主体账号按本主体管辖区域算', JSON.stringify(T.userCoverageIds(T.USERS.find(u => u.id === 'U04'))) === JSON.stringify(['C-XS']));
+  T.setIdentity('U01');
+  resetFilters();
 }
 
 console.log('\n────────────────────────────────────');

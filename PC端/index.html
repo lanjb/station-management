@@ -4947,14 +4947,18 @@ function page_system() {
     // 已删除账号默认不在列表显示：右上角「账号范围」切到「含已删除」才展示，便于查看与恢复
     const deletedCnt = USERS.filter(u => u.deleted).length;
     const userScope = S.f.userScope === 'all' ? 'all' : 'active';
-    const userRows = userScope === 'all' ? USERS : USERS.filter(u => !u.deleted);
+    const userCounty = countyFilterVal('userCounty');
+    const userRows = (userScope === 'all' ? USERS : USERS.filter(u => !u.deleted))
+      .filter(u => userInCounty(u, userCounty));
     body = '<div class="filters"><div class="field-inline">单级授权（REQ-049）· 手机号即小程序登录账号</div><div class="sp"></div>' +
+      '<div class="field-inline"><span class="xs mut">数据区域</span>' +
+      countyFilterSelect('userCounty', '按数据区域筛选人员（只列本人拥有的区域）；全域账号（我方 / 平台方）覆盖所选区域时也会列出') + '</div>' +
       '<div class="field-inline"><span class="xs mut">账号范围</span><select class="sel" data-filter="userScope" title="已删除账号默认不显示，需要查看或恢复时切到「含已删除」">' +
       '<option value="active"' + (userScope === 'active' ? ' selected' : '') + '>在岗账号</option>' +
       '<option value="all"' + (userScope === 'all' ? ' selected' : '') + '>' + (deletedCnt ? '含已删除（' + deletedCnt + '）' : '含已删除') + '</option>' +
       '</select></div>' +
       '<button class="btn btn-sm" data-act="newUser">注册账号</button></div>' +
-      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知；<b>删除为软删除</b>：打「已删除」标识、状态改「已删除」，账号记录、历史上报与日志全部保留；<b>已删除账号默认不在列表显示</b>，右上角「账号范围」切到「含已删除」即可查看或恢复。</div></div>' +
+      '<div class="note info" style="margin:0 0 12px"><span class="n-ico">i</span><div>账号只在 PC 端注册：填好「姓名 + 手机号 + 角色 + 主体 + 数据区域 + 参与站点」后，对方在 PC 端用<b>手机号（或用户名）+ 密码</b>登录；在小程序端<b>填一次这个手机号即登录</b>，系统顺带记住对方的微信，之后打开小程序直接进入。两端看到的数据范围完全一致：<b>所属主体 + 数据区域（含下级区域）</b>。停用即立刻无法登录，无需另行通知；<b>删除为软删除</b>：打「已删除」标识、状态改「已删除」，账号记录、历史上报与日志全部保留；<b>已删除账号默认不在列表显示</b>，右上角「账号范围」切到「含已删除」即可查看或恢复。右上角「数据区域」可按区域筛选人员，选项只列登录人拥有的区域。</div></div>' +
       tableHTML([
         { t: '用户', render: r => '<div class="row"><div class="avatar" style="width:26px;height:26px;font-size:11px">' + esc(r.name.slice(0, 1)) + '</div><div><div class="b">' + esc(r.name) + (r.deleted ? ' <span class="chip">已删除</span>' : '') + '</div><div class="tt-s">' + esc(r.id) + (r.title ? ' · ' + esc(r.title) : '') + '</div></div></div>' },
         { t: '角色', render: r => '<span class="chip blue">' + esc((ROLES.find(x => x.id === r.role) || {}).name || r.role) + '</span>' },
@@ -4975,7 +4979,8 @@ function page_system() {
                 (canManageUsers() ? '<button class="link-btn" data-act="resetPwd" data-id="' + r.id + '">重置密码</button>' : '') +
                 (canManageUsers() ? '<button class="link-btn" data-act="bindWx" data-id="' + r.id + '">' + (r.wxBound ? '解绑微信' : '登录说明') + '</button>' : '') +
                 (canManageUsers() && r.id !== me.id ? '<button class="link-btn danger" data-act="deleteUser" data-id="' + r.id + '">删除</button>' : '')) + '</div>' }
-      ], userRows);
+      ], userRows, userCounty ? '该区域下暂无账号' : '暂无账号',
+        userCounty ? '当前区域没有匹配的人员，切回「全部区域」查看' : '调整筛选条件，或等待新账号注册');
   } else if (tab === 'perm') {
     // 能力矩阵直接由角色定义推导，避免「页面一套、代码一套」
     const CAPS = [
@@ -5190,6 +5195,32 @@ function pointCountyId(p) {
   if (p.countyId) return p.countyId;
   const c = COUNTIES.find(x => x.name === (p.county || ''));
   return c ? c.id : '';
+}
+
+/** 人员的数据区域覆盖范围：null = 全域（我方 / 平台最高方 / 未设区域的主体账号视为本主体全部区域） */
+function userCoverageIds(u) {
+  if (!u) return null;
+  if (u.role === 'tenant') return []; // 租户没有区域概念（只看本人所租柜位），不参与区域筛选命中
+  if (!u.partnerId) return null;
+  const p = PARTNERS.find(x => x.id === u.partnerId);
+  if (partnerIsPlatform(p)) return null;
+  const own = Array.isArray(u.countyIds) ? u.countyIds.filter(Boolean) : [];
+  if (!own.length) return partnerScopeIdsOf(u.partnerId);
+  const out = [];
+  own.forEach(id => countySubtreeIds(id).forEach(x => { if (out.indexOf(x) === -1) out.push(x); }));
+  return out;
+}
+/**
+ * 人员是否与所选区域相关（用户列表区域筛选用）：
+ * 全域账号（我方 / 平台方）数据范围覆盖所有区域，一律保留；
+ * 其余看账号可见区域与所选区域是否有上下级交集（上级含下级：账号管湖州区，筛南太湖也算）。
+ */
+function userInCounty(u, cid) {
+  if (!cid) return true;
+  const ids = userCoverageIds(u);
+  if (ids === null) return true;
+  if (ids.indexOf(cid) > -1) return true;
+  return ids.some(id => countyChain(id).some(x => x.id === cid));
 }
 
 /** 人员数据区域的展示文案：空 = 本主体全部区域；平台最高方主体自动全域 */
